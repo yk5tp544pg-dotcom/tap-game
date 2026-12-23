@@ -36,7 +36,8 @@ function saveCharacter() {
 
 function show(screen) {
   run++;                                   // cancels anything still moving
-  for (const id of ["start", "pick", "game"]) $(id).hidden = id !== screen;
+  clearTimeout(timer);                     // and any dress-up face
+  for (const id of ["start", "pick", "dress", "game"]) $(id).hidden = id !== screen;
 }
 
 $("play").innerHTML = SYMBOLS.play;
@@ -49,10 +50,11 @@ onTap($("play"), async () => {
 
 /* ---------- Pick your character ---------- */
 
-/* Load all 4 pictures up front so no card is ever blank */
-const loaded = Object.values(CHARACTERS).map(c => { const i = new Image(); i.src = c.file; i.decode().catch(() => {}); return i; });
+/* Load the pictures up front so no card is ever blank */
+const loaded = Object.keys(CHARACTERS).filter(name => !canDressUp(name)).map(name => CHARACTERS[name]).map(c => { const i = new Image(); i.src = c.file; i.decode().catch(() => {}); return i; });
 
-$("go").innerHTML = SYMBOLS.play;
+$("go").innerHTML = $("wear").innerHTML = SYMBOLS.play;
+$("back").innerHTML = SYMBOLS.back;
 
 function openPicker() {
   show("pick");
@@ -83,7 +85,12 @@ function addButton(parent, name, art, action) {
   return b;
 }
 
-onTap($("go"), () => { Sound.play("tap"); playLevel(levelNumber); });
+/* Get dressed first, then play. */
+onTap($("go"), () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else playLevel(levelNumber); });
+onTap($("wear"), () => { Sound.play("tap"); playLevel(levelNumber); });
+onTap($("back"), () => { Sound.play("tap"); openPicker(); });
+onTap($("doll"), doTrick);
+const changeLook = () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else openPicker(); };
 
 /* ---------- Animation helpers ---------- */
 
@@ -125,6 +132,8 @@ addEventListener("resize", fitScene);
    The picture never changes. All the feeling comes from moving the
    whole image: these numbers slide, tilt, flip, and squish it. */
 
+const MOOD_FACES = { happy: "happy", worried: "smirk", wow: "surprised", silly: "happy", giggle: "happy", sleepy: "sleepy", eat: "surprised", chew: "chewing" };
+
 const blob = {
   x: 0, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0,
   start() {
@@ -136,7 +145,14 @@ const blob = {
     $("blob").firstChild.setAttribute("transform", `translate(${this.x},${this.y}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-TALL / 2}) scale(${this.wide},${this.tall})`);
   },
   /* Each mood is a little looping movement in style.css */
-  mood(name) { $("blob").querySelector(".act").setAttribute("class", "act " + name); },
+  mood(name) {
+    $("blob").querySelector(".act").setAttribute("class", "act " + name);
+    this.face(MOOD_FACES[name]);
+  },
+  /* The layered blob also changes his face. The pictures can't, so they skip this. */
+  face(name) { if (canDressUp(character)) $("blob").querySelector(".layer-face").innerHTML = faceLayer(character, looks[character], name); },
+  /* Extra room above his head, so things land on top of a hat */
+  get hatRoom() { return canDressUp(character) ? CHARACTER_LAYERS[character].hatRoom(looks[character]) : 0; },
 
   /* Bounces along, wobbling side to side. A "big" hop is one leap. */
   async hopTo(x, big = false) {
@@ -290,7 +306,7 @@ const SOLVE = {
 
 const SILLY = {
   async sock(prop) {                                  // lands on his head
-    await prop.move({ x: blob.x, y: -104, size: .7, turn: 360 }, .7, 70);
+    await prop.move({ x: blob.x, y: -104 - blob.hatRoom, size: .7, turn: 360 }, .7, 70);
     Sound.play("boing");
     blob.mood("silly");
     await blob.squish(.5);
@@ -327,10 +343,10 @@ const SILLY = {
     blob.draw();
   },
   async balloon(prop) {                               // lifts him up, then pop
-    await prop.move({ x: blob.x, y: -128, size: .8 }, .6);
+    await prop.move({ x: blob.x, y: -128 - blob.hatRoom, size: .8 }, .6);
     Sound.play("whee");
     blob.mood("wow");
-    await animate(1.1, t => { blob.y = -55 * smooth(t); blob.tilt = Math.sin(t * 9) * 8; prop.y = -128 + blob.y; prop.draw(); blob.draw(); });
+    await animate(1.1, t => { blob.y = -55 * smooth(t); blob.tilt = Math.sin(t * 9) * 8; prop.y = -128 - blob.hatRoom + blob.y; prop.draw(); blob.draw(); });
     Sound.play("pop");
     burst(prop.x, prop.y, 12, [CORAL, RED], { fast: 130, seconds: .6 });
     prop.el.remove();
@@ -340,7 +356,7 @@ const SILLY = {
     await blob.squish(.5);
   },
   async pillow(prop) {                                // feathers everywhere, sleepy blob
-    await prop.move({ x: blob.x, y: -108, size: .8, turn: 180 }, .6, 50);
+    await prop.move({ x: blob.x, y: -108 - blob.hatRoom, size: .8, turn: 180 }, .6, 50);
     Sound.play("pop");
     burst(blob.x, -108, 26, [WHITE, BLUE], { fast: 110, fall: 40, seconds: 1.8, size: 6 });
     prop.el.remove();
@@ -349,7 +365,7 @@ const SILLY = {
     await blob.squish(1.1);
   },
   async bucket(prop) {                                // splash! wet blob
-    await prop.move({ x: blob.x - 14, y: -140, size: .75 }, .6);
+    await prop.move({ x: blob.x - 14, y: -140 - blob.hatRoom, size: .75 }, .6);
     await prop.move({ turn: 115 }, .3);
     Sound.play("splash");
     burst(blob.x, -110, 26, [TEAL, WHITE], { fast: 60, fall: 400, seconds: .8 });
@@ -385,8 +401,10 @@ async function playLevel(number) {
   blob.start();
   await blob.hopTo(OBSTACLE_X - obstacleInfo(level.obstacle).half - 50);
   blob.mood("worried");
+  blob.face("surprised");
   Sound.play("uhoh");
   await wait(.5);
+  blob.face("smirk");
 
   const names = [level.answer, ...level.wrong];
   for (let i = names.length - 1; i > 0; i--) {        // shuffle
@@ -493,7 +511,7 @@ async function party() {
 
   let b = addButton($("after"), "Play again", SYMBOLS.again, () => { Sound.play("tap"); playLevel(0); });
   b.className = "round go";
-  b = addButton($("after"), "Pick a character", characterPicture(character), () => { Sound.play("tap"); openPicker(); });
+  b = addButton($("after"), "Pick a character", characterPicture(character), changeLook);
   b.className = "round who";
 
   blob.mood("giggle");
@@ -505,7 +523,7 @@ async function party() {
   blob.mood("happy");
 }
 
-onTap($("home"), () => { Sound.play("tap"); openPicker(); });
+onTap($("home"), changeLook);
 
 /* ---------- Lets the game open without internet after the first visit ---------- */
 

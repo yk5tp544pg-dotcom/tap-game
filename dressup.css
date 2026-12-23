@@ -1,53 +1,60 @@
-/* Looks for the dress-up test page only. The game uses style.css. */
+/* Looks for the dress-up screen. The other screens use style.css. */
 
-* { box-sizing: border-box; margin: 0; padding: 0; touch-action: none; -webkit-tap-highlight-color: transparent; }
-html, body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-body {
+#dress {
   display: flex; flex-direction: column; align-items: center; gap: 1.2vh;
   padding: calc(env(safe-area-inset-top) + 4px) 10px calc(env(safe-area-inset-bottom) + 14px);
   background: repeating-conic-gradient(from 0deg at 50% 32%, #fff1d0 0 10deg, #fbe3b3 10deg 20deg);
 }
-svg { display: block; width: 100%; height: 100%; pointer-events: none; }
-button { border: 0; background: none; }
+#doll svg, .bigblob svg { width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#back {
+  position: absolute; width: 60px; height: 60px; padding: 8px; border-radius: 18px; border-width: 4px; background: #6fbba6; box-shadow: 0 4px 0 #1a130a; z-index: 1;
+  top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 10px);
+}
 
-#blob { flex: 1; min-height: 0; aspect-ratio: 520 / 608; max-width: 100%; transform-origin: 50% 97%; }
+#doll { flex: 1; min-height: 0; aspect-ratio: 520 / 608; max-width: 100%; transform-origin: 50% 97%; }
 
-/* 3 picture tabs, then the cards. Each tab has the same total height. */
+/* Picture tabs, then the cards. Each tab has the same total height. */
 #panel { --small: min(21.5vw, 11.8vh, 130px); --big: min(calc(var(--small) * 1.5 + 4px), calc((100vw - 46px) / 3)); }
-#tabs { display: flex; justify-content: center; gap: 14px; margin-bottom: 12px; }
-#tabs button { width: 84px; height: min(8.6vh, 66px); padding: 5px; border-radius: 20px; background: #f7d38a; border: 4px solid #1a1209; }
+#tabrow { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 12px; }
+#tabs { display: flex; gap: 9px; }
+#wear { width: 78px; height: 78px; padding: 11px; }
+#tabs button { width: min(17.5vw, 76px); height: min(9vh, 66px); box-shadow: none; padding: 5px; border-radius: 20px; background: #f7d38a; border: 4px solid #1a1209; }
+#tabrow.many { gap: 9px; }
+.many #tabs { gap: 7px; }
+.many #tabs button { width: min(14.5vw, 66px); padding: 3px; border-radius: 16px; }
+.many #wear { width: 66px; height: 66px; padding: 8px; }
 #tabs button.on { background: #ee8d2f; }
 #closet { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 9px; width: calc(var(--small) * 4 + 28px); height: calc(var(--small) * 3 + 20px); margin: auto; }
 #closet button { width: var(--small); height: var(--small); padding: 2px; border-radius: 20px; background: #fffaf0; border: 4px solid #1a1209; box-shadow: 0 4px 0 #1a1209; }
-#closet.hat button, #closet.shoes button { width: var(--big); height: var(--big); padding: 7px; }
-#closet.hat { width: calc(var(--big) * 3 + 19px); }
-#closet.shoes { width: calc(var(--big) * 2 + 10px); }
+#closet:not(.outfit) button { width: var(--big); height: var(--big); padding: 7px; }
+#closet.three { width: calc(var(--big) * 3 + 19px); }
+#closet.two { width: calc(var(--big) * 2 + 10px); }
 #closet button.on { background: #f8cd6b; box-shadow: 0 0 0 3px #d9472f, 0 0 0 6px #1a1209; }
 #closet button:active, #tabs button:active { transform: scale(.94); }
 
 @media (orientation: landscape) {
-  body { flex-direction: row; justify-content: center; gap: 14px; padding: 6px calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 14px); }
-  #blob { height: 100%; flex: 0 1 auto; min-width: 0; }
-  #panel { --small: min(11.4vw, 33vh, 150px); --big: min(17.5vw, 34vh, 190px); flex: none; }
-  #tabs button { height: min(16vh, 66px); }
-  #closet { width: calc(var(--small) * 5 + 40px); height: calc(var(--big) * 2 + 12px); max-height: 74vh; }
+  #dress { flex-direction: row; justify-content: center; gap: 14px; padding: 6px calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 14px); }
+  #doll { height: 100%; flex: 0 1 auto; min-width: 0; }
+  #panel { --small: min(11.4vw, 33vh, 150px); --big: min(17.5vw, 32vh, 190px); flex: none; }
+  #tabrow { margin-bottom: 8px; }
+  #tabs button { width: 70px; height: min(16vh, 62px); }
+  #wear { width: 64px; height: 64px; padding: 8px; }
+  #closet { width: calc(var(--small) * 5 + 40px); height: calc(var(--big) * 2 + 12px); max-height: 71vh; }
 }
 
 /* ---------- Moving the whole toy ---------- */
-#blob svg { transform-origin: 50% 97%; animation: breathe 2.2s ease-in-out infinite; }
-#blob.smirk.pop svg { animation: pop .5s ease-out; }
-#blob.happy svg { animation: jump .55s ease-in-out infinite; }
-#blob.surprised svg { animation: gasp .5s ease-out both; }
-#blob.chewing svg { animation: chomp .36s ease-in-out infinite; }
-@keyframes breathe { 50% { transform: scale(1.02, .975); } }
-@keyframes pop   { 30% { transform: scale(1.1, .88); } 60% { transform: scale(.95, 1.05); } }
-@keyframes jump  { 0%, 100% { transform: scale(1.06, .92); } 50% { transform: translateY(-5%) scale(.97, 1.03) rotate(2deg); } }
-@keyframes gasp  { 0% { transform: scale(1.08, .88); } 45% { transform: translateY(-4%) scale(.94, 1.07); } 100% { transform: scale(.98, 1.03); } }
-@keyframes chomp { 50% { transform: scale(1.03, .96); } }
+#doll svg { transform-origin: 50% 97%; animation: doll-breathe 2.2s ease-in-out infinite; }
+#doll.is-happy svg { animation: doll-jump .55s ease-in-out infinite; }
+#doll.is-surprised svg { animation: doll-gasp .5s ease-out both; }
+#doll.is-chewing svg { animation: doll-chomp .36s ease-in-out infinite; }
+@keyframes doll-breathe { 50% { transform: scale(1.02, .975); } }
+@keyframes doll-jump  { 0%, 100% { transform: scale(1.06, .92); } 50% { transform: translateY(-5%) scale(.97, 1.03) rotate(2deg); } }
+@keyframes doll-gasp  { 0% { transform: scale(1.08, .88); } 45% { transform: translateY(-4%) scale(.94, 1.07); } 100% { transform: scale(.98, 1.03); } }
+@keyframes doll-chomp { 50% { transform: scale(1.03, .96); } }
 
 /* ---------- Face parts that swap ---------- */
-.blink { opacity: 0; animation: blink 3.6s linear infinite; }
-@keyframes blink { 0%, 94.9%, 99.1%, 100% { opacity: 0; } 95%, 99% { opacity: 1; } }
+.blink { opacity: 0; animation: lids 3.6s linear infinite; }
+@keyframes lids { 0%, 94.9%, 99.1%, 100% { opacity: 0; } 95%, 99% { opacity: 1; } }
 .munchA { animation: munch .36s steps(1) infinite; }
 .munchB { animation: munch .36s steps(1) -.18s infinite; }
 @keyframes munch { 0% { opacity: 1; } 50% { opacity: 0; } }
