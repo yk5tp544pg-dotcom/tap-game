@@ -68,6 +68,8 @@ const Sound = (() => {
     ring:   () => { for (let i = 0; i < 12; i++) note(i % 2 ? 1180 : 1480, i % 2 ? 1180 : 1480, i * .07, .09, "triangle", .35); },
     yawn:   () => note(260, 130, 0, .8, "triangle", .5),
     hello:  () => { note(170, 240, 0, .2, "triangle", .7); note(240, 200, .22, .3, "triangle", .7); },
+    woof:   () => [0, .24].forEach(d => { note(340, 150, d, .14, "sawtooth", .25); puff(700, d, .08, .4); }),
+    drip:   () => [0, .13, .3, .42, .6].forEach((d, i) => note(900 + i * 90, 1500 + i * 90, d, .06, "sine", .3)),
     quack:  () => [0, .2].forEach(d => { note(520, 330, d, .14, "sawtooth", .22); }),
     toot:   () => { note(300, 300, 0, .18, "sawtooth", .2); note(400, 390, .22, .5, "sawtooth", .2); },
     whee:   () => note(300, 950, 0, 1, "sine", .3),

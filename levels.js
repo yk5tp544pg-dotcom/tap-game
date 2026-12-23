@@ -12,17 +12,23 @@
 
    Names you can use:
      obstacle  campfire  gap  gate  cave  bear
+               snowman  rain  dog  river  wall
      answer / wrong
                bucket  bridge  key  flashlight  clock
                sock  banana  duck  trumpet  balloon  pillow
+               sun  umbrella  bone  boat  ladder
      snack     cookie  strawberry  cupcake  watermelon  donut
-     place     meadow  canyon  garden  dusk  night
+               popsicle  apple  pizza  icecream  grapes
+     place     meadow  canyon  garden  dusk  night  snow
+
+   Each obstacle above has its own ending made for its own answer
+   (the river needs the boat), so keep those pairs together.
 
    You can also use ANY EMOJI as an obstacle, object, or snack, so
    you can invent new puzzles without drawing. For example, a
-   snowman melted by the sun (remove the two slashes to try it):
+   monkey who wants a coconut (remove the two slashes to try it):
 
-   // { obstacle: "⛄", answer: "☀️", wrong: ["🧦", "duck"], snack: "🍎", place: "meadow" },
+   // { obstacle: "🐵", answer: "🥥", wrong: ["🧦", "duck"], snack: "🍎", place: "meadow" },
 
    The buttons are shuffled each time, so order doesn't matter.
    ============================================================ */
@@ -33,4 +39,9 @@ const LEVELS = [
   { obstacle: "gate",     answer: "key",        wrong: ["bucket", "banana"],  snack: "cupcake",    place: "garden" },
   { obstacle: "cave",     answer: "flashlight", wrong: ["balloon", "key"],    snack: "watermelon", place: "dusk"   },
   { obstacle: "bear",     answer: "clock",      wrong: ["pillow", "sock"],    snack: "donut",      place: "night"  },
+  { obstacle: "snowman",  answer: "sun",        wrong: ["duck", "umbrella"],  snack: "popsicle",   place: "snow"   },
+  { obstacle: "rain",     answer: "umbrella",   wrong: ["banana", "pillow"],  snack: "apple",      place: "garden" },
+  { obstacle: "dog",      answer: "bone",       wrong: ["balloon", "key"],    snack: "pizza",      place: "meadow" },
+  { obstacle: "river",    answer: "boat",       wrong: ["sock", "clock"],     snack: "icecream",   place: "canyon" },
+  { obstacle: "wall",     answer: "ladder",     wrong: ["trumpet", "boat"],   snack: "grapes",     place: "dusk"   },
 ];

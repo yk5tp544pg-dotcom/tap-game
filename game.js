@@ -292,6 +292,100 @@ const SOLVE = {
     await animate(.6, t => part$("awake").setAttribute("transform", `translate(0,${-16 * smooth(t) - 14 * arc(t)}) scale(${1 - .14 * smooth(t)})`));
   },
 
+  async snowman(prop) {
+    await prop.move({ x: OBSTACLE_X - 74, y: -150, size: 1 }, .7);
+    Sound.play("magic");
+    animate(2, t => { prop.turn = 14 * Math.sin(t * 12); prop.size = 1 + .1 * Math.sin(t * 20); prop.draw(); });
+    await wait(.4);
+    Sound.play("drip");
+    burst(OBSTACLE_X, -50, 14, [WHITE, TEAL], { fast: 40, fall: 260, seconds: 1.2, size: 4 });
+    await animate(1.5, t => {                          // sinks into a puddle, and the hat floats on top
+      const s = smooth(t);
+      part$("snow").setAttribute("transform", `scale(${1 + .25 * s},${1 - s})`);
+      part$("hat").setAttribute("transform", `translate(0,${98 * s}) rotate(${10 * Math.sin(t * 9) * (1 - t)} 0 -110)`);
+      part$("puddle").setAttribute("transform", `scale(${s})`);
+    });
+    prop.vanish();
+  },
+
+  async rain(prop) {
+    const above = () => ({ x: blob.x + 42, y: -98 - blob.hatRoom + blob.y });
+    await prop.move({ ...above(), size: 1.2, turn: 6 }, .6, 30);
+    Sound.play("pop");
+    await wait(.3);
+    blob.mood("happy");
+    Sound.play("drip");
+    let walking = true;                                // the umbrella follows along overhead
+    animate(4, () => { if (walking) { Object.assign(prop, above()); prop.draw(); } });
+    await blob.hopTo(SNACK_X - 56);
+    walking = false;
+    prop.move({ y: view.top - 80, turn: 30 }, .8).then(() => prop.el.remove());
+    Sound.play("magic");
+    await animate(.9, t => {
+      part$("storm").setAttribute("transform", `translate(0,${-40 * smooth(t)})`);
+      part$("storm").setAttribute("opacity", 1 - t);
+      part$("rainbow").setAttribute("opacity", t);
+    });
+  },
+
+  async dog(prop) {
+    Sound.play("woof");
+    await prop.move({ x: OBSTACLE_X - 15, y: -67, size: .62, turn: 385 }, .8, 80);
+    prop.el.remove();
+    part$("hungry").setAttribute("visibility", "hidden");
+    part$("fed").setAttribute("visibility", "visible");
+    part$("tail").classList.add("wag");
+    Sound.play("munch");
+    await animate(.7, t => part$("pup").setAttribute("transform", `translate(0,${-22 * Math.abs(Math.sin(t * Math.PI * 2))})`));
+    Sound.play("woof");
+    /* scoots back off the path to enjoy it */
+    await animate(.6, t => part$("pup").setAttribute("transform", `translate(0,${-16 * smooth(t) - 14 * arc(t)}) scale(${1 - .16 * smooth(t)})`));
+  },
+
+  async river(prop) {
+    const left = OBSTACLE_X - 30, right = OBSTACLE_X + 28;
+    await prop.move({ x: left, y: -90, size: .85 }, .6);
+    await prop.move({ y: -14 }, .3);
+    Sound.play("splash");
+    burst(left, 0, 14, [TEAL, WHITE], { fast: 70, fall: 300, seconds: .7 });
+    await wait(.3);
+    $("obstacle").append(prop.el);                     // the blob stands in front of the sail
+    const front = addEffect(inked(`<g transform="scale(.85)">${BOAT_FRONT}</g>`, 4.5));
+    const float = () => { front.setAttribute("transform", `translate(${prop.x},${prop.y}) rotate(${prop.turn})`); prop.draw(); };
+    float();
+    await blob.hopTo(left, true);
+    Sound.play("whee");
+    await animate(1.5, t => {                          // all aboard
+      prop.x = blob.x = mix(left, right, smooth(t));
+      prop.turn = blob.tilt = Math.sin(t * Math.PI * 4) * 6;
+      float(); blob.draw();
+    });
+    blob.tilt = 0;
+    const landing = blob.hopTo(SNACK_X - 56, true);
+    front.remove();
+    await landing;
+  },
+
+  async wall(prop) {
+    await prop.move({ x: OBSTACLE_X - 62, y: -110, size: .85, turn: 0 }, .6);
+    await prop.move({ y: -36, turn: 14 }, .3);
+    Sound.play("thud");
+    $("obstacle").append(prop.el);                     // the ladder stays, behind the blob
+    await wait(.3);
+    const foot = OBSTACLE_X - 74, top = OBSTACLE_X - 22;
+    await blob.hopTo(foot);
+    for (let step = 0; step < 4; step++) {             // up, up, up, up
+      Sound.play("bop");
+      await animate(.3, t => { const s = (step + smooth(t)) / 4; blob.x = mix(foot, top, s); blob.y = -68 * s; blob.tilt = (step % 2 ? 7 : -7) * arc(t); blob.draw(); });
+    }
+    await wait(.2);
+    Sound.play("whee");
+    await animate(.8, t => { blob.x = mix(top, SNACK_X - 56, t); blob.y = -68 * (1 - t * t) - 20 * arc(t); blob.tilt = 12 * Math.sin(t * Math.PI * 2); blob.draw(); });
+    Object.assign(blob, { y: 0, tilt: 0 });
+    Sound.play("boing");
+    await blob.squish(.4);
+  },
+
   /* Used for emoji obstacles, or any obstacle without its own ending */
   async other(prop) {
     await prop.move({ x: OBSTACLE_X, y: -60, size: .9 }, .6, 40);
@@ -373,6 +467,19 @@ const SILLY = {
     const x = blob.x;
     await animate(.9, t => { blob.x = x + Math.sin(t * 70) * 5 * (1 - t); blob.draw(); });
     blob.x = x;
+  },
+  async umbrella(prop) {                              // floats him up and gently down
+    await prop.move({ x: blob.x + 42, y: -98 - blob.hatRoom, size: 1.1 }, .6);
+    Sound.play("whee");
+    blob.mood("wow");
+    const y = prop.y;
+    await animate(1.6, t => { blob.y = -52 * Math.sin(t * Math.PI); blob.tilt = Math.sin(t * 10) * 8 * (1 - t); prop.y = y + blob.y; prop.turn = blob.tilt; prop.draw(); blob.draw(); });
+    Object.assign(blob, { y: 0, tilt: 0 });
+    Sound.play("boing");
+    await blob.squish(.5);
+  },
+  async boat(prop) {                                  // a very silly hat
+    await SILLY.sock(prop);
   },
   async other(prop) {                                 // tickle tickle
     await prop.move({ x: blob.x + 52, y: -42, size: .6 }, .6, 40);

@@ -63,6 +63,11 @@ function star(x, y, r, fill, more = "") {
 
 /* ---------- Objects to choose from (each about 100 x 100, centered) ---------- */
 
+const inkedBone = shape("M-24,-8 C-30,-26 -52,-18 -45,-1 C-54,16 -31,25 -24,9 H24 C31,25 54,16 45,-1 C52,-18 30,-26 24,-8Z", WHITE) + line("M-20,1 H12", "#e8d5ae", 3.5);
+
+/* The boat's hull is drawn a second time in front of the blob, so it looks like he sits inside */
+const BOAT_FRONT = shape("M-48,12 H48 Q42,42 26,42 H-26 Q-42,42 -48,12Z", RED) + line("M-37,23 H37", CREAM, 5);
+
 const ITEMS = {
   bucket: tube("M-31,-18 Q0,-60 31,-18", BLUE, 4) + shape("M-35,-18 L-26,36 Q0,45 26,36 L35,-18Z", RED) + shape("M-32,1 L-30,15 Q0,24 30,15 L32,1 Q0,10 -32,1Z", BUTTER) + ellipse(0, -18, 35, 12, TEAL) + line("M-17,-19 Q-8,-23 2,-21", WHITE, 3.5),
   bridge: [-40, -14, 14, 40].map(x => tube(`M${x},10 V${-16 - (1 - (x / 44) ** 2) * 10}`, TAN, 5, 7)).join("") + tube("M-46,-15 Q0,-39 46,-15", CORAL, 7) + [-51, -34, -17, 0, 17, 34].map(x => box(x, 7, 17, 15, TAN, 3)).join(""),
@@ -75,6 +80,11 @@ const ITEMS = {
   trumpet: tube("M-22,-4 Q-36,24 -8,24 Q14,24 4,-4", ORANGE, 6) + tube("M-42,-4 H14", BUTTER, 8) + shape("M10,-9 Q32,-10 43,-32 V24 Q32,2 10,1Z", BUTTER) + ellipse(43, -4, 7, 28, ORANGE) + [-17, -4, 9].map(x => box(x - 4, -24, 8, 16, CORAL, 2)).join(""),
   balloon: line("M0,24 Q10,34 0,49", INK, 4) + shape("M-7,32 L7,32 L0,20Z", RED) + ellipse(0, -10, 29, 35, CORAL) + line("M-14,-14 Q-14,-28 -4,-32", WHITE, 5),
   pillow: shape("M-46,-29 Q0,-19 46,-29 Q38,0 46,31 Q0,21 -46,31 Q-38,0 -46,-29Z", BLUE) + star(-17, 1, 11, CREAM, 'stroke-width="3"') + star(16, 2, 11, CREAM, 'stroke-width="3"'),
+  sun: [0, 45, 90, 135, 180, 225, 270, 315].map(a => shape("M-9,-31 L0,-50 L9,-31Z", ORANGE, `transform="rotate(${a})"`)).join("") + circle(0, 0, 29, BUTTER) + circle(-10, -5, 3.5, INK, FLAT) + circle(10, -5, 3.5, INK, FLAT) + line("M-10,7 Q0,17 10,7", INK, 4),
+  umbrella: tube("M0,-40 V32 Q0,44 -10,44 Q-19,44 -19,34", BROWN, 4, 7) + shape("M-48,2 C-46,-56 46,-56 48,2 Q40,-9 32,2 Q24,-9 16,2 Q8,-9 0,2 Q-8,-9 -16,2 Q-24,-9 -32,2 Q-40,-9 -48,2Z", CORAL) + shape("M-16,2 C-16,-28 -8,-41 0,-41 C8,-41 16,-28 16,2 Q8,-9 0,2 Q-8,-9 -16,2Z", BUTTER) + line("M0,-42 V-49", INK, 5),
+  bone: `<g transform="rotate(-25)">${inkedBone}</g>`,
+  boat: shape("M-5,14 V-46 L-40,8Z", BUTTER) + shape("M4,14 V-38 L34,8Z", CORAL) + line("M0,14 V-50", INK, 5) + BOAT_FRONT,
+  ladder: [-34, -12, 10, 32].map(y => tube(`M-18,${y} H18`, BUTTER, 6, 7)).join("") + tube("M-20,-46 V46 M20,-46 V46", TAN, 7, 7),
 };
 const itemArt = name => inked(ITEMS[name] || emoji(name, 76), 4.5);
 const itemPicture = name => picture(itemArt(name), "-58 -58 116 116");
@@ -87,6 +97,11 @@ const SNACKS = {
   cupcake: shape("M-20,-24 L-14,-1 H14 L20,-24Z", TEAL) + line("M-7,-19 L-5,-5 M7,-19 L5,-5", INK, 2.5) + shape("M-25,-21 Q-29,-36 -15,-37 Q-13,-52 0,-52 Q13,-52 15,-37 Q29,-36 25,-21Z", CORAL) + circle(0, -55, 6, RED) + line("M-13,-29 l4,2 M2,-42 l4,-2 M10,-28 l4,1", CREAM, 3),
   watermelon: shape("M-33,-38 Q0,-26 33,-38 Q28,-1 0,-1 Q-28,-1 -33,-38Z", OLIVE) + shape("M-28,-36 Q0,-26 28,-36 Q23,-8 0,-8 Q-23,-8 -28,-36Z", CORAL, 'stroke="#fff1d0" stroke-width="2.5"') + [[-13, -26], [0, -22], [13, -26], [-6, -14], [7, -14]].map(([x, y]) => ellipse(x, y, 2, 3.2, INK, FLAT)).join(""),
   donut: circle(0, -26, 26, TAN) + shape("M-22,-28 Q-22,-49 0,-49 Q22,-49 22,-28 Q18,-18 12,-10 Q4,-14 -4,-7 Q-12,-8 -14,-15 Q-22,-18 -22,-28Z", CORAL, 'stroke-width="2.5"') + circle(0, -27, 8, CREAM) + line("M-14,-36 l3,3 M-3,-43 l4,1 M12,-37 l3,-3 M15,-23 l1,4 M-13,-22 l-2,-3", BUTTER, 3),
+  popsicle: box(-5, -20, 10, 19, TAN, 3) + shape("M-19,-16 V-42 Q-19,-61 0,-61 Q19,-61 19,-42 V-16Z", CORAL) + shape("M-19,-16 V-31 H19 V-16Z", BUTTER, 'stroke-width="2.5"') + line("M-9,-40 V-46", WHITE, 4),
+  apple: shape("M0,-42 C-13,-51 -29,-41 -26,-23 C-24,-5 -11,2 0,-3 C11,2 24,-5 26,-23 C29,-41 13,-51 0,-42Z", RED) + line("M0,-42 Q0,-50 5,-55", INK, 4) + shape("M4,-49 Q13,-61 24,-54 Q16,-44 4,-49Z", OLIVE) + line("M-16,-29 Q-16,-35 -11,-37", WHITE, 4),
+  pizza: shape("M-27,-44 L0,-1 L27,-44Z", BUTTER) + shape("M-31,-42 Q-34,-54 -23,-54 Q0,-61 23,-54 Q34,-54 31,-42 Q0,-50 -31,-42Z", TAN) + [[-9, -37, 5], [10, -36, 5], [0, -21, 5]].map(([x, y, r]) => circle(x, y, r, RED, 'stroke-width="2"')).join(""),
+  icecream: shape("M-17,-30 L0,-1 L17,-30Z", TAN) + line("M-9,-27 L4,-9 M9,-27 L-4,-9", BROWN, 2) + shape("M-22,-29 Q-27,-57 0,-59 Q27,-57 22,-29 Q15,-22 9,-29 Q3,-21 -4,-29 Q-13,-21 -22,-29Z", MINT) + circle(0, -60, 5, RED) + line("M-10,-43 l3,3 M6,-48 l4,-1 M9,-36 l3,2", BROWN, 3),
+  grapes: [[-16, -39], [0, -41], [16, -39], [-9, -26], [9, -26], [0, -12]].map(([x, y]) => circle(x, y, 10.5, BLUE)).join("") + line("M0,-51 V-60", INK, 4) + shape("M1,-52 Q10,-65 22,-57 Q14,-47 1,-52Z", OLIVE),
 };
 const snackArt = name => inked(SNACKS[name] || emoji(name, 50, -26), 3);
 
@@ -145,6 +160,49 @@ const OBSTACLES = {
       ${[-13, 13].map(x => circle(x, -111, 7, WHITE, 'stroke-width="2.5"') + circle(x - 2, -110, 3.5, INK, FLAT)).join("")}
       ${line("M-8,-88 Q0,-80 8,-88", INK, 3)}
     </g>` },
+
+  snowman: { half: 48, art: () => `
+    <g class="puddle" transform="scale(0)">${shape("M-52,2 Q-54,-9 -34,-9 Q-20,-15 2,-11 Q26,-15 36,-8 Q56,-7 50,3 Q30,10 0,7 Q-36,10 -52,2Z", "#a9cfd8")}${line("M-26,-3 H-10 M12,-1 H24", WHITE, 3)}</g>
+    <g class="snow">
+      ${line("M-30,-66 L-54,-86 M-46,-79 L-57,-76 M30,-66 L54,-84 M46,-78 L56,-73", INK, 5)}
+      ${circle(0, -34, 37, WHITE)}${circle(0, -88, 27, WHITE)}
+      ${circle(0, -48, 3.5, INK, FLAT) + circle(0, -34, 3.5, INK, FLAT) + circle(0, -20, 3.5, INK, FLAT)}
+      ${shape("M-25,-73 Q0,-58 25,-73 L27,-63 Q0,-47 -27,-63Z", TEAL)}${shape("M10,-59 L22,-62 L27,-38 L14,-36Z", TEAL)}
+      ${circle(-10, -95, 3.8, INK, FLAT) + circle(8, -95, 3.8, INK, FLAT)}${shape("M-2,-91 L-25,-84 L-2,-81Z", ORANGE)}${line("M2,-77 Q9,-75 13,-81", INK, 3)}
+    </g>
+    <g class="hat">${box(-19, -143, 38, 33, NAVY, 4)}${box(-19, -122, 38, 9, RED)}${box(-31, -114, 62, 9, NAVY, 4)}</g>` },
+
+  rain: { half: 58, art: () => `
+    <g class="rainbow" opacity="0">${[[74, RED], [62, ORANGE], [50, BUTTER], [38, TEAL], [26, BLUE]].map(([r, c]) => shape(`M${-r},0 A${r},${r} 0 0 1 ${r},0Z`, c)).join("") + shape("M-14,0 A14,14 0 0 1 14,0Z", CREAM)}</g>
+    <g class="storm">
+      ${shape("M-50,2 Q-52,-6 -30,-6 Q0,-11 30,-6 Q52,-6 50,2 Q30,8 0,6 Q-30,8 -50,2Z", TEAL)}
+      ${[[-42, 0], [-22, .35], [-2, .15], [18, .5], [38, .25], [-32, .6], [8, .7], [28, .8]].map(([x, s]) => `<g transform="translate(${x},-92)"><g class="raindrop" style="animation-delay:-${s}s">${shape("M0,-10 Q7,1 0,5 Q-7,1 0,-10Z", TEAL, 'stroke-width="2.5"')}</g></g>`).join("")}
+      ${shape("M-52,-94 Q-74,-98 -66,-116 Q-58,-130 -42,-126 Q-36,-150 -8,-148 Q12,-158 28,-140 Q48,-144 52,-124 Q72,-120 66,-102 Q60,-92 44,-94Z", BLUE)}
+      ${circle(-15, -119, 3.8, INK, FLAT) + circle(13, -119, 3.8, INK, FLAT)}${line("M-24,-131 L-11,-127 M22,-131 L9,-127 M-9,-105 Q-1,-112 7,-105", INK, 3.5)}
+    </g>` },
+
+  dog: { half: 56, art: () => `
+    <g class="pup">
+      <g transform="translate(36,-24)"><g class="tail">${tube("M0,0 Q22,-8 20,-32", TAN, 11, 7)}</g></g>
+      ${ellipse(8, -34, 37, 35, TAN)}${ellipse(-4, -30, 20, 26, CREAM, FLAT)}
+      ${ellipse(-22, -7, 17, 8, CREAM) + ellipse(24, -7, 19, 8, CREAM)}
+      ${shape("M-34,-62 Q-8,-46 20,-60 L22,-51 Q-8,-36 -34,-53Z", RED)}${circle(-10, -43, 6, BUTTER, 'stroke-width="2.5"')}
+      ${ellipse(-10, -86, 35, 31, TAN)}${ellipse(3, -95, 13, 14, BROWN, FLAT)}
+      ${shape("M-38,-106 Q-60,-112 -58,-84 Q-55,-62 -42,-68 Q-34,-82 -34,-100Z", BROWN)}${shape("M16,-108 Q40,-114 40,-86 Q38,-62 24,-68 Q15,-82 14,-102Z", BROWN)}
+      ${ellipse(-14, -74, 19, 14, CREAM)}${ellipse(-15, -83, 8, 5.5, INK, FLAT)}
+      ${circle(-25, -96, 6.5, WHITE, 'stroke-width="2.5"') + circle(1, -96, 6.5, WHITE, 'stroke-width="2.5"') + circle(-27, -95, 3.4, INK, FLAT) + circle(-1, -95, 3.4, INK, FLAT)}
+      <g class="hungry">${line("M-22,-68 Q-15,-73 -8,-68", INK, 3)}${shape("M-18,-69 Q-19,-55 -13,-56 Q-9,-57 -11,-70Z", CORAL, 'stroke-width="2.5"')}</g>
+      <g class="fed" visibility="hidden"><g transform="translate(-15,-67) scale(.62)">${inkedBone}</g></g>
+    </g>` },
+
+  river: { half: 62, art: () => `
+    ${shape("M-62,-2 H62 L54,30 L63,62 L52,100 L60,140 V2000 H-60 V140 L-52,100 L-63,62 L-54,30Z", TEAL, FLAT)}
+    <g class="ripple">${[[-30, 34], [18, 48], [-22, 76], [26, 100], [-26, 128], [14, 152], [-20, 184], [22, 212], [-16, 244], [18, 276]].map(([x, y]) => line(`M${x - 13},${y} q6.5,-8 13,0 q6.5,8 13,0`, WHITE, 3.5)).join("")}</g>
+    ${line("M-62,0 L-54,30 L-63,62 L-52,100 L-60,140 V2000 M62,0 L54,30 L63,62 L52,100 L60,140 V2000", INK, 5)}
+    ${line("M-60,5 q10,-9 20,0 q10,9 20,0 q10,-9 20,0 q10,9 20,0 q10,-9 20,0 q10,9 20,0", INK, 3.5)}` },
+
+  wall: { half: 50, art: () => [[-46, -34, RED, "star"], [-15, -34, BUTTER, "dot"], [16, -34, TEAL, "star"], [-46, -68, BLUE, "dot"], [-15, -68, CORAL, "star"], [16, -68, ORANGE, "dot"]].map(([x, y, color, mark]) =>
+    box(x, y, 31, 34, color, 4) + (mark === "star" ? star(x + 15.5, y + 17, 9, CREAM, 'stroke-width="2.5"') : circle(x + 15.5, y + 17, 7, CREAM, 'stroke-width="2.5"'))).join("") },
 };
 const obstacleInfo = name => {
   const found = OBSTACLES[name];
@@ -159,6 +217,7 @@ const PLACES = {      //  far hills     near hills    ground         sun/moon
   garden: { far: CORAL,  near: MINT,   ground: TEAL,      light: ORANGE },
   dusk:   { far: BUTTER, near: OLIVE,  ground: TAN,       light: CORAL },
   night:  { far: BLUE,   near: TEAL,   ground: NAVY,      light: BUTTER, moon: true },
+  snow:   { far: BLUE,   near: WHITE,  ground: "#c3dce0", light: BUTTER },
 };
 
 function backgroundArt(name) {

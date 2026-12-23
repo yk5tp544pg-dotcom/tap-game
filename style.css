@@ -116,5 +116,10 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 @keyframes zzz { from { transform: translate(0,0) scale(.6); opacity: 0; } 40% { opacity: 1; } to { transform: translate(-14px,-45px) scale(1.2); opacity: 0; } }
 .waving { animation: waving .35s ease-in-out infinite alternate; }
 @keyframes waving { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+.raindrop { animation: raindrop .8s linear infinite; }
+@keyframes raindrop { from { transform: translateY(0); opacity: 1; } 85% { opacity: 1; } to { transform: translateY(88px); opacity: 0; } }
+.tail.wag { animation: waving .16s ease-in-out infinite alternate; }
+.ripple { animation: ripple 1.6s ease-in-out infinite alternate; }
+@keyframes ripple { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
 .drift { animation: drift 9s ease-in-out infinite alternate; }
 @keyframes drift { to { transform: translateX(26px); } }
