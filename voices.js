@@ -4,24 +4,10 @@
    voices/mustache-heck.mp3.
    ============================================================ */
 
-/* The six sounds each character can make */
-const SOUNDS = ["heck", "huh", "grunt", "uhoh", "yum", "yeah"];
-
-/* ---------- Who has recordings ----------
-   own: true      plays this character's own files.
-   borrow, speed  no recordings yet, so play someone else's. Speed 1 is the same voice,
-                  1.2 is a little higher, .85 is a little lower.
-   To give a character a real voice: add six files to the "voices" folder, change the
-   line below to { own: true }, and add the character to VOICED in sw.js. */
-const VOICES = {
-  mustache:   { own: true },
-  shaggy:     { borrow: "mustache", speed: 1.22 },
-  sunglasses: { borrow: "mustache", speed: 1.3 },
-  chihuahua:  { borrow: "mustache", speed: .86 },
-  curly:      { borrow: "mustache", speed: 1.26 },
-  goatee:     { borrow: "mustache", speed: .93 },
-  catglasses: { borrow: "mustache", speed: 1.14 },
-};
+/* The five sounds each character can make. The first recordings were made for
+   the mustache character. The others are the same recordings, reshaped to sound
+   like women, a kid, or a dog. To give someone new sounds, replace their files. */
+const SOUNDS = ["heck", "huh", "grunt", "uhoh", "yum"];
 
 /* ---------- What they say when they walk up to each thing ----------
    One is picked at random each time. */
@@ -35,17 +21,16 @@ const SEES = {
 };
 const OOPS = ["uhoh", "huh", "heck", "grunt"];           // after a silly wrong answer
 
-for (const who in VOICES) if (VOICES[who].own) for (const word of SOUNDS) Sound.record(`${who}-${word}`, `voices/${who}-${word}.mp3`);
+for (const who in CHARACTERS) for (const word of SOUNDS) Sound.record(`${who}-${word}`, `voices/${who}-${word}.mp3`);
 
 /* ---------- How often each sound plays ----------
    1 is every time, .5 is half the time, 0 is never. */
-const HOW_OFTEN = { heck: .5, huh: .5, grunt: .5, uhoh: .45, yum: .35, yeah: .2 };
+const HOW_OFTEN = { heck: .5, huh: .5, grunt: .5, uhoh: .45, yum: .35 };
 let lastWord = null;
 
 /* Maybe say a sound, and never the same one twice in a row. Returns how long it takes, in seconds. */
 function speak(who, word, delay = 0) {
   if (word === lastWord || Math.random() >= HOW_OFTEN[word]) return 0;
   lastWord = word;
-  const { borrow, speed = 1 } = VOICES[who];
-  return Sound.talk(who, `${borrow || who}-${word}`, speed * (.97 + Math.random() * .06), delay);      // never quite the same twice
+  return Sound.talk(who, `${who}-${word}`, .97 + Math.random() * .06, delay);      // never quite the same twice
 }
