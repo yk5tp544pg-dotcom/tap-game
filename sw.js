@@ -3,11 +3,12 @@
 
 const COPY = "snack-blob";
 const FILES = ["./", "index.html", "style.css", "levels.js", "art.js", "sounds.js", "game.js",
-               "manifest.webmanifest", "icon-180.png", "icon-512.png"];
+               "manifest.webmanifest", "icon-180.png", "icon-512.png",
+               "blob-shaggy.png", "blob-sunglasses.png", "blob-mustache.png", "blob-curly.png"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(COPY).then(c => c.addAll(FILES)));
+  e.waitUntil(caches.open(COPY).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))));
 });
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 
@@ -16,7 +17,7 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const copies = await caches.open(COPY);
     try {
-      const fresh = await fetch(e.request);
+      const fresh = await fetch(e.request, { cache: "no-cache" });   // always ask if there is a newer one
       if (fresh.ok) copies.put(e.request, fresh.clone());
       return fresh;
     } catch (offline) {
