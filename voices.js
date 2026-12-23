@@ -31,13 +31,21 @@ const SEES = {
   baby: ["huh", "uhoh"],       bee: ["uhoh", "heck"],    leaves: ["huh", "grunt"],  pig: ["heck", "huh"],      rock: ["grunt", "huh"],
   robot: ["heck", "huh"],      vines: ["huh", "grunt"],  car: ["grunt", "huh"],     elephant: ["heck", "huh"], mountain: ["grunt", "huh"],
   tree: ["huh", "heck"],       mud: ["heck", "uhoh"],    ice: ["heck", "huh"],      cage: ["heck", "uhoh"],
+  monkey: ["huh", "heck"],     bunny: ["huh", "uhoh"],   mamaduck: ["uhoh", "huh"],  lion: ["heck", "uhoh"],    penguin: ["huh", "heck"],
 };
 const OOPS = ["uhoh", "huh", "heck", "grunt"];           // after a silly wrong answer
 
 for (const who in VOICES) if (VOICES[who].own) for (const word of SOUNDS) Sound.record(`${who}-${word}`, `voices/${who}-${word}.mp3`);
 
-/* Say a sound. Returns how long it takes, in seconds. */
+/* ---------- How often each sound plays ----------
+   1 is every time, .5 is half the time, 0 is never. */
+const HOW_OFTEN = { heck: .5, huh: .5, grunt: .5, uhoh: .45, yum: .35, yeah: .2 };
+let lastWord = null;
+
+/* Maybe say a sound, and never the same one twice in a row. Returns how long it takes, in seconds. */
 function speak(who, word, delay = 0) {
+  if (word === lastWord || Math.random() >= HOW_OFTEN[word]) return 0;
+  lastWord = word;
   const { borrow, speed = 1 } = VOICES[who];
   return Sound.talk(who, `${borrow || who}-${word}`, speed * (.97 + Math.random() * .06), delay);      // never quite the same twice
 }

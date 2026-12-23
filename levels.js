@@ -16,13 +16,14 @@
                snowman  rain  dog  river  wall
                baby  bee  leaves  pig  rock
                robot  vines  car  elephant  mountain
+               monkey  mamaduck  lion  bunny  penguin
      rescues   tree  mud  ice  cage   (a friend is stuck there)
      answer / wrong
                bucket  bridge  key  flashlight  clock
                sock  banana  duck  trumpet  balloon  pillow
                sun  umbrella  bone  boat  ladder
                bottle  flower  broom  soap  digger
-               battery  scissors  wheel  tissue  rocket  rope
+               battery  scissors  wheel  tissue  rocket  rope  carrot
      snack     cookie  strawberry  cupcake  watermelon  donut
                popsicle  apple  pizza  icecream  grapes
                pancakes  cheese  lollipop  hotdog  corn
@@ -33,6 +34,18 @@
    obstacle, answer, wrong, and place. The treat comes at the end:
 
      then: { obstacle: "bear", answer: "clock", wrong: ["pillow", "sock"], place: "night" } },
+
+   For three parts or more, put a list in square brackets. (Level 6
+   has some to copy.) Keep a rescue for the last part, so the friend
+   is there to share the treat:
+
+     then: [
+       { obstacle: ... },
+       { obstacle: ... },
+     ] },
+
+   Each level wins one outfit for whoever is playing. There are 9 levels
+   because everyone has 9 outfits to win.
 
    Each obstacle above has its own ending made for its own answer
    (the river needs the boat), so keep those pairs together.
@@ -86,4 +99,119 @@ const LEVELS = [
   { obstacle: "mountain", answer: "rocket",     wrong: ["bucket", "battery"], snack: "orange",     place: "night"  },
   { obstacle: "bear",     answer: "clock",      wrong: ["scissors", "rope"],  snack: "cake",       place: "night",
     then: { obstacle: "cage", answer: "key",    wrong: ["wheel", "tissue"],   place: "dusk" } },
+
+  /* ---------- Level 5 ---------- */
+  { obstacle: "monkey", answer: "banana", wrong: ["sock", "umbrella"], snack: "watermelon", place: "meadow",
+    then: { obstacle: "river", answer: "boat", wrong: ["clock", "broom"], place: "canyon" } },
+  { obstacle: "bunny", answer: "carrot", wrong: ["wheel", "trumpet"], snack: "cupcake", place: "garden",
+    then: { obstacle: "gate", answer: "key", wrong: ["duck", "pillow"], place: "dusk" } },
+  { obstacle: "penguin", answer: "sock", wrong: ["banana", "key"], snack: "popsicle", place: "snow",
+    then: { obstacle: "snowman", answer: "sun", wrong: ["bone", "trumpet"], place: "snow" } },
+  { obstacle: "mamaduck", answer: "duck", wrong: ["battery", "scissors"], snack: "grapes", place: "canyon",
+    then: { obstacle: "rain", answer: "umbrella", wrong: ["soap", "wheel"], place: "garden" } },
+  { obstacle: "lion", answer: "pillow", wrong: ["wheel", "bucket"], snack: "cookie", place: "dusk",
+    then: { obstacle: "tree", answer: "ladder", wrong: ["sock", "soap"], place: "meadow" } },
+
+  /* ---------- Level 6 ---------- */
+  { obstacle: "dog", answer: "bone", wrong: ["umbrella", "key"], snack: "hotdog", place: "garden",
+    then: [
+      { obstacle: "wall", answer: "ladder", wrong: ["balloon", "banana"], place: "dusk" },
+      { obstacle: "campfire", answer: "bucket", wrong: ["sock", "clock"], place: "night" },
+    ] },
+  { obstacle: "bee", answer: "flower", wrong: ["digger", "boat"], snack: "lollipop", place: "meadow",
+    then: { obstacle: "pig", answer: "soap", wrong: ["trumpet", "battery"], place: "canyon" } },
+  { obstacle: "cave", answer: "flashlight", wrong: ["banana", "rope"], snack: "strawberry", place: "dusk",
+    then: [
+      { obstacle: "lion", answer: "pillow", wrong: ["key", "ladder"], place: "night" },
+      { obstacle: "gate", answer: "key", wrong: ["soap", "bone"], place: "garden" },
+    ] },
+  { obstacle: "car", answer: "wheel", wrong: ["duck", "flower"], snack: "pizza", place: "canyon",
+    then: { obstacle: "monkey", answer: "banana", wrong: ["scissors", "pillow"], place: "garden" } },
+  { obstacle: "rock", answer: "digger", wrong: ["tissue", "sock"], snack: "donut", place: "dusk",
+    then: [
+      { obstacle: "river", answer: "boat", wrong: ["key", "trumpet"], place: "canyon" },
+      { obstacle: "mud", answer: "rope", wrong: ["clock", "balloon"], place: "meadow" },
+    ] },
+
+  /* ---------- Level 7 ---------- */
+  { obstacle: "leaves", answer: "broom", wrong: ["bottle", "key"], snack: "pancakes", place: "canyon",
+    then: [
+      { obstacle: "baby", answer: "bottle", wrong: ["wheel", "trumpet"], place: "garden" },
+      { obstacle: "gap", answer: "bridge", wrong: ["sock", "flower"], place: "dusk" },
+    ] },
+  { obstacle: "robot", answer: "battery", wrong: ["banana", "broom"], snack: "orange", place: "dusk",
+    then: [
+      { obstacle: "car", answer: "wheel", wrong: ["soap", "umbrella"], place: "canyon" },
+      { obstacle: "mountain", answer: "rocket", wrong: ["duck", "key"], place: "night" },
+    ] },
+  { obstacle: "bunny", answer: "carrot", wrong: ["battery", "sock"], snack: "donut", place: "garden",
+    then: [
+      { obstacle: "rain", answer: "umbrella", wrong: ["bone", "clock"], place: "meadow" },
+      { obstacle: "mamaduck", answer: "duck", wrong: ["ladder", "bucket"], place: "canyon" },
+    ] },
+  { obstacle: "vines", answer: "scissors", wrong: ["pillow", "bottle"], snack: "icecream", place: "garden",
+    then: [
+      { obstacle: "monkey", answer: "banana", wrong: ["key", "digger"], place: "meadow" },
+      { obstacle: "elephant", answer: "tissue", wrong: ["boat", "clock"], place: "dusk" },
+    ] },
+  { obstacle: "penguin", answer: "sock", wrong: ["trumpet", "ladder"], snack: "cake", place: "snow",
+    then: [
+      { obstacle: "gap", answer: "bridge", wrong: ["balloon", "soap"], place: "canyon" },
+      { obstacle: "ice", answer: "sun", wrong: ["wheel", "duck"], place: "snow" },
+    ] },
+
+  /* ---------- Level 8 ---------- */
+  { obstacle: "bear", answer: "clock", wrong: ["scissors", "soap"], snack: "corn", place: "night",
+    then: [
+      { obstacle: "campfire", answer: "bucket", wrong: ["key", "broom"], place: "dusk" },
+      { obstacle: "wall", answer: "ladder", wrong: ["duck", "tissue"], place: "canyon" },
+    ] },
+  { obstacle: "pig", answer: "soap", wrong: ["banana", "wheel"], snack: "apple", place: "meadow",
+    then: [
+      { obstacle: "mamaduck", answer: "duck", wrong: ["key", "trumpet"], place: "garden" },
+      { obstacle: "river", answer: "boat", wrong: ["pillow", "scissors"], place: "canyon" },
+    ] },
+  { obstacle: "elephant", answer: "tissue", wrong: ["ladder", "battery"], snack: "taco", place: "canyon",
+    then: [
+      { obstacle: "bee", answer: "flower", wrong: ["sock", "rope"], place: "garden" },
+      { obstacle: "rock", answer: "digger", wrong: ["umbrella", "bottle"], place: "dusk" },
+    ] },
+  { obstacle: "lion", answer: "pillow", wrong: ["bone", "scissors"], snack: "cheese", place: "dusk",
+    then: [
+      { obstacle: "cave", answer: "flashlight", wrong: ["soap", "boat"], place: "night" },
+      { obstacle: "robot", answer: "battery", wrong: ["flower", "tissue"], place: "canyon" },
+    ] },
+  { obstacle: "bunny", answer: "carrot", wrong: ["clock", "umbrella"], snack: "pretzel", place: "meadow",
+    then: [
+      { obstacle: "dog", answer: "bone", wrong: ["bucket", "wheel"], place: "garden" },
+      { obstacle: "cage", answer: "key", wrong: ["banana", "broom"], place: "dusk" },
+    ] },
+
+  /* ---------- Level 9 ---------- */
+  { obstacle: "river", answer: "boat", wrong: ["bottle", "battery"], snack: "watermelon", place: "canyon",
+    then: [
+      { obstacle: "monkey", answer: "banana", wrong: ["rocket", "soap"], place: "meadow" },
+      { obstacle: "vines", answer: "scissors", wrong: ["duck", "clock"], place: "garden" },
+    ] },
+  { obstacle: "car", answer: "wheel", wrong: ["trumpet", "tissue"], snack: "hotdog", place: "dusk",
+    then: [
+      { obstacle: "gap", answer: "bridge", wrong: ["umbrella", "banana"], place: "canyon" },
+      { obstacle: "mountain", answer: "rocket", wrong: ["bone", "flower"], place: "night" },
+    ] },
+  { obstacle: "baby", answer: "bottle", wrong: ["ladder", "scissors"], snack: "cookie", place: "garden",
+    then: [
+      { obstacle: "lion", answer: "pillow", wrong: ["digger", "key"], place: "dusk" },
+      { obstacle: "bear", answer: "clock", wrong: ["duck", "bucket"], place: "night" },
+    ] },
+  { obstacle: "snowman", answer: "sun", wrong: ["key", "wheel"], snack: "popsicle", place: "snow",
+    then: [
+      { obstacle: "penguin", answer: "sock", wrong: ["broom", "boat"], place: "snow" },
+      { obstacle: "campfire", answer: "bucket", wrong: ["trumpet", "flower"], place: "night" },
+    ] },
+  { obstacle: "gate", answer: "key", wrong: ["balloon", "duck"], snack: "cake", place: "garden",
+    then: [
+      { obstacle: "rock", answer: "digger", wrong: ["bone", "sock"], place: "canyon" },
+      { obstacle: "wall", answer: "ladder", wrong: ["soap", "pillow"], place: "dusk" },
+      { obstacle: "mud", answer: "rope", wrong: ["banana", "trumpet"], place: "meadow" },
+    ] },
 ];

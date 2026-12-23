@@ -3,7 +3,7 @@
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
 Pick one of the 7 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
 the one object (of three) that solves the problem. Solving puzzles opens more of them, and finishing
-a level wins a new outfit. Some puzzles have two parts, and each level ends by rescuing a friend.
+a level wins a new outfit. There are 9 levels, one for each outfit a character can win. Many puzzles have two, three, or four parts, and each level ends by rescuing a friend.
 
 Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 

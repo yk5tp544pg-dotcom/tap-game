@@ -282,7 +282,6 @@ async function hooray() {
   friend.mood("giggle");
   Sound.play("magic");
   speak(friend.who, "yeah", .1);
-  speak(character, "yeah", .75);
   burst((blob.x + friend.x) / 2, -90, 14, [CORAL, RED, "#f7a8a0"], { fast: 90, fall: -40, seconds: 1.3, size: 7, draw: heart });
   await animate(1, t => { blob.y = friend.y = -26 * Math.abs(Math.sin(t * Math.PI * 3)); friend.tilt = blob.tilt = 0; blob.draw(); friend.draw(); });
   blob.y = friend.y = 0;
@@ -591,6 +590,65 @@ const SOLVE = {
     await blob.squish(.4);
   },
 
+  async monkey(prop) {
+    await prop.move({ x: OBSTACLE_X - 30, y: -52, size: .6, turn: 360 }, .8, 60);
+    cheerUp();
+    Sound.play("munch");
+    await animate(.9, t => { prop.size = .6 * (1 - .45 * t); prop.turn = 14 * Math.sin(t * 25); prop.draw(); });
+    prop.vanish();
+    Sound.play("giggle");
+    await stepAside();
+  },
+
+  async bunny(prop) {
+    await prop.move({ x: OBSTACLE_X - 34, y: -40, size: .6, turn: -20 }, .7, 40);
+    cheerUp();
+    for (let i = 0; i < 3; i++) {                      // nibble, nibble, nibble
+      Sound.play("munch");
+      const size = prop.size;
+      await animate(.32, t => { prop.size = size * (1 - .25 * t); prop.y = -40 + 3 * Math.sin(t * 25); prop.draw(); });
+    }
+    prop.vanish();
+    Sound.play("boing");
+    await stepAside();
+  },
+
+  async mamaduck(prop) {                               // the little one swims home to its mama
+    await prop.move({ x: OBSTACLE_X - 62, y: -20, size: .5, turn: 0 }, .8, 50);
+    Sound.play("quack");
+    cheerUp();
+    burst(OBSTACLE_X - 30, -80, 8, [CORAL, RED], { fast: 60, fall: -40, seconds: 1.1, size: 6, draw: heart });
+    await animate(.9, t => { prop.y = -20 - 12 * Math.abs(Math.sin(t * Math.PI * 3)); prop.draw(); });
+    Sound.play("quack");
+    animate(.6, t => { prop.y = -20 - 16 * smooth(t); prop.size = .5 - .07 * t; prop.draw(); });
+    await stepAside();
+    $("obstacle").append(prop.el);                     // both stay behind the blob
+  },
+
+  async lion(prop) {
+    await prop.move({ x: OBSTACLE_X - 22, y: -14, size: .95, turn: 0 }, .7, 40);
+    $("obstacle").prepend(prop.el);
+    Sound.play("pop");
+    cheerUp();
+    await animate(.9, t => part$("kid").setAttribute("transform", `translate(0,${-14 * arc(t)}) scale(${1 + .06 * smooth(t)},${1 - .16 * smooth(t)})`));
+    Sound.play("yawn");
+    await animate(.6, t => {
+      part$("kid").setAttribute("transform", `translate(0,${-16 * smooth(t)}) scale(1.06,.84)`);
+      prop.y = -14 - 16 * smooth(t); prop.draw();
+    });
+  },
+
+  async penguin(prop) {
+    await prop.move({ x: OBSTACLE_X, y: -14, size: .6, turn: 360 }, .8, 60);
+    Sound.play("pop");
+    prop.vanish();
+    cheerUp();
+    part$("kid").classList.remove("shiver");
+    burst(OBSTACLE_X, -10, 10, [TEAL, CORAL, WHITE], { fast: 80, fall: 60, seconds: .7 });
+    await animate(1, t => part$("kid").setAttribute("transform", `rotate(${12 * Math.sin(t * Math.PI * 4) * (1 - t)})`));
+    await stepAside();
+  },
+
   /* ---------- Rescues ---------- */
 
   async tree(prop) {
@@ -790,7 +848,7 @@ let levelNumber = 0, misses = 0, busy = true;
 
 const playLevel = number => { levelNumber = number; return playPart(0); };
 
-/* Most puzzles have one part. Some have two, with a sign pointing on to the treat. */
+/* Some puzzles have one part. Longer ones have signs pointing on to the treat. */
 async function playPart(number) {
   misses = 0;
   busy = true;
@@ -800,6 +858,7 @@ async function playPart(number) {
   $("obstacle").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.art()}</g>`;
   $("front").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.front()}</g>`;
   $("snack").innerHTML = `<g transform="translate(${SNACK_X},0)">${level.more ? signArt(level.snack) : snackArt(level.snack)}</g>`;
+  if (parts.length > 1) $("steps").innerHTML = parts.map((_, i) => `<i class="${i < number ? "done" : i === number ? "now" : ""}"></i>`).join("") + picture(snackArt(level.snack), "-38 -73 76 76");
   if (info.friend) {
     friend.who = friendFor(levelNumber);
     friend.here = true;
@@ -831,7 +890,7 @@ async function playPart(number) {
 /* Clear everything and paint a fresh background */
 function setScene(place) {
   show("game");
-  $("tray").innerHTML = $("after").innerHTML = "";
+  $("tray").innerHTML = $("after").innerHTML = $("steps").innerHTML = "";
   friend.here = false;
   for (const id of ["obstacle", "snack", "friend", "front", "effects"]) $(id).innerHTML = "";
   $("background").innerHTML = backgroundArt(place);
@@ -905,7 +964,7 @@ async function party(level) {
   }).join("");
   blob.start();
   await blob.hopTo(180);
-  if (!nextPrize()) {                                 // everything has been won already
+  if (!nextPrize(level)) {                                 // everything has been won already
     winPrize(level);
     await dance();
     return afterParty();
