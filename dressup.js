@@ -8,7 +8,7 @@
 
 /* ---------- Remember what each blob is wearing on this device ---------- */
 
-const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache" };
+const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses" };
 const looks = {};
 for (const who in WARDROBE) {
   looks[who] = { ...FIRST_LOOK[who] };
@@ -68,7 +68,8 @@ function wear(slot, item) {
 
 function openTab({ name, lists }) {
   tab = name;
-  $("closet").className = name;
+  const count = lists.reduce((n, slot) => n + WARDROBE[character][slot].length, 0);
+  $("closet").className = name === "outfit" ? "outfit" : count === 2 || count === 4 ? "two" : "three";   // cards in each row
   $("closet").innerHTML = "";
   for (const slot of lists) for (const item of WARDROBE[character][slot]) {
     const art = slot === "outfit" ? snugPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);

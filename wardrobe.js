@@ -10,7 +10,7 @@
    shape  which drawing to use (they are further down this file)
    main   the biggest color
    trim   the detail color
-   hat, glasses, shoes   what comes with an outfit (names from the lists below)
+   hat, hair, glasses, shoes   what comes with an outfit (names from the lists below)
    ============================================================ */
 
 const WARDROBE = {
@@ -76,18 +76,61 @@ const WARDROBE = {
       { name: "whitesneakers", shape: "sneakers",   main: "#fffaf0", trim: "#efe2c6" },
     ],
   },
+
+  /* ---------- the sunglasses blob ---------- */
+  sunglasses: {
+    outfit: [
+      { name: "shearling", shape: "shearling",   main: "#8a4a1e", trim: "#fff3dc", glasses: "brownsquare", shoes: "navysneakers" },
+      { name: "cardigan",  shape: "cardigan",    main: "#7b777c", trim: "#fff3dc", shoes: "maryjanes" },
+      { name: "navystripes", shape: "striped",   main: "#fff3dc", denim: "#6fa3d2", glasses: "redcateye", shoes: "sandals",
+        stripes: [[302, "#13284f", 17], [338, "#13284f", 18], [374, "#13284f", 17]] },
+      { name: "sunset",    shape: "striped",     main: "#fff0c9", denim: "#6fa3d2", glasses: "sunnies", shoes: "sandals",
+        stripes: [[286, "#fbcf6c", 9], [296, "#f9532f", 10], [304, "#1a130a", 4], [328, "#f9532f", 16], [327, "#8c2b14", 4], [342, "#fbcf6c", 10], [352, "#fb8a0c", 11], [378, "#f9532f", 18], [376, "#8c2b14", 4]] },
+      { name: "greentop",  shape: "plaintop",    main: "#5d6e2e", denim: "#6fa3d2", glasses: "orangeframes", shoes: "sandals" },
+      { name: "rocktee",   shape: "rocktee",     main: "#232224", denim: "#6fa3d2", glasses: "sunnies", shoes: "whitesneakers" },
+      { name: "reddress",  shape: "ruffledress", main: "#dc2a30", trim: "#7a0f16" },
+      { name: "redstripes", shape: "striped",    main: "#fff3dc", denim: "#6fa3d2", hair: "ponytail", glasses: "shield", shoes: "pinksneakers",
+        stripes: [[295, "#cf2224", 14], [320, "#cf2224", 17], [348, "#cf2224", 18], [375, "#cf2224", 16]] },
+      { name: "sweater",   shape: "sweater",     main: "#a5b77c", trim: "#fff8e6", dark: "#55683a", shoes: "whitesneakers" },
+      { name: "cowgirl",   shape: "vest",        main: "#43301f", trim: "#f8c414", hat: "cowgirl", hair: "braid", shoes: "boots" },
+    ],
+    hat: [
+      { name: "cowgirl",  shape: "cowgirl",  main: "#d02324", trim: "#fff3dc" },
+    ],
+    hair: [
+      { name: "ponytail", shape: "ponytail", main: "#fbdb82", trim: "#cf2224" },
+      { name: "braid",    shape: "braid",    main: "#fbdb82", trim: "#c4551c" },
+    ],
+    glasses: [
+      { name: "sunnies",      shape: "topsunnies",  main: "#d4651a", lens: "#1d1310" },
+      { name: "brownsquare",  shape: "bigsquare",   main: "#8a4a26", lens: "#1d1310" },
+      { name: "redcateye",    shape: "cateye",      main: "#ee4a30", lens: "#1d1310" },
+      { name: "orangeframes", shape: "clearframes", main: "#f2702a", lens: "#8a5a1e", clear: true },
+      { name: "shield",       shape: "shield",      main: "#ffd00a", trim: "#ff7a0d" },
+    ],
+    shoes: [
+      { name: "navysneakers",  shape: "sneakers",  main: "#1f4a80", trim: "#17386a" },
+      { name: "maryjanes",     shape: "maryjanes", main: "#2d211c", trim: "#fff3dc" },
+      { name: "sandals",       shape: "sandals",   main: "#ee9a1c", trim: "#fcc95a" },
+      { name: "whitesneakers", shape: "sneakers",  main: "#fffaf0", trim: "#efe2c6" },
+      { name: "pinksneakers",  shape: "sneakers",  main: "#f0325c", trim: "#f0325c", wave: "#fffaf0" },
+      { name: "boots",         shape: "boots",     main: "#b5651d", trim: "#ffe9b8" },
+    ],
+  },
 };
 
 /* What each one wears the very first time, and when an outfit is taken off */
 const FIRST_LOOK = {
   shaggy:   { outfit: null, hat: null, shoes: null },
   mustache: { outfit: "flowers", hat: "navycap", mustache: "mustache", glasses: null, shoes: null },
+  sunglasses: { outfit: "sunset", hat: null, hair: null, glasses: "sunnies", shoes: null },
 };
 
 /* The shirt for when no outfit is picked */
 const PLAIN_OUTFIT = {
   shaggy: { name: "tunic", shape: "tunic", main: "#908b38", trim: "#d9a441" },
   mustache: WARDROBE.mustache.outfit[0],
+  sunglasses: WARDROBE.sunglasses.outfit[3],
 };
 
 /* The tabs. "picture" is the item shown on the tab, "lists" is what is inside. */
@@ -102,6 +145,12 @@ const TABS = {
     { name: "hat", picture: "navycap", lists: ["hat"] },
     { name: "mustache", picture: "mustache", lists: ["mustache", "glasses"] },
     { name: "shoes", picture: "slides", lists: ["shoes"] },
+  ],
+  sunglasses: [
+    { name: "outfit", picture: "sunset", lists: ["outfit"] },
+    { name: "hat", picture: "cowgirl", lists: ["hat", "hair"] },
+    { name: "glasses", picture: "sunnies", lists: ["glasses"] },
+    { name: "shoes", picture: "pinksneakers", lists: ["shoes"] },
   ],
 };
 
@@ -252,10 +301,10 @@ const SHAPES = {
     dot(212, 20, 37, trim, 7) + `<text x="212" y="22" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900" font-size="56" text-anchor="middle" dominant-baseline="central" fill="#b52c1b">${letter || ""}</text>`,
 
   /* ---------- shoes (with a bit of leg) ---------- */
-  sneakers: ({ main, trim, socks }, skin) => both(
+  sneakers: ({ main, trim, socks, wave }, skin) => both(
     solid("M118,420 V470 H176 V420Z", socks ? "#fffaf0" : skin, { inside: socks ? pen("M110,446 H184", socks, 7) : "" }) +
     solid("M80,480 Q78,503 104,503 H172 Q186,503 185,480Z", "#fffaf0", { edge: 9 }) +
-    solid("M80,484 C82,464 106,464 122,450 Q150,458 182,448 Q190,466 185,486 Q130,492 80,484Z", main, { edge: 9, inside: paint("M150,440 L164,496 H190 V440Z", trim) + pen("M150,440 L164,496", INK, 4) }) + pen("M112,464 L132,474 M124,456 L144,468", "#fff3d9", 6)),
+    solid("M80,484 C82,464 106,464 122,450 Q150,458 182,448 Q190,466 185,486 Q130,492 80,484Z", main, { edge: 9, inside: paint("M150,440 L164,496 H190 V440Z", trim) + pen("M150,440 L164,496", INK, 4) }) + (wave ? pen("M136,486 Q146,470 156,476 T180,464", wave, 6) : "") + pen("M112,464 L132,474 M124,456 L144,468", "#fff3d9", 6)),
 
   clogs: ({ main, trim }, skin) => both(
     solid("M118,420 V470 H176 V420Z", skin) + solid("M78,482 C78,450 112,446 140,446 C174,446 188,460 186,484 Q184,503 132,503 Q78,503 78,482Z", main, { edge: 9 }) +
@@ -281,6 +330,7 @@ const TUCKS_HAIR = {
 
 /* Parts of a hat that go behind the hair */
 const BEHIND_HAIR = {};
+const DRAWN_BEHIND = new Set();          // items that go behind the hair completely
 
 /* The part of the drawing each button zooms in on */
 const CLOSE_UP = {

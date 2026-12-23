@@ -5,7 +5,7 @@
    (INK and tube come from art.js.)
    ============================================================ */
 
-/* A character = colors + hair. The mustache blob is added in mustache.js.
+/* A character = colors + hair. The others are added in mustache.js and sunglasses.js.
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
   shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, hatRoom: look => look.hat ? 22 : 0 },
@@ -116,15 +116,16 @@ function blobArt(character, look, face = "smirk") {
     const id = "clip" + ++clipCount;
     hair = `<clipPath id="${id}"><path d="${TUCKS_HAIR[hat.shape]}"/></clipPath><g clip-path="url(#${id})">${hair}</g>`;
   }
-  return `<g transform="translate(0,${shoes ? 0 : 29})">
-    <g class="layer-shoes">${shoes ? drawItem(shoes, c.skin) : feetArt(c)}</g>
-    <g class="layer-body">${hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : ""}${(c.body || bodyArt)(c)}</g>
-    <g class="layer-outfit">${drawItem(outfit)}</g>
-    <g class="layer-face">${faceLayer(character, look, face)}</g>
-    <g class="layer-hair">${hair}</g>
-    <g class="layer-hat">${drawItem(hat)}</g>
-    <g class="layer-glasses">${drawItem(item("glasses"))}</g>
-    <g class="layer-mustache">${drawItem(item("mustache"))}</g></g>`;
+  const layer = (name, art) => `<g class="layer-${name}">${art}</g>`;
+  const hairdo = item("hair"), tuckedBehind = hairdo && DRAWN_BEHIND.has(hairdo.shape);
+  const back = (hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : "") + (tuckedBehind ? drawItem(hairdo) : "");
+  const clothes = layer("outfit", drawItem(outfit)), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
+  return `<g transform="translate(0,${shoes ? 0 : 29})">` +
+    layer("shoes", shoes ? drawItem(shoes, c.skin) : feetArt(c)) +
+    layer("body", back + (c.body || bodyArt)(c)) +
+    (c.hairBehindClothes ? hairArt + faceArt + clothes : clothes + faceArt + hairArt) +
+    layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
+    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache"))) + "</g>";
 }
 
 /* The whole blob, zoomed in a little when there is no tall hat to fit */

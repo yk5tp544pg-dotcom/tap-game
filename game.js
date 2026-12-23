@@ -85,7 +85,7 @@ function addButton(parent, name, art, action) {
   return b;
 }
 
-/* The shaggy and mustache blobs get dressed first. The others go straight to the puzzles. */
+/* Blobs with a wardrobe get dressed first. The curly one goes straight to the puzzles. */
 onTap($("go"), () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else playLevel(levelNumber); });
 onTap($("wear"), () => { Sound.play("tap"); playLevel(levelNumber); });
 onTap($("back"), () => { Sound.play("tap"); openPicker(); });
