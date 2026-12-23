@@ -1,13 +1,14 @@
 /* ============================================================
    THE BLOB, built from separate layers. Back to front:
-     shoes, body, outfit, face, hair, hat
+     shoes, body, outfit, face, hair, hat, glasses, mustache
    The body is shared, so every item fits every character.
    (INK and tube come from art.js.)
    ============================================================ */
 
-/* A character = colors + hair. (The other three can be added here later.) */
+/* A character = colors + hair. The mustache blob is added in mustache.js.
+   hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
-  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair },
+  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, hatRoom: look => look.hat ? 22 : 0 },
 };
 
 /* ---------- Flat cartoon drawing tools ---------- */
@@ -94,32 +95,42 @@ function shaggyHair(color) {
 
 /* ---------- Put the layers together ---------- */
 
-const findItem = (slot, name) => WARDROBE[slot].find(item => item.name === name);
+const findItem = (character, slot, name) => (WARDROBE[character][slot] || []).find(item => item.name === name);
+const drawItem = (item, skin) => item ? SHAPES[item.shape](item, skin) : "";
 
 /* Just the face (and any face paint), so it can change without redrawing the rest */
 function faceLayer(character, look, face) {
-  const outfit = findItem("outfit", look.outfit) || PLAIN_OUTFIT, mask = FACE_PAINT[outfit.shape];
+  const outfit = findItem(character, "outfit", look.outfit) || PLAIN_OUTFIT[character], mask = FACE_PAINT[outfit.shape];
   const c = { ...CHARACTER_LAYERS[character] };
   if (mask) c.lids = "#fffaf0";
-  return (mask ? mask(face) : "") + FACES[face](c);
+  const art = (mask ? mask(face) : "") + (c.faces || FACES)[face](c);
+  return c.fitFace ? c.fitFace(art) : art;
 }
 
-/* look = { outfit, hat, shoes }, each the name of an item or null for none */
+/* look = { outfit, hat, shoes, ... }, each the name of an item or null for none */
 function blobArt(character, look, face = "smirk") {
-  const outfit = findItem("outfit", look.outfit) || PLAIN_OUTFIT, hat = findItem("hat", look.hat), shoes = findItem("shoes", look.shoes);
-  const c = CHARACTER_LAYERS[character];
-  let hair = c.hair(c.hairColor);
+  const c = CHARACTER_LAYERS[character], item = slot => findItem(character, slot, look[slot]);
+  const outfit = item("outfit") || PLAIN_OUTFIT[character], hat = item("hat"), shoes = item("shoes");
+  let hair = c.hair(c.hairColor, hat);
   if (hat && TUCKS_HAIR[hat.shape]) {
     const id = "clip" + ++clipCount;
     hair = `<clipPath id="${id}"><path d="${TUCKS_HAIR[hat.shape]}"/></clipPath><g clip-path="url(#${id})">${hair}</g>`;
   }
   return `<g transform="translate(0,${shoes ? 0 : 29})">
-    <g class="layer-shoes">${shoes ? SHAPES[shoes.shape](shoes, c.skin) : feetArt(c)}</g>
-    <g class="layer-body">${bodyArt(c)}</g>
-    <g class="layer-outfit">${SHAPES[outfit.shape](outfit)}</g>
+    <g class="layer-shoes">${shoes ? drawItem(shoes, c.skin) : feetArt(c)}</g>
+    <g class="layer-body">${hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : ""}${(c.body || bodyArt)(c)}</g>
+    <g class="layer-outfit">${drawItem(outfit)}</g>
     <g class="layer-face">${faceLayer(character, look, face)}</g>
     <g class="layer-hair">${hair}</g>
-    <g class="layer-hat">${hat ? SHAPES[hat.shape](hat) : ""}</g></g>`;
+    <g class="layer-hat">${drawItem(hat)}</g>
+    <g class="layer-glasses">${drawItem(item("glasses"))}</g>
+    <g class="layer-mustache">${drawItem(item("mustache"))}</g></g>`;
 }
-const blobPicture = (character, look, face, view = "-36 -98 520 608") => `<svg viewBox="${view}" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
-const wearPicture = item => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${SHAPES[item.shape](item, "#bddc9d")}</svg>`;
+
+/* The whole blob, zoomed in a little when there is no tall hat to fit */
+function blobPicture(character, look, face, view) {
+  const c = CHARACTER_LAYERS[character];
+  return `<svg viewBox="${view || c.view || "-36 -98 520 608"}" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
+}
+const snugPicture = (character, look) => blobPicture(character, look, "smirk", character === "shaggy" && !look.hat ? "0 26 448 484" : undefined);
+const wearPicture = (character, item) => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${drawItem(item, CHARACTER_LAYERS[character].skin)}</svg>`;

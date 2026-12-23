@@ -1,28 +1,31 @@
 /* ============================================================
-   THE DRESS-UP SCREEN. Three picture tabs: outfits, hats, shoes.
-   An outfit comes with its own hat and shoes, and the other two
-   tabs swap them. Tap something again to take it off.
+   THE DRESS-UP SCREEN. Picture tabs along the top, items below.
+   An outfit comes with its own hat, glasses, and shoes, and the
+   other tabs swap them. Tap something again to take it off.
+   The mustache stays however it was left when outfits change.
    Tap the blob to see his faces. The arrow starts the puzzles.
    ============================================================ */
 
-const LOOK_SAVE = "snack-blob-dressup";
+/* ---------- Remember what each blob is wearing on this device ---------- */
 
-/* ---------- Remember what he is wearing on this device ---------- */
-
-const look = { ...FIRST_LOOK };
-try {
-  const saved = JSON.parse(localStorage.getItem(LOOK_SAVE)) || {};
-  for (const slot in WARDROBE) if (saved[slot] === null || findItem(slot, saved[slot])) look[slot] = saved[slot];
-} catch (e) { /* nothing saved yet */ }
+const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache" };
+const looks = {};
+for (const who in WARDROBE) {
+  looks[who] = { ...FIRST_LOOK[who] };
+  try {
+    const saved = JSON.parse(localStorage.getItem(LOOK_SAVE[who])) || {};
+    for (const slot in WARDROBE[who]) if (saved[slot] === null || findItem(who, slot, saved[slot])) looks[who][slot] = saved[slot];
+  } catch (e) { /* nothing saved yet */ }
+}
 
 function save() {
-  try { localStorage.setItem(LOOK_SAVE, JSON.stringify(look)); } catch (e) { /* private browsing */ }
+  try { localStorage.setItem(LOOK_SAVE[character], JSON.stringify(looks[character])); } catch (e) { /* private browsing */ }
 }
 
 /* ---------- Drawing ---------- */
 
 function drawDoll(face) {
-  $("doll").innerHTML = blobPicture(character, look, face);
+  $("doll").innerHTML = blobPicture(character, looks[character], face);
   $("doll").className = "is-" + face;
 }
 
@@ -40,25 +43,36 @@ function act(...steps) {
 let tab = "outfit";
 
 function markWorn() {
-  for (const b of $("closet").children) b.classList.toggle("on", look[tab] === b.dataset.name);
+  const look = looks[character];
+  for (const b of $("closet").children) b.classList.toggle("on", look[b.dataset.slot] === b.dataset.name);
   for (const b of $("tabs").children) b.classList.toggle("on", tab === b.dataset.name);
 }
 
-function openTab(slot) {
-  tab = slot;
-  $("closet").className = slot;
+/* Everything an outfit changes. The mustache is not part of it. */
+function wholeLook(outfit) {
+  const all = {};
+  for (const slot in WARDROBE[character]) if (slot !== "mustache") all[slot] = slot === "outfit" ? outfit.name : outfit[slot] || null;
+  return all;
+}
+
+function wear(slot, item) {
+  const look = looks[character], first = FIRST_LOOK[character];
+  const takeOff = look[slot] === item.name && !(slot === "outfit" && first.outfit === item.name);
+  if (slot !== "outfit") look[slot] = takeOff ? null : item.name;
+  else Object.assign(look, takeOff ? { ...first, ...(look.mustache !== undefined && { mustache: look.mustache }) } : wholeLook(item));
+  save();
+  markWorn();
+  Sound.play(takeOff ? "pop" : "boing");
+  if (takeOff) act(["surprised", .9]); else act(["surprised", .5], ["happy", 1.3]);
+}
+
+function openTab({ name, lists }) {
+  tab = name;
+  $("closet").className = name;
   $("closet").innerHTML = "";
-  for (const item of WARDROBE[slot]) {
-    const wholeLook = { outfit: item.name, hat: item.hat || null, shoes: item.shoes || null };
-    addButton($("closet"), item.name, slot === "outfit" ? blobPicture(character, wholeLook, "smirk", item.hat ? undefined : "0 26 448 484") : wearPicture(item), () => {
-      const takeOff = look[slot] === item.name;
-      if (slot === "outfit") Object.assign(look, takeOff ? FIRST_LOOK : wholeLook);
-      else look[slot] = takeOff ? null : item.name;
-      save();
-      markWorn();
-      Sound.play(takeOff ? "pop" : "boing");
-      if (takeOff) act(["surprised", .9]); else act(["surprised", .5], ["happy", 1.3]);
-    });
+  for (const slot of lists) for (const item of WARDROBE[character][slot]) {
+    const art = slot === "outfit" ? snugPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);
+    addButton($("closet"), item.name, art, () => wear(slot, item)).dataset.slot = slot;
   }
   markWorn();
 }
@@ -75,7 +89,9 @@ function doTrick() {
 function openDressUp() {
   show("dress");
   $("tabs").innerHTML = "";
-  for (const slot in WARDROBE) addButton($("tabs"), slot, wearPicture(findItem(slot, TAB_PICTURES[slot])), () => { Sound.play("tap"); openTab(slot); });
-  openTab("outfit");
+  const tabs = TABS[character];
+  $("tabrow").classList.toggle("many", tabs.length > 3);
+  for (const t of tabs) addButton($("tabs"), t.name, wearPicture(character, findItem(character, t.lists[0], t.picture)), () => { Sound.play("tap"); openTab(t); });
+  openTab(tabs[0]);
   act();
 }

@@ -85,7 +85,7 @@ function addButton(parent, name, art, action) {
   return b;
 }
 
-/* The shaggy blob gets dressed first. The others go straight to the puzzles. */
+/* The shaggy and mustache blobs get dressed first. The others go straight to the puzzles. */
 onTap($("go"), () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else playLevel(levelNumber); });
 onTap($("wear"), () => { Sound.play("tap"); playLevel(levelNumber); });
 onTap($("back"), () => { Sound.play("tap"); openPicker(); });
@@ -150,9 +150,9 @@ const blob = {
     this.face(MOOD_FACES[name]);
   },
   /* The layered blob also changes his face. The pictures can't, so they skip this. */
-  face(name) { if (canDressUp(character)) $("blob").querySelector(".layer-face").innerHTML = faceLayer(character, look, name); },
+  face(name) { if (canDressUp(character)) $("blob").querySelector(".layer-face").innerHTML = faceLayer(character, looks[character], name); },
   /* Extra room above his head, so things land on top of a hat */
-  get hatRoom() { return canDressUp(character) && look.hat ? 22 : 0; },
+  get hatRoom() { return canDressUp(character) ? CHARACTER_LAYERS[character].hatRoom(looks[character]) : 0; },
 
   /* Bounces along, wobbling side to side. A "big" hop is one leap. */
   async hopTo(x, big = false) {

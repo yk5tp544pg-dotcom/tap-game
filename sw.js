@@ -3,9 +3,9 @@
 
 const COPY = "snack-blob";
 const FILES = ["./", "index.html", "style.css", "levels.js", "art.js", "sounds.js", "game.js",
-               "wardrobe.js", "blob.js", "dressup.js", "dressup.css",
+               "wardrobe.js", "blob.js", "mustache.js", "dressup.js", "dressup.css",
                "manifest.webmanifest", "icon-180.png", "icon-512.png",
-               "blob-sunglasses.png", "blob-mustache.png", "blob-curly.png"];
+               "blob-sunglasses.png", "blob-curly.png"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();

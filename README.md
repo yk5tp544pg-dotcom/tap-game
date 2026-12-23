@@ -14,6 +14,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `style.css` | Sizes, colors, and layout of the screens |
 | `blob-*.png` | The character pictures, shown exactly as drawn |
 | `blob.js` | Draws the shaggy blob in layers, with his faces |
+| `mustache.js` | Draws the mustache blob, his faces, and his clothes |
 | `dressup.js`, `dressup.css` | The dress-up screen |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
