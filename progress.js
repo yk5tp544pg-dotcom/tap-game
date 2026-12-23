@@ -62,6 +62,15 @@ function markSolved(puzzle) {
   saveProgress();
 }
 
+/* A puzzle can have a second part, met farther down the path */
+const partsOf = puzzle => puzzle.then ? [puzzle, { place: puzzle.place, snack: puzzle.snack, ...puzzle.then }] : [puzzle];
+
+/* Who needs rescuing: never the one you are playing as, and a different friend in each level */
+function friendFor(puzzle) {
+  const others = Object.keys(CHARACTERS).filter(who => who !== character);
+  return others[Math.max(0, levelOf(puzzle)) % others.length];
+}
+
 /* The next outfit to win. Whoever is playing goes first, then the others. */
 function nextPrize() {
   for (const who of [character, ...Object.keys(WARDROBE)]) {

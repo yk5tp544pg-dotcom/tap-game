@@ -145,6 +145,19 @@ async function eatTreat(name) {
   }, biteSound(name));
 }
 
+/* A rescued friend gets some too */
+async function shareTreat(name) {
+  const bite = addEffect(snackArt(name)), from = blob.x;
+  friend.mood("eat");
+  Sound.play("bop");
+  await animate(.55, t => bite.setAttribute("transform", `translate(${mix(from, friend.x, smooth(t))},${MOUTH + 12 - 60 * arc(t)}) scale(${.65 - .35 * t})`));
+  bite.remove();
+  friend.mood("chew");
+  Sound.play(biteSound(name));
+  crumbs(friend.x);
+  await friend.squish(.7);
+}
+
 /* ---------- Dances ----------
    song  a tune in sounds.js
    step  where the blob is at each moment. t goes from 0 to 1, and x is home. */
@@ -212,7 +225,11 @@ async function dance(seconds = 2.7) {
   blob.mood("giggle");
   Sound.play(song);
   deal("shower", SHOWERS)();
-  await animate(seconds, t => { Object.assign(blob, rest); step(t, x); blob.draw(); });
+  const pal = friend.here && friend, gap = pal ? friend.x - x : 0;
+  if (pal) pal.mood("giggle");
+  const together = () => { if (!pal) return; for (const k in rest) pal[k] = blob[k]; pal.x += gap; pal.draw(); };   // a friend dances along
+  await animate(seconds, t => { Object.assign(blob, rest); step(t, x); blob.draw(); together(); });
   Object.assign(blob, rest);
+  together();
   await blob.squish();
 }

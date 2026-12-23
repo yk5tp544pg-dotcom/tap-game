@@ -1,9 +1,9 @@
-# Snack Blob
+# The Legwee'ers
 
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
-Pick one of 4 blob characters. It bounces toward a snack, something blocks the path, and you pick
+Pick one of the 4 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
 the one object (of three) that solves the problem. Solving puzzles opens more of them, and finishing
-a level wins a new outfit.
+a level wins a new outfit. Some puzzles have two parts, and each level ends by rescuing a friend.
 
 Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 
@@ -21,6 +21,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `dressup.js`, `dressup.css` | The dress-up screen |
 | `progress.js` | The levels and puzzles screens, what is unlocked, and the presents |
 | `treats.js` | The ways to eat a treat, and the dances |
+| `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
 | `game.js` | The rules: tapping, bouncing, right and wrong answers |

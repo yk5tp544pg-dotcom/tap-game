@@ -27,8 +27,8 @@ const canDressUp = name => name in CHARACTER_LAYERS;
 const characterPicture = name => canDressUp(name) ? snugPicture(name, looks[name]) : `<img src="${CHARACTERS[name].file}" alt="" decoding="sync" draggable="false">`;
 
 /* For the puzzle scene: feet on the point 0,0 */
-function characterArt(name) {
-  if (canDressUp(name)) return `<g class="act happy"><g transform="scale(.205) translate(-222,-505)">${blobArt(name, looks[name], "happy")}</g></g>`;
+function characterArt(name, face = "happy", mood = "happy") {
+  if (canDressUp(name)) return `<g class="act ${mood}"><g transform="scale(.205) translate(-222,-505)">${blobArt(name, looks[name], face)}</g></g>`;
   const { file, size: [w, h], edges: [left, top, right, bottom] } = CHARACTERS[name];
   const s = TALL / (bottom - top);
   return `<g class="act happy"><image href="${file}" x="${-(left + right) / 2 * s}" y="${-bottom * s}" width="${w * s}" height="${h * s}"/></g>`;
@@ -95,6 +95,7 @@ const ITEMS = {
   wheel: circle(0, 0, 45, NAVY) + circle(0, 0, 27, CREAM) + [0, 72, 144, 216, 288].map(a => ellipse(0, -16, 4.5, 6, TAN, `transform="rotate(${a})" stroke-width="3"`)).join("") + circle(0, 0, 7, BUTTER),
   tissue: shape("M-24,-6 C-34,-30 -14,-34 -12,-48 C2,-36 16,-52 20,-38 C22,-26 32,-22 22,-6Z", WHITE) + line("M-8,-34 Q-4,-22 -8,-12 M10,-34 Q6,-22 10,-12", "#d9ccb0", 3) + box(-46, -8, 92, 48, TEAL, 8) + ellipse(0, -6, 27, 6, NAVY, FLAT) + shape("M-24,-6 Q0,2 22,-6 L20,-14 H-22Z", WHITE, FLAT) + circle(-22, 18, 7, CREAM, 'stroke-width="3"') + circle(0, 18, 7, BUTTER, 'stroke-width="3"') + circle(22, 18, 7, CREAM, 'stroke-width="3"'),
   rocket: shape("M-8,34 Q-14,48 0,54 Q14,48 8,34Z", ORANGE) + shape("M-18,6 L-36,36 L-14,32Z M18,6 L36,36 L14,32Z", TEAL) + shape("M0,-50 Q24,-26 20,12 L14,36 H-14 L-20,12 Q-24,-26 0,-50Z", WHITE) + shape("M0,-50 Q14,-36 18,-20 H-18 Q-14,-36 0,-50Z", RED) + circle(0, -2, 10, BLUE),
+  rope: `<ellipse cx="6" cy="-20" rx="30" ry="22" fill="none" stroke="${INK}" stroke-width="16"/><ellipse cx="6" cy="-20" rx="30" ry="22" fill="none" stroke="${TAN}" stroke-width="8"/>` + tube("M-18,-6 Q-40,16 -14,26 Q18,38 34,22 Q44,8 30,6 Q8,4 -2,18 Q-14,38 8,46", TAN, 8, 8) + line("M-20,-32 l6,5 M4,-44 v7 M30,-34 l-6,6 M-22,8 l7,3 M10,30 l2,-7", BROWN, 2.5),
   gift: box(-40, -12, 80, 56, TEAL, 5) + box(-46, -24, 92, 20, CORAL, 5) + box(-9, -24, 18, 68, BUTTER) + shape("M0,-24 C-14,-52 -42,-50 -34,-33 C-30,-24 -12,-24 0,-24 C12,-24 30,-24 34,-33 C42,-50 14,-52 0,-24Z", BUTTER) + circle(0, -26, 7, ORANGE),
 };
 const itemArt = name => inked(ITEMS[name] || emoji(name, 76), 4.5);
@@ -304,6 +305,28 @@ const OBSTACLES = {
       <g class="glad" visibility="hidden">${circle(-31, -88, 4.5, INK, FLAT) + circle(-10, -90, 4.5, INK, FLAT)}${line("M-32,-62 Q-22,-52 -12,-62", INK, 3.5)}</g>
     </g>` },
 
+  /* ---------- Rescues: a friend is stuck! ----------
+     "friend" is where they are stuck, and "front" is drawn over them. */
+  tree: { half: 58, friend: [0, -74], art: () => `
+    ${tube("M-2,0 Q6,-40 0,-120 M4,-70 Q26,-74 44,-92", BROWN, 22, 7)}
+    ${shape("M-58,-110 Q-86,-128 -68,-154 Q-70,-184 -38,-184 Q-16,-210 12,-194 Q46,-204 56,-174 Q84,-160 70,-132 Q64,-108 40,-112 Q0,-98 -58,-110Z", OLIVE)}
+    ${line("M-44,-150 q8,-9 16,0 M8,-172 q8,-9 16,0 M34,-138 q8,-9 16,0", INK, 3)}
+    ${[[-52, -128], [48, -160], [-20, -180]].map(([x, y]) => circle(x, y, 8, RED)).join("")}`,
+    front: () => shape("M-52,-72 Q-58,-88 -42,-86 Q-34,-94 -24,-84 Q-14,-90 -10,-80 Q0,-86 8,-80 Q16,-90 26,-83 Q38,-92 44,-84 Q58,-84 50,-70 Q0,-58 -52,-72Z", OLIVE) },
+
+  mud: { half: 66, friend: [0, 26], art: () => `<g class="pool">${ellipse(0, 12, 66, 24, "#7a4a2a")}</g>`,
+    front: () => `<g class="pool">${shape("M-66,12 Q-52,2 -40,10 Q-26,0 -12,9 Q2,0 16,9 Q30,0 42,10 Q54,2 66,12 Q64,38 0,38 Q-64,38 -66,12Z", "#7a4a2a")}${line("M-34,22 q8,-6 16,0 M12,26 q8,-6 16,0", "#a87a50", 3)}</g>
+      <g class="bubbling">${circle(-48, 4, 5, "#a87a50") + circle(50, 2, 6, "#a87a50")}</g>` },
+
+  ice: { half: 60, friend: [0, -6], art: () => `<g class="puddle" transform="scale(0)">${shape("M-60,2 Q-62,-8 -38,-8 Q-20,-14 2,-10 Q26,-14 40,-7 Q64,-6 58,3 Q34,10 0,7 Q-40,10 -60,2Z", "#a9cfd8")}</g>`,
+    front: () => `<g class="block">${shape("M-56,0 V-112 Q-54,-126 -40,-126 H42 Q56,-126 57,-112 V0Z", "#bfe6ee", 'fill-opacity=".62"')}${shape("M-56,-104 Q-44,-92 -36,-104 Q-26,-88 -16,-104 Q-6,-94 4,-106 Q16,-88 26,-104 Q38,-94 57,-104 V-112 Q56,-126 42,-126 H-40 Q-54,-126 -56,-112Z", WHITE)}${line("M-42,-84 V-40 M-30,-84 V-64 M42,-34 V-14", WHITE, 5)}</g>` },
+
+  cage: { half: 66, friend: [0, -8], art: () => `
+    ${box(-58, -122, 116, 114, "#fbe3b3", 4, 'fill-opacity=".5"')}${box(-66, -12, 132, 13, BROWN, 4)}`,
+    front: () => `<g class="bars">${[-48, -24, 0, 24, 48].map(x => tube(`M${x},-118 V-13`, BLUE, 5, 6)).join("")}</g>
+    ${box(-66, -134, 132, 18, BROWN, 5)}${tube("M-12,-136 Q-12,-154 0,-154 Q12,-154 12,-136", BUTTER, 5, 6)}
+    <g transform="translate(37,16) scale(.9)"><g class="lock">${tube("M-10,-56 V-66 Q-10,-78 0,-78 Q10,-78 10,-66 V-56", TEAL, 5, 6)}${box(-19, -58, 38, 33, ORANGE, 7)}${shape("M-3.5,-42 L-5,-32 H5 L3.5,-42Z", INK, FLAT)}${circle(0, -45, 5.5, INK, FLAT)}</g></g>` },
+
   mountain: { half: 78, art: () => `
     ${shape("M-80,0 L-26,-78 Q-20,-86 -14,-78 L-4,-66 L10,-92 Q18,-102 26,-92 L80,0Z", BLUE)}
     ${shape("M-40,-58 L-26,-78 Q-20,-86 -14,-78 L-2,-62 L-10,-54 L-18,-62 L-26,-50 L-32,-58Z M-2,-68 L10,-92 Q18,-102 26,-92 L46,-58 L36,-62 L28,-50 L18,-62 L8,-52Z", WHITE)}
@@ -311,8 +334,11 @@ const OBSTACLES = {
 };
 const obstacleInfo = name => {
   const found = OBSTACLES[name];
-  return { half: found ? found.half : 55, art: () => inked(found ? found.art() : emoji(name, 105, -54), 3.5) };
+  return { half: found ? found.half : 55, friend: found?.friend, art: () => inked(found ? found.art() : emoji(name, 105, -54), 3.5), front: () => found?.front ? inked(found.front(), 3.5) : "" };
 };
+
+/* A sign on the path: the treat is this way! */
+const signArt = snack => inked(tube("M0,0 V-40", TAN, 8, 7) + shape("M-42,-84 H12 L34,-60 L12,-36 H-42Z", CREAM), 3.5) + `<g transform="translate(-13,-42) scale(.58)">${snackArt(snack)}</g>`;
 
 /* ---------- Backgrounds: always cream, with different hills and sun ---------- */
 
@@ -352,9 +378,12 @@ function backgroundArt(name) {
 /* ---------- Cards for the levels screens ---------- */
 
 /* A little window onto a puzzle: its background and what's in the way */
-function sceneCard(level) {
+/* A rescue shows the friend who needs help. */
+function sceneCard(puzzle) {
+  const level = partsOf(puzzle).find(part => obstacleInfo(part.obstacle).friend) || puzzle, info = obstacleInfo(level.obstacle);
+  const stuck = info.friend ? `<g transform="translate(${info.friend})">${characterArt(friendFor(LEVELS.indexOf(puzzle)), "surprised", "worried")}</g>` : "";
   const p = PLACES[level.place] || PLACES.meadow;
-  return `<svg class="view" viewBox="-86 -146 172 172" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.moon ? "#fbe3b3" : CREAM, 0, FLAT) + circle(58, -118, 13, p.light) + ellipse(-60, 14, 110, 62, p.far) + ellipse(60, 14, 90, 42, p.near) + box(-300, 0, 600, 300, p.ground), 3.5)}${obstacleInfo(level.obstacle).art()}</svg>`;
+  return `<svg class="view" viewBox="-86 -146 172 172" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.moon ? "#fbe3b3" : CREAM, 0, FLAT) + circle(58, -118, 13, p.light) + ellipse(-60, 14, 110, 62, p.far) + ellipse(60, 14, 90, 42, p.near) + box(-300, 0, 600, 300, p.ground), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
 }
 const starRow = (count, total) => `<span class="stars">${Array.from({ length: total }, (_, i) => picture(star(0, 0, 40, i < count ? BUTTER : "#d9ccb0", `stroke="${INK}" stroke-width="9" stroke-linejoin="round"`), "-48 -48 96 96")).join("")}</span>`;
 const LOCK = `<span class="lockbadge">${picture(circle(0, 0, 66, NAVY, `stroke="${INK}" stroke-width="7"`) + inked(tube("M-17,-4 V-20 Q-17,-38 0,-38 Q17,-38 17,-20 V-4", BLUE, 7, 9) + box(-31, -8, 62, 50, ORANGE, 10) + shape("M-5,16 L-8,32 H8 L5,16Z", INK, FLAT) + circle(0, 12, 8, INK, FLAT), 6), "-71 -71 142 142")}</span>`;

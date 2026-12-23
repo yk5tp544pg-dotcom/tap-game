@@ -30,7 +30,7 @@ const Sound = (() => {
     g.gain.exponentialRampToValueAtTime(loud, start + .015);
     g.gain.exponentialRampToValueAtTime(.0001, start + length);
     node.connect(g);
-    g.connect(volume);
+    g.connect(theme && themeOn ? theme : volume);
   }
 
   /* One note that can slide from one pitch to another */
@@ -60,6 +60,69 @@ const Sound = (() => {
       if (i % every === 0) { const low = bass[i / every % bass.length]; note(low, low * .62, i * step, .14, "sine", .7); }
       if (clap && i % 4 === 2) puff(2000, i * step, .06, .5);
     });
+  }
+
+  /* ---------- The theme song: 16 bars, 30 seconds ----------
+     Each bar is 8 half-beats. A note is a name and how many half-beats it lasts; "-" is a rest.
+     The words fit the tune:
+       Here we come, the Legwee'ers!        Here we go, the Legwee'ers!
+       If there's trouble on the way,       we will always save the day!
+       Key or ladder, boat or broom,        hop and wiggle, zoom zoom zoom!
+       (dance!)                             Here we come, the Legwee'ers! The Legwee'ers! Hey! */
+  const THEME = [
+    "C5 2 E5 2 G5 3 - 1",          "G5 1 A5 2 G5 2 E5 3",         "D5 2 F5 2 A5 3 - 1",          "G5 1 B5 2 A5 2 G5 3",
+    "C5 1 C5 1 E5 1 E5 1 G5 1 G5 1 E5 2", "D5 1 D5 1 F5 1 F5 1 A5 1 G5 1 D5 2", "E5 1 E5 1 G5 1 G5 1 C6 1 G5 1 E5 2", "D5 1 D5 1 G5 1 G5 1 B5 1 A5 1 G5 2",
+    "A5 1 C6 1 A5 1 E5 1 A5 2 C6 2", "A5 1 C6 1 A5 1 F5 1 A5 2 C6 2", "G5 1 C6 1 G5 1 E5 1 G5 1 C6 1 E6 2", "D6 1 C6 1 B5 1 A5 1 G5 2 - 2",
+    "C5 2 E5 2 G5 3 - 1",          "G5 1 A5 2 G5 2 E5 3",         "G5 1 A5 2 B5 2 D6 3",         "C6 4 C6 2 - 2",
+  ];
+  const CHORDS = "C Am Dm G C Dm C G Am F C G C Am G C".split(" ");
+  const CHORD_NOTES = { C: ["C3", "G3", "E4", "G4", "C5"], Am: ["A2", "E3", "E4", "A4", "C5"], Dm: ["D3", "A3", "F4", "A4", "D5"], G: ["G2", "D3", "D4", "G4", "B4"], F: ["F2", "C3", "F4", "A4", "C5"] };
+  const hz = name => 440 * 2 ** (("C D EF G A B".indexOf(name[0]) + 12 * (name[1] - 4) - 9) / 12);
+  const HALF_BEAT = 60 / 128 / 2;
+  let theme = null, themeOn = false, themeTimer = 0;
+
+  function themeBar(bar, begin) {
+    const now = begin + bar * 8 * HALF_BEAT - audio.currentTime, at = n => Math.max(0, now + n * HALF_BEAT);
+    const [low, fifth, ...chord] = CHORD_NOTES[CHORDS[bar]].map(hz), last = bar === 15;
+    themeOn = true;
+    const tune = THEME[bar].split(" ");
+    for (let i = 0, n = 0; i < tune.length; i += 2) {
+      const long = +tune[i + 1];
+      if (tune[i] !== "-") {
+        const f = hz(tune[i]);
+        note(f, f, at(n), long * HALF_BEAT * .95, "triangle", .5);
+        note(f / 2, f / 2, at(n), long * HALF_BEAT * .8, "square", .06);
+      }
+      n += long;
+    }
+    for (const n of last ? [0, 4] : [0, 3, 4, 7]) { const f = n === 4 ? fifth : low; note(f, f, at(n), HALF_BEAT * 1.6, "triangle", .5); }          // bass
+    for (const n of last ? [0, 4] : [2, 6]) chord.forEach((f, i) => note(f, f, at(n) + i * .012, .16, "triangle", .13));                            // strum
+    for (const n of last ? [0, 4] : [0, 4]) note(150, 50, at(n), .13, "sine", .8);                                                                  // boom
+    for (const n of last ? [4] : [2, 6]) { puff(1700, at(n), .1, .5); puff(2500, at(n) + .012, .07, .3); }                                          // clap
+    if (!last) for (let n = 1; n < 8; n += 2) puff(6500, at(n), .04, .16);                                                                         // shaker
+    themeOn = false;
+  }
+
+  function startTheme() {
+    stopTheme();
+    if (!audio || audio.state !== "running") return;
+    theme = audio.createGain();
+    theme.connect(volume);
+    const begin = audio.currentTime + .03;
+    let bar = 0;
+    (function more() {                                 // write the music a little ahead of time
+      while (bar < THEME.length && begin + bar * 8 * HALF_BEAT < audio.currentTime + 4) themeBar(bar++, begin);
+      if (bar < THEME.length) themeTimer = setTimeout(more, 500);
+    })();
+  }
+
+  function stopTheme() {
+    clearTimeout(themeTimer);
+    if (!theme) return;
+    const old = theme;
+    theme = null;
+    old.gain.setTargetAtTime(0, audio.currentTime, .08);   // a quick fade
+    setTimeout(() => old.disconnect(), 600);
   }
 
   const list = {
@@ -117,5 +180,5 @@ const Sound = (() => {
   ["touchend", "pointerup", "click"].forEach(e => addEventListener(e, () => { if (audio) unlock(); }, true));
   document.addEventListener("visibilitychange", () => { if (audio && document.hidden) audio.suspend(); });
 
-  return { unlock, play, state: () => audio ? audio.state : "off", names: Object.keys(list) };
+  return { unlock, play, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
 })();

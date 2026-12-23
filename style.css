@@ -17,7 +17,7 @@ html, body {
 .screen { position: absolute; inset: 0; overflow: hidden; }
 svg { display: block; }
 img { display: block; -webkit-user-drag: none; }
-button svg, button img, .bigblob img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+button svg, button img, #band img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 
 /* ---------- Buttons: flat color, thick black outline ---------- */
 :root { --ink: #1a130a; }
@@ -31,8 +31,23 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 
 /* ---------- Start screen ---------- */
 #start, #pick, .chooser { background: repeating-conic-gradient(from 0deg at 50% 45%, #fff1d0 0 10deg, #fbe3b3 10deg 20deg); }
-#start { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; }
-#start .bigblob { width: min(74vw, 44vh); height: min(74vw, 44vh); transform-origin: 50% 100%; animation: bounce .9s ease-in-out infinite; }
+#start {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh;
+  padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 14px);
+  --singer: min(40vw, 22vh, 250px);
+}
+#title { width: min(94vw, 78vh, 760px); }
+#title svg { width: 100%; height: auto; overflow: visible; }
+#title svg > g { animation: letterin .5s cubic-bezier(.3,1.6,.6,1) backwards; }
+#title svg > g > .letter { animation: none; }
+#band { display: flex; flex-wrap: wrap; justify-content: center; gap: 1vh 3vw; width: calc(var(--singer) * 2 + 4vw); }
+#band div { width: var(--singer); height: var(--singer); transform-origin: 50% 96%; animation: bounce .94s ease-in-out infinite; }
+#band div:nth-child(even) { animation-delay: -.47s; }
+.singing #band div { animation: none; }
+#band svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#start .huge { width: min(30vw, 16vh, 150px); height: min(30vw, 16vh, 150px); padding: min(5.5vw, 3vh, 27px); }
+.singing #play { width: 78px; height: 78px; padding: 13px; border-width: 5px; margin: calc((min(30vw, 16vh, 150px) - 78px) / 2); }
+@keyframes letterin { from { opacity: 0; } }
 
 /* ---------- Pick your character ---------- */
 #pick {
@@ -108,8 +123,12 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 
 /* Turned sideways: characters in one row */
 @media (orientation: landscape) {
-  #start { flex-direction: row; gap: 8vw; }
-  #start .bigblob { width: min(40vw, 74vh); height: min(40vw, 74vh); }
+  #start { gap: 4vh; --singer: min(18.5vw, 40vh, 270px); padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
+  #title { width: min(74vw, 108vh, 900px); }
+  #band { flex-wrap: nowrap; gap: 1.5vw; width: auto; margin-right: min(20vw, 26vh, 150px); }
+  #start #play { position: absolute; right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 22px); margin: 0; }
+  #start .huge { width: min(16vw, 27vh, 140px); height: min(16vw, 27vh, 140px); padding: min(3vw, 5vh, 25px); }
+  .singing #play.huge { width: 78px; height: 78px; padding: 13px; }
   #options { grid-template-columns: repeat(4, var(--opt)); --opt: min(21vw, 50vh, 260px); }
   .chooser { padding: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 84px); }
   .cards { --size: min(calc((100vw - 110px - env(safe-area-inset-left) - env(safe-area-inset-right)) / var(--side-cols) - 16px), calc((100vh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--side-rows) - 14px), 300px); gap: 14px 16px; grid-template-columns: repeat(var(--side-cols), var(--size)); }
