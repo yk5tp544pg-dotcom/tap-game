@@ -3,12 +3,13 @@
    An outfit comes with its own hat, glasses, and shoes, and the
    other tabs swap them. Tap something again to take it off.
    The mustache stays however it was left when outfits change.
-   Tap the blob to see his faces. The arrow starts the puzzles.
+   Clothes with a lock are won by playing (progress.js).
+   Tap the blob to see his faces. The arrow goes to the levels.
    ============================================================ */
 
 /* ---------- Remember what each blob is wearing on this device ---------- */
 
-const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses", curly: "snack-blob-dressup-curly" };
+const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses", curly: "snack-blob-dressup-curly", chihuahua: "snack-blob-dressup-chihuahua" };
 const looks = {};
 for (const who in WARDROBE) {
   looks[who] = { ...FIRST_LOOK[who] };
@@ -18,8 +19,8 @@ for (const who in WARDROBE) {
   } catch (e) { /* nothing saved yet */ }
 }
 
-function save() {
-  try { localStorage.setItem(LOOK_SAVE[character], JSON.stringify(looks[character])); } catch (e) { /* private browsing */ }
+function saveLook(who) {
+  try { localStorage.setItem(LOOK_SAVE[who], JSON.stringify(looks[who])); } catch (e) { /* private browsing */ }
 }
 
 /* ---------- Drawing ---------- */
@@ -49,9 +50,9 @@ function markWorn() {
 }
 
 /* Everything an outfit changes. The mustache is not part of it. */
-function wholeLook(outfit) {
+function wholeLook(outfit, who = character) {
   const all = {};
-  for (const slot in WARDROBE[character]) if (slot !== "mustache") all[slot] = slot === "outfit" ? outfit.name : outfit[slot] || null;
+  for (const slot in WARDROBE[who]) if (slot !== "mustache") all[slot] = slot === "outfit" ? outfit.name : outfit[slot] || null;
   return all;
 }
 
@@ -60,7 +61,7 @@ function wear(slot, item) {
   const takeOff = look[slot] === item.name && !(slot === "outfit" && first.outfit === item.name);
   if (slot !== "outfit") look[slot] = takeOff ? null : item.name;
   else Object.assign(look, takeOff ? { ...first, ...(look.mustache !== undefined && { mustache: look.mustache }) } : wholeLook(item));
-  save();
+  saveLook(character);
   markWorn();
   Sound.play(takeOff ? "pop" : "boing");
   if (takeOff) act(["surprised", .9]); else act(["surprised", .5], ["happy", 1.3]);
@@ -73,17 +74,21 @@ function openTab({ name, lists }) {
   $("closet").innerHTML = "";
   for (const slot of lists) for (const item of WARDROBE[character][slot]) {
     const art = slot === "outfit" ? snugPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);
-    addButton($("closet"), item.name, art, () => wear(slot, item)).dataset.slot = slot;
+    const open = owns(character, slot, item.name);
+    const b = addButton($("closet"), item.name, art + (open ? "" : LOCK), () => open ? wear(slot, item) : sayLocked(b));
+    b.dataset.slot = slot;
+    b.classList.toggle("locked", !open);
   }
   markWorn();
 }
 
 /* Tapping the blob shows each face in turn */
-const TRICKS = [["happy", "giggle", 1.6], ["surprised", "uhoh", 1.3], ["chewing", "munch", 1.8]];
+const TRICKS = [["happy", "heh", 1.6], ["surprised", "ehh", 1.3], ["chewing", "yum", 1.8]];
 let trick = 0;
 function doTrick() {
-  const [face, sound, seconds] = TRICKS[trick++ % TRICKS.length];
-  Sound.play(sound);
+  const [face, word, seconds] = TRICKS[trick++ % TRICKS.length];
+  if (face === "chewing") Sound.play("munch");
+  speak(character, word, face === "chewing" ? .4 : 0);
   act([face, seconds]);
 }
 

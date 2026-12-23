@@ -1,0 +1,143 @@
+/* ============================================================
+   LEVELS AND PRIZES. Which puzzles are open, which clothes have
+   been won, and the two screens for choosing a level and a puzzle.
+
+   Solving a puzzle opens the next one and earns a star.
+   All the stars in a level earn a present: the next outfit for
+   whoever is playing, with its hat, glasses, and shoes. Then the
+   stars start over, so playing the level again earns another.
+   ============================================================ */
+
+/* The one outfit each character owns from the start */
+const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar" };
+
+/* ---------- Remember it all on this device ----------
+   solved  how many puzzles have been solved, in order
+   stars   the puzzles solved in each level since its last present
+   own     each character's clothes, such as "hat:helmet" */
+
+const PROGRESS_SAVE = "snack-blob-progress";
+const progress = { solved: 0, stars: {}, own: {} };
+
+const wardrobeSlots = who => Object.keys(WARDROBE[who]);
+/* An outfit and everything that comes with it */
+function piecesOf(who, outfit) {
+  return ["outfit:" + outfit.name, ...wardrobeSlots(who).filter(slot => slot !== "outfit" && outfit[slot]).map(slot => slot + ":" + outfit[slot])];
+}
+const wearing = look => Object.keys(look).filter(slot => look[slot]).map(slot => slot + ":" + look[slot]);
+
+(function loadProgress() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(PROGRESS_SAVE)); } catch (e) { /* nothing saved yet */ }
+  if (saved && typeof saved === "object") {
+    progress.solved = Math.max(0, Math.min(LEVELS.length, Math.floor(saved.solved) || 0));
+    for (const i in saved.stars) if (Array.isArray(saved.stars[i])) progress.stars[i] = saved.stars[i].filter(n => n >= 0 && n < LEVELS.length);
+  }
+  for (const who in WARDROBE) {
+    const start = piecesOf(who, findItem(who, "outfit", START_OUTFIT[who]));
+    const before = saved?.own?.[who];                // the first time, they keep whatever they have on
+    progress.own[who] = [...new Set([...start, ...wearing(FIRST_LOOK[who]), ...(Array.isArray(before) ? before : wearing(looks[who]))])];
+  }
+  saveProgress();
+})();
+
+function saveProgress() {
+  try { localStorage.setItem(PROGRESS_SAVE, JSON.stringify(progress)); } catch (e) { /* private browsing */ }
+}
+
+/* ---------- Rules ---------- */
+
+const owns = (who, slot, name) => slot === "mustache" || progress.own[who].includes(slot + ":" + name);
+const isOpen = puzzle => puzzle <= progress.solved;
+const levelOf = puzzle => Math.floor(puzzle / PUZZLES_PER_LEVEL);
+const levelCount = Math.ceil(LEVELS.length / PUZZLES_PER_LEVEL);
+const puzzlesIn = level => LEVELS.map((_, i) => i).filter(i => levelOf(i) === level);
+const starsIn = level => (progress.stars[level] || []).length;
+const presentReady = level => starsIn(level) >= puzzlesIn(level).length;
+
+function markSolved(puzzle) {
+  const stars = progress.stars[levelOf(puzzle)] ||= [];
+  if (!stars.includes(puzzle)) stars.push(puzzle);
+  progress.solved = Math.max(progress.solved, puzzle + 1);
+  saveProgress();
+}
+
+/* A puzzle can have a second part, met farther down the path */
+const partsOf = puzzle => puzzle.then ? [puzzle, { place: puzzle.place, snack: puzzle.snack, ...puzzle.then }] : [puzzle];
+
+/* Who needs rescuing: never the one you are playing as, and a different friend in each level */
+function friendFor(puzzle) {
+  const others = Object.keys(CHARACTERS).filter(who => who !== character);
+  return others[Math.max(0, levelOf(puzzle)) % others.length];
+}
+
+/* The next outfit to win. Whoever is playing goes first, then the others. */
+function nextPrize() {
+  for (const who of [character, ...Object.keys(WARDROBE)]) {
+    const outfit = WARDROBE[who].outfit.find(o => !owns(who, "outfit", o.name));
+    if (outfit) return { who, outfit };
+  }
+  return null;
+}
+
+/* Open the present: keep the clothes, and start the stars over */
+function winPrize(level) {
+  const prize = nextPrize();
+  if (prize) progress.own[prize.who] = [...new Set([...progress.own[prize.who], ...piecesOf(prize.who, prize.outfit)])];
+  progress.stars[level] = [];
+  saveProgress();
+  return prize;
+}
+
+/* ---------- The two screens ---------- */
+
+/* Locked cards give a little shake */
+function sayLocked(button) {
+  Sound.play("locked");
+  button.animate([{ transform: "rotate(0)" }, { transform: "rotate(-5deg)" }, { transform: "rotate(5deg)" }, { transform: "rotate(-3deg)" }, { transform: "rotate(0)" }], 350);
+}
+
+/* Fit any number of cards: 2 across upright, 1 or 2 rows sideways */
+function fitCards(grid, count) {
+  const rows = count > 4 ? 2 : 1;
+  for (const [name, value] of [["--up-rows", Math.ceil(count / 2)], ["--side-rows", rows], ["--side-cols", Math.ceil(count / rows)]]) grid.style.setProperty(name, value);
+}
+
+function openLevels() {
+  show("levels");
+  $("levelgrid").innerHTML = "";
+  fitCards($("levelgrid"), levelCount);
+  for (let level = 0; level < levelCount; level++) {
+    const all = puzzlesIn(level), open = isOpen(all[0]);
+    const b = addButton($("levelgrid"), "Level " + (level + 1), sceneCard(LEVELS[all[0]]) + (open ? starRow(starsIn(level), all.length) : LOCK), () => {
+      if (!open) return sayLocked(b);
+      Sound.play("tap");
+      openPuzzles(level);
+    });
+    b.classList.toggle("locked", !open);
+    b.classList.toggle("next", all.includes(progress.solved));
+  }
+}
+
+let levelShown = 0;
+function openPuzzles(level) {
+  levelShown = level;
+  show("puzzles");
+  $("puzzlegrid").innerHTML = "";
+  const all = puzzlesIn(level), stars = progress.stars[level] || [];
+  fitCards($("puzzlegrid"), all.length + 1);
+  for (const i of all) {
+    const b = addButton($("puzzlegrid"), "Puzzle " + (i + 1), sceneCard(LEVELS[i]) + (!isOpen(i) ? LOCK : stars.includes(i) ? starRow(1, 1) : ""), () => {
+      if (!isOpen(i)) return sayLocked(b);
+      Sound.play("tap");
+      playLevel(i);
+    });
+    b.classList.toggle("locked", !isOpen(i));
+    b.classList.toggle("next", i === progress.solved);
+  }
+  /* The present waits at the end, and wiggles when it is ready to open */
+  const ready = presentReady(level);
+  const gift = addButton($("puzzlegrid"), "Present", itemPicture("gift") + starRow(stars.length, all.length), () => { if (ready) { Sound.play("tap"); party(level); } else sayLocked(gift); });
+  gift.classList.add("gift");
+  gift.classList.toggle("next", ready);
+}

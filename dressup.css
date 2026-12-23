@@ -5,13 +5,13 @@
   padding: calc(env(safe-area-inset-top) + 4px) 10px calc(env(safe-area-inset-bottom) + 14px);
   background: repeating-conic-gradient(from 0deg at 50% 32%, #fff1d0 0 10deg, #fbe3b3 10deg 20deg);
 }
-#doll svg, .bigblob svg { width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#doll svg { width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 #back {
   position: absolute; width: 60px; height: 60px; padding: 8px; border-radius: 18px; border-width: 4px; background: #6fbba6; box-shadow: 0 4px 0 #1a130a; z-index: 1;
   top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 10px);
 }
 
-#doll { flex: 1; min-height: 0; aspect-ratio: 520 / 608; max-width: 100%; transform-origin: 50% 97%; }
+#doll { flex: 1; min-height: 0; aspect-ratio: 520 / 548; max-width: 100%; transform-origin: 50% 97%; }
 
 /* Picture tabs, then the cards. Each tab has the same total height. */
 #panel { --small: min(21.5vw, 11.8vh, 130px); --big: min(calc(var(--small) * 1.5 + 4px), calc((100vw - 46px) / 3)); }
@@ -58,3 +58,10 @@
 .munchA { animation: munch .36s steps(1) infinite; }
 .munchB { animation: munch .36s steps(1) -.18s infinite; }
 @keyframes munch { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ---------- Clothes not won yet ---------- */
+#closet button { position: relative; }
+#closet button.locked { background: #eadfc8; }
+#closet button.locked > svg { filter: grayscale(1) opacity(.35); }
+#closet .lockbadge { align-items: flex-end; justify-content: flex-end; }
+#closet .lockbadge svg { width: 46%; height: 46%; }

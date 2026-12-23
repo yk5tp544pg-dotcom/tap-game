@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Snack Blob</title>
+  <title>The Legwee'ers</title>
 
   <!-- Fill the iPhone screen (including around the notch) and don't zoom -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Snack Blob">
+  <meta name="apple-mobile-web-app-title" content="Legwee'ers">
   <meta name="theme-color" content="#fff1d0">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" href="icon-180.png">
@@ -22,9 +22,10 @@
 </head>
 <body>
 
-  <!-- SCREEN 1: the big Play button -->
+  <!-- SCREEN 1: the title, the band, and the Play button -->
   <section id="start" class="screen">
-    <div id="startBlob" class="bigblob"></div>
+    <div id="title"></div>
+    <div id="band"></div>
     <button id="play" class="round go huge" aria-label="Play"></button>
   </section>
 
@@ -37,7 +38,7 @@
   <!-- SCREEN 3: dress up -->
   <section id="dress" class="screen" hidden>
     <button id="back" aria-label="Pick a character"></button>
-    <div id="doll" role="button" aria-label="Blob"></div>
+    <div id="doll" role="button" aria-label="Your Legwee'er"></div>
     <div id="panel">
       <div id="tabrow">
         <div id="tabs"></div>
@@ -47,16 +48,31 @@
     </div>
   </section>
 
-  <!-- SCREEN 4: the puzzle -->
+  <!-- SCREEN 4: choose a level -->
+  <section id="levels" class="screen chooser" hidden>
+    <button id="levelsBack" class="corner" aria-label="Dress up"></button>
+    <div id="levelgrid" class="cards"></div>
+  </section>
+
+  <!-- SCREEN 5: choose a puzzle in that level -->
+  <section id="puzzles" class="screen chooser" hidden>
+    <button id="puzzlesBack" class="corner" aria-label="Levels"></button>
+    <div id="puzzlegrid" class="cards"></div>
+  </section>
+
+  <!-- SCREEN 6: the puzzle -->
   <section id="game" class="screen" hidden>
     <svg id="scene" aria-hidden="true">
       <g id="background"></g>
       <g id="obstacle"></g>
       <g id="snack"></g>
+      <g id="friend"></g>
+      <g id="front"></g>
       <g id="blob"></g>
       <g id="effects"></g>
     </svg>
-    <button id="home" aria-label="Pick a character"></button>
+    <button id="home" aria-label="Dress up"></button>
+    <button id="map" aria-label="Puzzles"></button>
     <div id="tray"></div>
     <div id="after"></div>
   </section>
@@ -65,12 +81,17 @@
   <script src="levels.js"></script>
   <script src="art.js"></script>
   <script src="sounds.js"></script>
+  <script src="voices.js"></script>
   <script src="wardrobe.js"></script>
   <script src="blob.js"></script>
   <script src="mustache.js"></script>
   <script src="sunglasses.js"></script>
   <script src="curly.js"></script>
+  <script src="chihuahua.js"></script>
   <script src="dressup.js"></script>
+  <script src="progress.js"></script>
+  <script src="treats.js"></script>
   <script src="game.js"></script>
+  <script src="title.js"></script>
 </body>
 </html>

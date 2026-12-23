@@ -6,10 +6,11 @@
    ============================================================ */
 
 /* A character = colors + hair. The others are added in mustache.js, sunglasses.js,
-   and curly.js.
+   curly.js, and chihuahua.js.
+   size    = 1 is normal, smaller is shorter
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
-  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, hatRoom: look => look.hat ? 22 : 0 },
+  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, size: .92, hatRoom: look => look.hat ? 15 : -7 },
 };
 
 /* ---------- Flat cartoon drawing tools ---------- */
@@ -121,18 +122,18 @@ function blobArt(character, look, face = "smirk") {
   const hairdo = item("hair"), tuckedBehind = hairdo && DRAWN_BEHIND.has(hairdo.shape);
   const back = (hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : "") + (tuckedBehind ? drawItem(hairdo) : "");
   const clothes = layer("outfit", drawItem(outfit)), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
-  return `<g transform="translate(0,${shoes ? 0 : 29})">` +
-    layer("shoes", shoes ? drawItem(shoes, c.skin) : feetArt(c)) +
+  const size = c.size || 1;                                   // grows from the feet up
+  return `<g transform="translate(${224 * (1 - size)},${505 * (1 - size)}) scale(${size}) translate(0,${shoes && !c.feet ? 0 : 29})">` +
+    layer("shoes", shoes ? drawItem(shoes, c.skin) : (c.feet || feetArt)(c)) +
     layer("body", back + (c.body || bodyArt)(c)) +
     (c.hairBehindClothes ? hairArt + faceArt + clothes : clothes + faceArt + hairArt) +
     layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
     layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache"))) + "</g>";
 }
 
-/* The whole blob, zoomed in a little when there is no tall hat to fit */
-function blobPicture(character, look, face, view) {
-  const c = CHARACTER_LAYERS[character];
-  return `<svg viewBox="${view || c.view || "-36 -98 520 608"}" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
+/* The whole blob. Everyone uses the same zoom, so their sizes match. */
+function blobPicture(character, look, face) {
+  return `<svg viewBox="-36 -38 520 548" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
 }
-const snugPicture = (character, look) => blobPicture(character, look, "smirk", character === "shaggy" && !look.hat ? "0 26 448 484" : undefined);
+const snugPicture = (character, look) => blobPicture(character, look, "smirk");
 const wearPicture = (character, item) => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${BEHIND_HAIR[item.shape] ? BEHIND_HAIR[item.shape](item) : ""}${drawItem(item, CHARACTER_LAYERS[character].skin)}</svg>`;
