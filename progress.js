@@ -9,7 +9,7 @@
    ============================================================ */
 
 /* The one outfit each character owns from the start */
-const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar" };
+const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar", goatee: "stripes", catglasses: "zip" };
 
 /* ---------- Remember it all on this device ----------
    solved  how many puzzles have been solved, in order
@@ -65,10 +65,12 @@ function markSolved(puzzle) {
 /* A puzzle can have a second part, met farther down the path */
 const partsOf = puzzle => puzzle.then ? [puzzle, { place: puzzle.place, snack: puzzle.snack, ...puzzle.then }] : [puzzle];
 
-/* Who needs rescuing: never the one you are playing as, and a different friend in each level */
+/* Who needs rescuing: never the one you are playing as, and a different friend in each level.
+   The main characters go first, then one of the extras. */
 function friendFor(puzzle) {
-  const others = Object.keys(CHARACTERS).filter(who => who !== character);
-  return others[Math.max(0, levelOf(puzzle)) % others.length];
+  const mains = MAIN_CAST.filter(who => who !== character), level = Math.max(0, levelOf(puzzle));
+  const extras = EXTRAS.filter(who => !CHARACTER_LAYERS[who].rolls || partsOf(LEVELS[puzzle]).every(part => part.obstacle !== "tree"));   // no wheelchairs up trees
+  return mains[level] || extras[(MAIN_CAST.indexOf(character) + level) % extras.length];
 }
 
 /* The next outfit to win. Whoever is playing goes first, then the others. */

@@ -1,7 +1,8 @@
 /* ============================================================
    THE PICTURES.
    The characters are drawn in blob.js, mustache.js,
-   sunglasses.js, curly.js, and chihuahua.js. Everything else is drawn here from simple shapes
+   sunglasses.js, curly.js, chihuahua.js, goatee.js, and
+   catglasses.js. Everything else is drawn here from simple shapes
    (SVG) in the same style: thick black outlines and flat, warm colors.
    ============================================================ */
 
@@ -14,13 +15,17 @@ const CHARACTERS = {
   shaggy:     { file: "blob-shaggy.png",     size: [441, 462], edges: [14, 14, 427, 447] },
   sunglasses: { file: "blob-sunglasses.png", size: [500, 524], edges: [14, 14, 486, 510] },
   mustache:   { file: "blob-mustache.png",   size: [503, 532], edges: [14, 14, 489, 518] },
-  curly:      { file: "blob-curly.png",      size: [562, 530], edges: [14, 14, 548, 516] },
-  chihuahua:  {},                              // always drawn in layers, so there is no picture file
+  chihuahua:  {},                              // drawn in layers only, so there is no picture file
+  /* "extra" characters are smaller on the title and picking screens. They can still do everything. */
+  curly:      { extra: true, file: "blob-curly.png", size: [562, 530], edges: [14, 14, 548, 516] },
+  goatee:     { extra: true },
+  catglasses: { extra: true },
 };
+const MAIN_CAST = Object.keys(CHARACTERS).filter(who => !CHARACTERS[who].extra), EXTRAS = Object.keys(CHARACTERS).filter(who => CHARACTERS[who].extra);
 const TALL = 92;                               // character height in the puzzle scene
 
 /* Blobs drawn in layers can be dressed up (blob.js, mustache.js,
-   sunglasses.js, curly.js, chihuahua.js, wardrobe.js). A character without a wardrobe
+   sunglasses.js, curly.js, chihuahua.js, goatee.js, catglasses.js, wardrobe.js). A character without a wardrobe
    would show as its picture file instead. */
 const canDressUp = name => name in CHARACTER_LAYERS;
 

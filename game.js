@@ -53,7 +53,7 @@ $("map").innerHTML = SYMBOLS.map;
 function openPicker() {
   show("pick");
   $("options").innerHTML = "";
-  for (const name in CHARACTERS) {
+  for (const name of [...MAIN_CAST, ...EXTRAS]) {
     const b = addButton($("options"), name, characterPicture(name), () => {
       character = name;
       saveCharacter();
@@ -61,6 +61,7 @@ function openPicker() {
       speak(name, VOICES[name].hello, .2);
       markPicked();
     });
+    b.classList.toggle("extra", EXTRAS.includes(name));
   }
   markPicked();
 }
@@ -141,12 +142,14 @@ const blob = {
   x: 0, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0,
   start(x = view.left - 60, y = 0) {
     Object.assign(this, { x, y, wide: 1, tall: 1, tilt: 0, flip: 0 });
-    $(this.el).innerHTML = `<g>${characterArt(this.who)}</g>`;
+    $(this.el).innerHTML = `<g>${this.rolls ? `<g class="turned" transform="scale(-1,1)">${characterArt(this.who)}</g>` : characterArt(this.who)}</g>`;      // the chair faces forward
     this.draw();
   },
   draw() {
     $(this.el).firstChild.setAttribute("transform", `translate(${this.x},${this.y}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-TALL / 2}) scale(${this.wide},${this.tall})`);
+    if (this.rolls) $(this.el).querySelector(".rim").setAttribute("transform", `rotate(${this.x * -3.4})`);      // his wheels turn as he goes
   },
+  get rolls() { return CHARACTER_LAYERS[this.who].rolls; },
   /* Each mood is a little looping movement in style.css */
   mood(name) {
     $(this.el).querySelector(".act").setAttribute("class", "act " + name);
@@ -161,12 +164,14 @@ const blob = {
   async hopTo(x, big = false) {
     const from = this.x, distance = Math.abs(x - from), hops = big ? 1 : Math.max(1, Math.round(distance / 42));
     let landed = 0;
+    const rolling = this.rolls && !big;               // a wheelchair rolls along with just a little bump
     await animate(big ? .8 : hops * .27, t => {
       const h = t * hops, up = Math.sin(h % 1 * Math.PI), side = Math.floor(h) % 2 ? 1 : -1;
       this.x = mix(from, x, t);
-      this.y = -(big ? 85 : 17) * up;
-      this.tilt = (big ? 14 * Math.sin(t * Math.PI * 2) : 9 * up * side) * (t < 1);
+      this.y = -(big ? 85 : rolling ? 4 : 17) * up;
+      this.tilt = (big ? 14 * Math.sin(t * Math.PI * 2) : (rolling ? 2 : 9) * up * side) * (t < 1);
       this.wide = 1.1 - .16 * up; this.tall = .9 + .18 * up;      // squash on landing, stretch in the air
+      if (rolling) this.wide = this.tall = 1;
       if (h >= landed + 1) { landed++; Sound.play("bop"); }
       this.draw();
     });
@@ -244,6 +249,28 @@ function cheerUp() {
 }
 async function stepAside() {
   await animate(.6, t => part$("kid").setAttribute("transform", `translate(0,${-16 * smooth(t) - 26 * arc(t)}) scale(${1 - .16 * smooth(t)})`));
+}
+
+/* A wheelchair can't climb a ladder, so the ladder lies down and makes a ramp */
+async function rollOver(prop) {
+  const foot = OBSTACLE_X - 138, top = OBSTACLE_X - 22, slope = -38;
+  await prop.move({ x: OBSTACLE_X - 80, y: -110, size: 1.2, turn: 0 }, .6);
+  blob.hopTo(foot);
+  await prop.move({ x: OBSTACLE_X - 90, y: -34, turn: 90 + slope }, .5);
+  Sound.play("thud");
+  $("obstacle").append(prop.el);
+  await animate(.3, t => prop.el.setAttribute("transform", `translate(${OBSTACLE_X - 90},-34) rotate(${90 + slope}) scale(${mix(1.2, .36, smooth(t))},1.2)`));      // tips over flat
+  await wait(.2);
+  Sound.play("whee");
+  await animate(1.1, t => {
+    const s = t * t, x = mix(foot, top, s), up = Math.min(1, Math.max(0, (x - foot - 5) / 87));
+    Object.assign(blob, { x, y: -68 * up, tilt: slope * Math.min(1, up * 5) * (1 - smooth(Math.max(0, (s - .75) / .25))) });
+    blob.draw();
+  });
+  await animate(.8, t => { blob.x = mix(top, SNACK_X - 56, t); blob.y = -68 * (1 - t * t) - 24 * arc(t); blob.tilt = 14 * arc(t); blob.draw(); });
+  Object.assign(blob, { y: 0, tilt: 0 });
+  Sound.play("boing");
+  await blob.squish(.4);
 }
 
 /* The friend comes out in front of whatever was covering them */
@@ -398,6 +425,7 @@ const SOLVE = {
   },
 
   async wall(prop) {
+    if (blob.rolls) return rollOver(prop);
     await prop.move({ x: OBSTACLE_X - 62, y: -110, size: .85, turn: 0 }, .6);
     await prop.move({ y: -36, turn: 14 }, .3);
     Sound.play("thud");
@@ -784,7 +812,7 @@ async function playPart(number) {
   await blob.hopTo(OBSTACLE_X - info.half - 50);
   blob.mood("worried");
   blob.face("surprised");
-  const reaction = speak(character, SEES[level.obstacle] || "huh");       // voices.js
+  const reaction = speak(character, pick(SEES[level.obstacle] || ["huh"]));       // voices.js
   if (info.friend) speak(friend.who, "help", reaction + .15);             // "over here!"
   await wait(Math.max(.5, reaction));
   blob.face("smirk");

@@ -1,7 +1,7 @@
 # The Legwee'ers
 
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
-Pick one of the 5 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
+Pick one of the 7 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
 the one object (of three) that solves the problem. Solving puzzles opens more of them, and finishing
 a level wins a new outfit. Some puzzles have two parts, and each level ends by rescuing a friend.
 
@@ -19,6 +19,8 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `sunglasses.js` | Draws the sunglasses blob, her faces, and her clothes |
 | `curly.js` | Draws the curly blob, her faces, and her clothes |
 | `chihuahua.js` | Draws the dog, with faces and clothes |
+| `goatee.js` | Draws the blob with the goatee and the wheelchair |
+| `catglasses.js` | Draws the blob with the cat-eye glasses |
 | `dressup.js`, `dressup.css` | The dress-up screen |
 | `progress.js` | The levels and puzzles screens, what is unlocked, and the presents |
 | `treats.js` | The ways to eat a treat, and the dances |

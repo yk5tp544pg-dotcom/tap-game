@@ -9,7 +9,8 @@
 
 /* ---------- Remember what each blob is wearing on this device ---------- */
 
-const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses", curly: "snack-blob-dressup-curly", chihuahua: "snack-blob-dressup-chihuahua" };
+const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses", curly: "snack-blob-dressup-curly", chihuahua: "snack-blob-dressup-chihuahua",
+                    goatee: "snack-blob-dressup-goatee", catglasses: "snack-blob-dressup-catglasses" };
 const looks = {};
 for (const who in WARDROBE) {
   looks[who] = { ...FIRST_LOOK[who] };
