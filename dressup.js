@@ -84,7 +84,7 @@ function openTab({ name, lists }) {
 }
 
 /* Tapping the blob shows each face in turn */
-const TRICKS = [["happy", "heh", 1.6], ["surprised", "ehh", 1.3], ["chewing", "yum", 1.8]];
+const TRICKS = [["happy", "yeah", 1.6], ["surprised", "huh", 1.3], ["chewing", "yum", 1.8]];
 let trick = 0;
 function doTrick() {
   const [face, word, seconds] = TRICKS[trick++ % TRICKS.length];

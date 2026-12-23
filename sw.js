@@ -6,6 +6,10 @@ const FILES = ["./", "index.html", "style.css", "levels.js", "art.js", "sounds.j
                "wardrobe.js", "blob.js", "mustache.js", "sunglasses.js", "curly.js", "chihuahua.js", "goatee.js", "catglasses.js", "dressup.js", "dressup.css", "progress.js", "treats.js", "title.js",
                "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
+/* Characters with their own recordings in the "voices" folder */
+const VOICED = ["mustache"];
+for (const who of VOICED) for (const word of ["heck", "huh", "grunt", "uhoh", "yum", "yeah"]) FILES.push(`voices/${who}-${word}.mp3`);
+
 self.addEventListener("install", e => {
   self.skipWaiting();
   e.waitUntil(caches.open(COPY).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))));

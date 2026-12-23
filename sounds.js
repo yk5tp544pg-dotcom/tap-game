@@ -1,6 +1,7 @@
 /* ============================================================
-   THE SOUNDS. Nothing is recorded. The phone's built-in
-   synthesizer plays beeps, slides, and hiss in different shapes.
+   THE SOUNDS. The phone's built-in synthesizer plays beeps,
+   slides, and hiss in different shapes. Only the voices are
+   recorded (see voices.js).
    ============================================================ */
 
 const Sound = (() => {
@@ -19,6 +20,7 @@ const Sound = (() => {
         hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
         const data = hiss.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        Object.values(clips).forEach(prepare);
       }
       if (audio.state !== "running") await audio.resume();
     } catch (e) { /* no sound available: the game still works */ }
@@ -62,73 +64,29 @@ const Sound = (() => {
     });
   }
 
-  /* ---------- The voice box ----------
-     Works like a real throat. Little puffs of air (never perfectly even, or it
-     sounds like a robot) go through five echoes, and where the first three sit
-     makes it an "ah" or an "ee". */
-  const MOUTHS = { ah: [730, 1150, 2450], eh: [560, 1650, 2450], ee: [320, 2050, 2800], oh: [500, 880, 2400], oo: [340, 850, 2250], uh: [600, 1130, 2400], er: [470, 1200, 1600], mm: [240, 1000, 2100] };
-  const RATE = 22050;
+  /* ---------- Recorded voices ----------
+     The files load right away, and get ready to play after the first tap. */
+  const clips = {}, speaking = {};
+  function record(name, file) {
+    clips[name] = { file: fetch(file).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) };
+  }
+  async function prepare(clip) {
+    try { clip.sound = await audio.decodeAudioData(await clip.file); } catch (e) { /* missing file: stay quiet */ }
+  }
 
-  function talk({ pitch, mouth, gravel, ruff }, syllables, delay = 0) {
-    if (!audio || audio.state !== "running") return;
-    const length = syllables.reduce((n, s) => n + s.time + (s.rest || 0) + (s.end ? .09 : 0), .05);
-    const buffer = audio.createBuffer(1, Math.ceil(length * RATE), RATE), wave = buffer.getChannelData(0);
-    const mood = .96 + Math.random() * .08, noise = () => Math.random() * 2 - 1;
-    const between = (list, t) => { const at = Math.max(0, Math.min(1, t)) * (list.length - 1), i = Math.min(list.length - 2, Math.floor(at)); return list.length < 2 ? list[0] : list[i] + (list[i + 1] - list[i]) * (at - i); };
-    let n = 0;
-
-    syllables.forEach(({ say, start, end, pitch: tune, time, rest = 0, growl = 0, shake = 0 }, nth) => {
-      const shapes = say.split(" "), notes = tune.split(" ").map(x => x * pitch * mood), rough = Math.min(1, gravel + growl);
-      if (ruff && !nth && shapes[0] !== "mm") shapes.unshift("er", "er");
-      const echo = [0, 1, 2, 3, 4].map(() => ({ a: 0, b: 0, c: 0, y1: 0, y2: 0 })), total = Math.floor(time * RATE);
-      let phase = 0, cycle = 0, stretch = 1, strength = 1, drift = 0, old = 0;
-      for (let i = 0; i < total; i++) {
-        const t = i / total, seconds = i / RATE;
-        if (i % 32 === 0) {                            // move the mouth
-          drift = drift * .97 + noise() * .003;
-          const wide = [70, 95, 150, 260, 320];
-          echo.forEach((e, k) => {
-            const f = k < 3 ? between(shapes.map(s => MOUTHS[s][k]), t) * mouth : [3300, 3900][k - 3] * mouth;
-            const r = Math.exp(-Math.PI * wide[k] / RATE);
-            e.c = -r * r; e.b = 2 * r * Math.cos(2 * Math.PI * f / RATE); e.a = 1 - e.b - e.c;
-          });
-        }
-        const f = between(notes, t) * stretch * (1 + drift + (shake ? .06 * Math.sin(seconds * 58) : .012 * Math.sin(seconds * 32)));
-        phase += f / RATE;
-        if (phase >= 1) {                              // each puff is a little different. Growls stumble.
-          phase -= 1; cycle++;
-          stretch = 1 + noise() * (.008 + rough * .055);
-          strength = (1 - rough * (.12 + .38 * (cycle % 2))) * (1 - Math.random() * rough * .3);
-        }
-        const open = .62, p = phase / open, puffed = p < 1 ? (2 * p - 3 * p * p) * strength : 0;
-        const voiced = start === "h" ? Math.min(1, Math.max(0, (seconds - .035) / .05)) : 1;
-        const breath = noise() * ((start === "h" ? .5 * Math.exp(-seconds / .045) : 0) + (p < 1 ? .035 + rough * .05 : .012));
-        let x = puffed * voiced + breath;
-        for (const e of echo) { const y = e.a * x + e.b * e.y1 + e.c * e.y2; e.y2 = e.y1; e.y1 = y; x = y; }
-        const hum = between(shapes.map(s => s === "mm" ? 1 : 0), t);
-        old += (x - old) * (1 - .8 * hum);             // lips closed: softer and darker
-        const rise = Math.min(1, seconds / (start === "d" ? .008 : .03)), fall = Math.min(1, (time - seconds) / (end ? .012 : Math.min(.16, time * .35)));
-        const flap = ruff && !nth && seconds < .16 ? .6 + .4 * Math.sin(seconds * 175) : 1;                 // the "rrr"
-        wave[n + i] = Math.tanh(old * (1 + rough) * 1.6) * rise * fall * flap * (1 - .35 * hum);
-      }
-      n += total;
-      if (end === "k") {                               // a little silence, then the click
-        n += Math.floor(.04 * RATE);
-        let a = 0, b = 0;
-        for (let i = 0; i < .045 * RATE; i++) { a += (noise() - a) * .55; b += (a - b) * .2; wave[n + i] = (a - b) * .5 * Math.exp(-i / (.011 * RATE)); }
-        n += Math.floor(.05 * RATE);
-      }
-      n += Math.floor(rest * RATE);
-    });
-
-    /* Everyone ends up equally loud */
-    let power = 0, count = 0, peak = 0;
-    for (const v of wave) if (Math.abs(v) > .01) { power += v * v; count++; peak = Math.max(peak, Math.abs(v)); }
-    const boost = Math.min(.2 / Math.sqrt(power / count), 1.6 / peak), player = audio.createBufferSource();
-    for (let i = 0; i < wave.length; i++) wave[i] *= boost;
-    player.buffer = buffer;
-    player.connect(volume);
-    player.start(audio.currentTime + delay + .02);
+  /* Say something. A character who is already talking stops first. Returns how long it takes. */
+  function talk(who, name, speed = 1, delay = 0) {
+    const sound = clips[name] && clips[name].sound;
+    if (!sound || audio.state !== "running") return .8;
+    if (speaking[who]) speaking[who].stop();
+    const player = speaking[who] = audio.createBufferSource(), loud = audio.createGain();
+    player.buffer = sound;
+    player.playbackRate.value = speed;
+    loud.gain.value = 1.3;
+    player.connect(loud);
+    loud.connect(volume);
+    player.start(audio.currentTime + delay);
+    return sound.duration / speed;
   }
 
   /* ---------- The theme song: 16 bars, 30 seconds ----------
@@ -249,5 +207,5 @@ const Sound = (() => {
   ["touchend", "pointerup", "click"].forEach(e => addEventListener(e, () => { if (audio) unlock(); }, true));
   document.addEventListener("visibilitychange", () => { if (audio && document.hidden) audio.suspend(); });
 
-  return { unlock, play, talk, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
+  return { unlock, play, talk, record, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
 })();
