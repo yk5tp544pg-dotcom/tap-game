@@ -6,7 +6,7 @@
    ============================================================ */
 
 /* A character = colors + hair. The others are added in mustache.js, sunglasses.js,
-   curly.js, and chihuahua.js.
+   curly.js, chihuahua.js, goatee.js, and catglasses.js.
    size    = 1 is normal, smaller is shorter
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
@@ -128,7 +128,7 @@ function blobArt(character, look, face = "smirk") {
     layer("body", back + (c.body || bodyArt)(c)) +
     (c.hairBehindClothes ? hairArt + faceArt + clothes : clothes + faceArt + hairArt) +
     layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
-    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache"))) + "</g>";
+    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache"))) + (c.front ? layer("front", c.front()) : "") + "</g>";
 }
 
 /* The whole blob. Everyone uses the same zoom, so their sizes match. */

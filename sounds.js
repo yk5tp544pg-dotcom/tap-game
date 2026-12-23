@@ -1,6 +1,7 @@
 /* ============================================================
-   THE SOUNDS. Nothing is recorded. The phone's built-in
-   synthesizer plays beeps, slides, and hiss in different shapes.
+   THE SOUNDS. The phone's built-in synthesizer plays beeps,
+   slides, and hiss in different shapes. Only the voices are
+   recorded (see voices.js).
    ============================================================ */
 
 const Sound = (() => {
@@ -19,6 +20,7 @@ const Sound = (() => {
         hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
         const data = hiss.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        Object.values(clips).forEach(prepare);
       }
       if (audio.state !== "running") await audio.resume();
     } catch (e) { /* no sound available: the game still works */ }
@@ -62,62 +64,29 @@ const Sound = (() => {
     });
   }
 
-  /* ---------- The voice box ----------
-     A buzz goes through three filters. Where the filters sit makes it an "ah" or an "ee". */
-  const MOUTHS = { ah: [800, 1250, 2600], eh: [580, 1750, 2550], ee: [310, 2250, 3000], oh: [480, 880, 2500], oo: [330, 820, 2300], uh: [620, 1180, 2450], er: [480, 1300, 1700], mm: [260, 950, 2200] };
+  /* ---------- Recorded voices ----------
+     The files load right away, and get ready to play after the first tap. */
+  const clips = {}, speaking = {};
+  function record(name, file) {
+    clips[name] = { file: fetch(file).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) };
+  }
+  async function prepare(clip) {
+    try { clip.sound = await audio.decodeAudioData(await clip.file); } catch (e) { /* missing file: stay quiet */ }
+  }
 
-  function talk({ pitch, mouth, gravel, ruff, loud: boost = 1 }, syllables, delay = 0) {
-    if (!audio || audio.state !== "running") return;
-    let t = audio.currentTime + delay + .02;
-    const mood = .95 + Math.random() * .1;             // never exactly the same twice
-    for (const { say, pitch: tune, time, rest = 0, growl = 0, shake = 0 } of syllables) {
-      const shapes = say.split(" ").filter(s => s !== "h"), notes = tune.split(" ").map(n => n * pitch * mood), end = t + time;
-      if (ruff && shapes[0] !== "mm") shapes.unshift("er");
-      const at = (i, list) => t + time * i / Math.max(1, list.length - 1);
-      const throat = audio.createOscillator(), out = audio.createGain(), rough = audio.createGain();
-      throat.type = "sawtooth";
-      notes.forEach((f, i) => i ? throat.frequency.exponentialRampToValueAtTime(f, at(i, notes)) : throat.frequency.setValueAtTime(f, t));
-
-      /* A slow wobble in the pitch, and a fast flutter in the loudness for growls */
-      const wobble = audio.createOscillator(), wide = audio.createGain();
-      wobble.frequency.value = shake ? 11 : 5.5;
-      wide.gain.value = pitch * (shake ? .055 : .012);
-      wobble.connect(wide); wide.connect(throat.frequency);
-      const flutter = audio.createOscillator(), deep = audio.createGain(), g = Math.min(.9, gravel + growl) / 2;
-      flutter.type = "triangle";
-      flutter.frequency.value = ruff ? 34 : 27;
-      deep.gain.value = g;
-      rough.gain.value = 1 - g;
-      flutter.connect(deep); deep.connect(rough.gain);
-      throat.connect(rough);
-
-      const breath = audio.createBufferSource(), air = audio.createGain();
-      breath.buffer = hiss; breath.loop = true;
-      air.gain.setValueAtTime(say[0] === "h" ? .5 : .03, t);
-      air.gain.exponentialRampToValueAtTime(.03, t + .07);
-      breath.connect(air);
-
-      [[1, 6], [.7, 9], [.22, 10]].forEach(([loud, narrow], k) => {
-        const filter = audio.createBiquadFilter(), level = audio.createGain();
-        filter.type = "bandpass";
-        filter.Q.value = narrow;
-        shapes.forEach((s, i) => {
-          const f = MOUTHS[s][k] * mouth, l = loud * (s === "mm" ? (k ? .1 : .6) : s === "ee" ? .65 : 1), when = ruff && i === 1 ? t + Math.min(.09, time / 3) : at(i, shapes);
-          if (i) { filter.frequency.linearRampToValueAtTime(f, when); level.gain.linearRampToValueAtTime(l, when); }
-          else { filter.frequency.setValueAtTime(f, t); level.gain.setValueAtTime(l, t); }
-        });
-        rough.connect(filter); air.connect(filter);
-        filter.connect(level); level.connect(out);
-      });
-
-      out.gain.setValueAtTime(.0001, t);
-      out.gain.exponentialRampToValueAtTime(1.7 * boost, t + Math.min(.05, time / 4));
-      out.gain.setValueAtTime(1.7 * boost, t + time * .65);
-      out.gain.exponentialRampToValueAtTime(.001, end);
-      out.connect(volume);
-      for (const o of [throat, wobble, flutter, breath]) { o.start(t); o.stop(end + .02); }
-      t = end + rest;
-    }
+  /* Say something. A character who is already talking stops first. Returns how long it takes. */
+  function talk(who, name, speed = 1, delay = 0) {
+    const sound = clips[name] && clips[name].sound;
+    if (!sound || audio.state !== "running") return .8;
+    if (speaking[who]) speaking[who].stop();
+    const player = speaking[who] = audio.createBufferSource(), loud = audio.createGain();
+    player.buffer = sound;
+    player.playbackRate.value = speed;
+    loud.gain.value = 1.3;
+    player.connect(loud);
+    loud.connect(volume);
+    player.start(audio.currentTime + delay);
+    return sound.duration / speed;
   }
 
   /* ---------- The theme song: 16 bars, 30 seconds ----------
@@ -238,5 +207,5 @@ const Sound = (() => {
   ["touchend", "pointerup", "click"].forEach(e => addEventListener(e, () => { if (audio) unlock(); }, true));
   document.addEventListener("visibilitychange", () => { if (audio && document.hidden) audio.suspend(); });
 
-  return { unlock, play, talk, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
+  return { unlock, play, talk, record, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
 })();

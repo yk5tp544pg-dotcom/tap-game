@@ -179,6 +179,65 @@ const WARDROBE = {
       { name: "ballet",    shape: "ballet",       main: "#f58a90", trim: "#8c2f3c" },
     ],
   },
+
+  /* ---------- the goatee blob ---------- */
+  goatee: {
+    outfit: [
+      { name: "stripes",  shape: "greenstripes",  main: "#3f8a45", trim: "#fdf0d6" },
+      { name: "denim",    shape: "denimjacket",   main: "#467aae", trim: "#fdf4e2", hat: "ringcap" },
+      { name: "comet",    shape: "cometsweater",  main: "#df3230", trim: "#fff8e8", hat: "mouseears" },
+      { name: "giraffe",  shape: "giraffe",       main: "#f7c648", trim: "#8a4a22" },
+      { name: "knight",   shape: "armor",         main: "#c3c7c8", trim: "#f5bd30", hat: "knighthelm" },
+      { name: "tuxedo",   shape: "tuxedo",        main: "#2c477c", trim: "#1d1918" },
+      { name: "squiggle", shape: "squiggles",     main: "#1e1b1c", trim: "#ec3f77", hat: "daisyhat" },
+      { name: "explorer", shape: "explorer",      main: "#7d2b31", trim: "#7d8a42", hat: "explorerhat" },
+      { name: "tropical", shape: "tropicalshirt", main: "#28678c", trim: "#f2543a" },
+      { name: "gold",     shape: "goldblazer",    main: "#e3ab2e", trim: "#1e1b1c", glasses: "goldvisor" },
+    ],
+    hat: [
+      { name: "ringcap",     shape: "ringcap",     main: "#231f1f", trim: "#f3c12f" },
+      { name: "mouseears",   shape: "mouseears",   main: "#8d8a93", trim: "#f3b3b0", bow: "#e2343c" },
+      { name: "knighthelm",  shape: "knighthelm",  main: "#c3c7c8", trim: "#e2382f" },
+      { name: "daisyhat",    shape: "daisyhat",    main: "#231f1f", trim: "#fff8e8" },
+      { name: "explorerhat", shape: "explorerhat", main: "#c07a38", trim: "#53301a" },
+    ],
+    glasses: [
+      { name: "goldvisor",   shape: "goldvisor",   main: "#f6d341", lens: "#c93a78" },
+    ],
+  },
+
+  /* ---------- the cat-glasses blob ---------- */
+  catglasses: {
+    outfit: [
+      { name: "zip",      shape: "zipjacket",     main: "#dcdc33", trim: "#1f4f9e", hat: "leopardband", glasses: "leopard" },
+      { name: "sailor",   shape: "sailorstripes", main: "#fdf6e6", trim: "#1d1918", hat: "whitecap", glasses: "leopard" },
+      { name: "waves",    shape: "wavysweater",   main: "#3cc0c2", trim: "#fdf6e6", glasses: "leopard" },
+      { name: "shapes",   shape: "geometric",     main: "#fdf6e6", trim: "#1f4fa8", glasses: "leopard" },
+      { name: "chef",     shape: "apron",         main: "#2f6fd0", trim: "#fdf6e6", hat: "chefhat", glasses: "leopard" },
+      { name: "starry",   shape: "starrytop",     main: "#1d1a1b", trim: "#efece8", glasses: "leopard", shoes: "silver" },
+      { name: "safari",   shape: "safarishirt",   main: "#eccb92", trim: "#f0bb40", hat: "safarihat", glasses: "leopard", shoes: "brown" },
+      { name: "polka",    shape: "polkadress",    main: "#1d1a1b", trim: "#e2322c", hat: "redscarf", glasses: "leopard" },
+      { name: "hibiscus", shape: "hibiscustop",   main: "#f6e6a8", trim: "#e2322c", hat: "sunhat", glasses: "shades", shoes: "gold" },
+      { name: "tulips",   shape: "tulipcardi",    main: "#2458b0", trim: "#e23b38", glasses: "leopard" },
+    ],
+    hat: [
+      { name: "leopardband", shape: "leopardband", main: "#f6b73c" },
+      { name: "whitecap",    shape: "whitecap",    main: "#fffaf0" },
+      { name: "chefhat",     shape: "chefhat",     main: "#fffaf0" },
+      { name: "safarihat",   shape: "safarihat",   main: "#f1cf90", trim: "#a87c42" },
+      { name: "redscarf",    shape: "redscarf",    main: "#e2322c" },
+      { name: "sunhat",      shape: "sunhat",      main: "#f8c655", trim: "#e2322c" },
+    ],
+    glasses: [
+      { name: "leopard", shape: "leopardframes", main: "#eda52c" },
+      { name: "shades",  shape: "yellowshades",  main: "#f3dc3e", lens: "#1d1918" },
+    ],
+    shoes: [
+      { name: "silver", shape: "nanashoes", main: "#cbc7c4", trim: "#e6e2df" },
+      { name: "brown",  shape: "nanashoes", main: "#a4632c", trim: "#eccb92" },
+      { name: "gold",   shape: "nanashoes", main: "#e0952c", trim: "#f6dc9a" },
+    ],
+  },
 };
 
 /* What each one wears the very first time, and when an outfit is taken off */
@@ -188,6 +247,8 @@ const FIRST_LOOK = {
   sunglasses: { outfit: "sunset", hat: null, hair: null, glasses: "sunnies", shoes: null },
   curly: { outfit: "folk", hat: null, glasses: null, shoes: null },
   chihuahua: { outfit: "collar", hat: null, glasses: null, shoes: null },
+  goatee: { outfit: "stripes", hat: null, glasses: null },
+  catglasses: { outfit: "zip", hat: "leopardband", glasses: "leopard", shoes: null },
 };
 
 /* The shirt for when no outfit is picked */
@@ -197,6 +258,8 @@ const PLAIN_OUTFIT = {
   sunglasses: WARDROBE.sunglasses.outfit[3],
   curly: WARDROBE.curly.outfit[0],
   chihuahua: WARDROBE.chihuahua.outfit[0],
+  goatee: WARDROBE.goatee.outfit[0],
+  catglasses: WARDROBE.catglasses.outfit[0],
 };
 
 /* The tabs. "picture" is the item shown on the tab, "lists" is what is inside. */
@@ -227,6 +290,15 @@ const TABS = {
     { name: "outfit", picture: "collar", lists: ["outfit"] },
     { name: "hat", picture: "cowboyhat", lists: ["hat"] },
     { name: "glasses", picture: "sunnies", lists: ["glasses", "shoes"] },
+  ],
+  goatee: [
+    { name: "outfit", picture: "stripes", lists: ["outfit"] },
+    { name: "hat", picture: "explorerhat", lists: ["hat", "glasses"] },
+  ],
+  catglasses: [
+    { name: "outfit", picture: "zip", lists: ["outfit"] },
+    { name: "hat", picture: "safarihat", lists: ["hat"] },
+    { name: "glasses", picture: "leopard", lists: ["glasses", "shoes"] },
   ],
 };
 

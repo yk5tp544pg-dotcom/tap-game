@@ -9,7 +9,8 @@
 
 /* ---------- Remember what each blob is wearing on this device ---------- */
 
-const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses", curly: "snack-blob-dressup-curly", chihuahua: "snack-blob-dressup-chihuahua" };
+const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses", curly: "snack-blob-dressup-curly", chihuahua: "snack-blob-dressup-chihuahua",
+                    goatee: "snack-blob-dressup-goatee", catglasses: "snack-blob-dressup-catglasses" };
 const looks = {};
 for (const who in WARDROBE) {
   looks[who] = { ...FIRST_LOOK[who] };
@@ -83,7 +84,7 @@ function openTab({ name, lists }) {
 }
 
 /* Tapping the blob shows each face in turn */
-const TRICKS = [["happy", "heh", 1.6], ["surprised", "ehh", 1.3], ["chewing", "yum", 1.8]];
+const TRICKS = [["happy", "heck", 1.6], ["surprised", "huh", 1.3], ["chewing", "yum", 1.8]];
 let trick = 0;
 function doTrick() {
   const [face, word, seconds] = TRICKS[trick++ % TRICKS.length];
