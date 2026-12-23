@@ -53,6 +53,15 @@ const Sound = (() => {
     s.start(t); s.stop(t + length + .05);
   }
 
+  /* A tune: notes one after another (0 is a rest), with a drum-like bass under them */
+  function song(tune, step, { type = "triangle", loud = .4, bass, every, clap = false }) {
+    tune.forEach((f, i) => {
+      if (f) note(f, f, i * step, step * 1.2, type, loud);
+      if (i % every === 0) { const low = bass[i / every % bass.length]; note(low, low * .62, i * step, .14, "sine", .7); }
+      if (clap && i % 4 === 2) puff(2000, i * step, .06, .5);
+    });
+  }
+
   const list = {
     tap:    () => note(420, 760, 0, .1),
     bop:    () => note(190, 260, 0, .1, "sine", .3),
@@ -84,10 +93,20 @@ const Sound = (() => {
     whee:   () => note(300, 950, 0, 1, "sine", .3),
     pop:    () => { puff(1800, 0, .07, .9); note(800, 200, 0, .08, "sine", .5); },
     munch:  () => [0, .22, .44].forEach(d => { puff(900, d, .1, .8); note(200, 120, d, .09, "sine", .4); }),
-    dance:  () => {
-      const tune = [392, 494, 587, 494, 659, 587, 494, 587, 440, 523, 659, 523, 784, 740, 784, 0];
-      tune.forEach((f, i) => { if (f) note(f, f, i * .17, .2, "triangle", .4); if (i % 2 === 0) note(98, 60, i * .17, .12, "sine", .7); });
-    },
+    crunch: () => [0, .2, .4].forEach(d => { puff(3200, d, .06, .9); puff(1500, d + .04, .07, .7); }),
+    slurp:  () => { note(260, 1100, 0, .45, "sine", .35); puff(2400, 0, .45, .35); note(500, 300, .52, .12, "sine", .5); },
+    lick:   () => [0, .25, .5].forEach(d => note(420, 860, d, .16, "sine", .4)),
+    bite:   () => { puff(1900, 0, .08, .9); note(240, 130, 0, .08, "sine", .5); },
+    burp:   () => { note(130, 75, 0, .5, "sawtooth", .3); note(98, 62, .03, .5, "square", .12); },
+    twinkle: () => [784, 988, 1175, 1568, 1175, 988, 1175, 1568].forEach((f, i) => note(f, f, i * .16, .2, "sine", .25)),
+
+    /* Dance songs: about 2.7 seconds each */
+    dance:  () => song([392, 494, 587, 494, 659, 587, 494, 587, 440, 523, 659, 523, 784, 740, 784], .17, { bass: [98], every: 2 }),
+    waltz:  () => song([523, 659, 784, 659, 784, 1047, 587, 698, 880, 784, 0, 1047], .22, { type: "sine", bass: [131, 131, 147, 131], every: 3 }),
+    gallop: () => song([392, 0, 392, 523, 0, 523, 659, 0, 659, 523, 0, 659, 784, 0, 784, 659, 0, 784, 1047, 0, 1047], .125, { type: "square", loud: .12, bass: [131, 98], every: 3 }),
+    funky:  () => song([220, 0, 262, 220, 0, 330, 294, 262, 220, 0, 262, 330, 0, 392, 330, 440], .165, { type: "sawtooth", loud: .13, bass: [55, 82], every: 2, clap: true }),
+    climb:  () => song([262, 330, 392, 0, 330, 392, 523, 0, 392, 523, 659, 0, 523, 659, 784, 1047], .165, { bass: [131, 165, 196, 262], every: 4 }),
+    smooth: () => song([659, 0, 587, 523, 0, 587, 659, 784, 0, 659, 587, 0, 523, 0, 392, 523], .165, { type: "sine", loud: .45, bass: [131, 110, 87, 98], every: 4 }),
   };
 
   function play(name) {

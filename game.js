@@ -125,10 +125,13 @@ let view = { left: 0, right: 360, top: -200 };
 /* Fit the scene to any phone, upright or sideways */
 function fitScene() {
   if ($("game").hidden) return;
-  const w = $("game").clientWidth, h = $("game").clientHeight, room = h - $("tray").offsetHeight;
-  const scale = Math.min(w / 360, room / 250);
+  const w = $("game").clientWidth, h = $("game").clientHeight, sideways = w > h;
+  /* The choices sit below the scene, or to the right of it when sideways */
+  const across = sideways ? w - $("tray").offsetWidth : w, room = sideways ? h : h - $("tray").offsetHeight;
+  const scale = Math.min(across / 360, room / 250);
   const spare = room / scale - 250;
-  view = { left: 180 - w / scale / 2, right: 180 + w / scale / 2, top: -178 - spare * .6 };
+  const left = 180 - across / scale / 2;
+  view = { left, right: left + w / scale, top: (sideways ? -212 : -178) - spare * .6 };
   $("scene").setAttribute("viewBox", `${view.left} ${view.top} ${w / scale} ${h / scale}`);
 }
 addEventListener("resize", fitScene);
@@ -215,13 +218,13 @@ function makeProp(name, button) {
 }
 
 /* Droplets, feathers, steam, and confetti */
-function burst(x, y, count, colors, { fast = 120, fall = 300, seconds = 1, size = 5, paper = false } = {}) {
+function burst(x, y, count, colors, { fast = 120, fall = 300, seconds = 1, size = 5, paper = false, draw = null } = {}) {
   const g = addEffect(""), bits = [];
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2, s = fast * (.4 + Math.random() * .8);
     bits.push({ vx: Math.cos(a) * s, vy: Math.sin(a) * s - fast * .5, r: Math.random() * 720 });
     g.setAttribute("stroke", INK); g.setAttribute("stroke-width", 2);
-    g.innerHTML += paper ? box(-size, -size / 2, size * 2, size, pick(colors), 1) : circle(0, 0, size * (.6 + Math.random() * .7), pick(colors));
+    g.innerHTML += draw ? draw(size * (.6 + Math.random() * .7), pick(colors)) : paper ? box(-size, -size / 2, size * 2, size, pick(colors), 1) : circle(0, 0, size * (.6 + Math.random() * .7), pick(colors));
   }
   return animate(seconds, t => {
     const s = t * seconds;
@@ -730,25 +733,14 @@ async function choose(level, name, button) {
   busy = false;
 }
 
-/* Roll through, eat the snack, and dance */
+/* Roll through, eat the snack, and dance (treats.js) */
 async function celebrate(level) {
   blob.mood("happy");
   await wait(.2);
   if (level.obstacle === "campfire") await blob.hopTo(OBSTACLE_X + 74, true);   // hops over the logs
   await blob.hopTo(SNACK_X - 56);
-  blob.mood("eat");
-  const snack = $("snack").firstChild;
-  await animate(.35, t => snack.setAttribute("transform", `translate(${mix(SNACK_X, blob.x, smooth(t))},${-8 - 30 * arc(t)}) scale(${1 - .75 * t})`));
-  $("snack").innerHTML = "";
-  blob.mood("chew");
-  Sound.play("munch");
-  burst(blob.x, -20, 8, [TAN, CREAM], { fast: 60, seconds: .6, size: 3 });
-  await blob.squish(.75);
-
-  blob.mood("giggle");
-  Sound.play("dance");
-  burst(blob.x, -120, 40, CONFETTI, { fast: 170, fall: 190, seconds: 2.6, paper: true });
-  await dance(2.7);
+  await eatTreat(level.snack);
+  await dance();
   blob.mood("happy");
 
   /* All the stars? Time for the present. Otherwise, on to the next puzzle in this level. */
@@ -760,22 +752,6 @@ async function celebrate(level) {
     else openPuzzles(here);
   });
   b.className = "round go";
-}
-
-/* Hop, sway, and squish to the beat, then one big flip */
-async function dance(seconds) {
-  const x = blob.x, beats = Math.round(seconds / .34);
-  await animate(seconds, t => {
-    const b = t * beats, up = Math.abs(Math.sin(b * Math.PI)), end = Math.max(0, (b - beats + 2) / 2);   // end: the last two beats
-    blob.y = end ? -80 * arc(end) : -24 * up;
-    blob.flip = 360 * smooth(end);
-    blob.wide = end ? 1 : 1.14 - .22 * up; blob.tall = end ? 1 : .86 + .24 * up;
-    blob.tilt = end ? 0 : Math.sin(b * Math.PI) * 14;
-    blob.x = x + (end ? 0 : Math.sin(b * Math.PI / 2) * 12);
-    blob.draw();
-  });
-  Object.assign(blob, { x, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0 });
-  await blob.squish();
 }
 
 /* The end of a level: every treat, a present to open, and new clothes to wear */
@@ -790,17 +766,14 @@ async function party(level) {
   }).join("");
   blob.start();
   await blob.hopTo(180);
-  blob.mood("giggle");
-  Sound.play("dance");
-  burst(180, -130, 40, CONFETTI, { fast: 180, fall: 170, seconds: 2.6, paper: true });
   if (!nextPrize()) {                                 // everything has been won already
     winPrize(level);
-    await dance(2.72);
+    await dance();
     return afterParty();
   }
   const b = addButton($("after"), "Open the present", itemPicture("gift"), () => openPresent(level, b));
   b.className = "present";
-  await dance(2.72);
+  await dance();
 }
 
 async function openPresent(level, button) {
@@ -834,8 +807,6 @@ async function openPresent(level, button) {
     addEffect(`<g transform="translate(238,0)">${characterArt(who)}</g>`);
   }
   blob.draw();
-  blob.mood("giggle");
-  Sound.play("dance");
   await blob.squish(.5);
   await dance(2.4);
   afterParty();

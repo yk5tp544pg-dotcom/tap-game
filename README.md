@@ -20,6 +20,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `curly.js` | Draws the curly blob, her faces, and her clothes |
 | `dressup.js`, `dressup.css` | The dress-up screen |
 | `progress.js` | The levels and puzzles screens, what is unlocked, and the presents |
+| `treats.js` | The ways to eat a treat, and the dances |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
 | `game.js` | The rules: tapping, bouncing, right and wrong answers |
