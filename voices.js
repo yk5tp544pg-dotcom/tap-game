@@ -4,10 +4,12 @@
    voices/mustache-heck.mp3.
    ============================================================ */
 
-/* The five sounds each character can make. The first recordings were made for
+/* The sounds each character can make. The first recordings were made for
    the mustache character. The others are the same recordings, reshaped to sound
    like women, a kid, or a dog. To give someone new sounds, replace their files. */
 const SOUNDS = ["heck", "huh", "grunt", "uhoh", "yum"];
+const GRUNTERS = ["mustache", "goatee"];                 // only these two grunt. Everyone else says "huh" instead
+const canSay = (who, word) => word !== "grunt" || GRUNTERS.includes(who);
 
 /* ---------- What they say when they walk up to each thing ----------
    One is picked at random each time. */
@@ -21,7 +23,7 @@ const SEES = {
 };
 const OOPS = ["uhoh", "huh", "heck", "grunt"];           // after a silly wrong answer
 
-for (const who in CHARACTERS) for (const word of SOUNDS) Sound.record(`${who}-${word}`, `voices/${who}-${word}.mp3`);
+for (const who in CHARACTERS) for (const word of SOUNDS) if (canSay(who, word)) Sound.record(`${who}-${word}`, `voices/${who}-${word}.mp3`);
 
 /* ---------- How often each sound plays ----------
    1 is every time, .5 is half the time, 0 is never. */
@@ -30,6 +32,7 @@ let lastWord = null;
 
 /* Maybe say a sound, and never the same one twice in a row. Returns how long it takes, in seconds. */
 function speak(who, word, delay = 0) {
+  if (!canSay(who, word)) word = "huh";
   if (word === lastWord || Math.random() >= HOW_OFTEN[word]) return 0;
   lastWord = word;
   return Sound.talk(who, `${who}-${word}`, .97 + Math.random() * .06, delay);      // never quite the same twice

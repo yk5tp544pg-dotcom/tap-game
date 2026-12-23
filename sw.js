@@ -8,7 +8,8 @@ const FILES = ["./", "index.html", "style.css", "levels.js", "art.js", "sounds.j
 
 /* The recordings in the "voices" folder */
 const VOICED = ["shaggy", "sunglasses", "mustache", "chihuahua", "curly", "goatee", "catglasses"];
-for (const who of VOICED) for (const word of ["heck", "huh", "grunt", "uhoh", "yum"]) FILES.push(`voices/${who}-${word}.mp3`);
+for (const who of VOICED) for (const word of ["heck", "huh", "uhoh", "yum"]) FILES.push(`voices/${who}-${word}.mp3`);
+FILES.push("voices/mustache-grunt.mp3", "voices/goatee-grunt.mp3");
 
 self.addEventListener("install", e => {
   self.skipWaiting();
