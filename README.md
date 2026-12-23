@@ -9,9 +9,12 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | File | What it does |
 | --- | --- |
 | `levels.js` | The list of puzzles. **Edit this one to add levels.** |
-| `index.html` | The page itself: the three screens and their buttons |
+| `wardrobe.js` | The list of outfits, hats, and shoes. **Edit this one to add clothes.** |
+| `index.html` | The page itself: the four screens and their buttons |
 | `style.css` | Sizes, colors, and layout of the screens |
-| `blob-*.png` | The 4 characters, shown exactly as drawn |
+| `blob-*.png` | The character pictures, shown exactly as drawn |
+| `blob.js` | Draws the shaggy blob in layers, with his faces |
+| `dressup.js`, `dressup.css` | The dress-up screen |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
 | `game.js` | The rules: tapping, bouncing, right and wrong answers |

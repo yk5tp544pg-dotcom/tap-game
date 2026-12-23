@@ -18,12 +18,12 @@
   <link rel="manifest" href="manifest.webmanifest">
 
   <!-- Get the characters ready before they are needed -->
-  <link rel="preload" as="image" href="blob-shaggy.png">
   <link rel="preload" as="image" href="blob-sunglasses.png">
   <link rel="preload" as="image" href="blob-mustache.png">
   <link rel="preload" as="image" href="blob-curly.png">
 
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dressup.css">
 </head>
 <body>
 
@@ -39,7 +39,20 @@
     <button id="go" class="round go" aria-label="Play"></button>
   </section>
 
-  <!-- SCREEN 3: the puzzle -->
+  <!-- SCREEN 3: dress up (shaggy blob only) -->
+  <section id="dress" class="screen" hidden>
+    <button id="back" aria-label="Pick a character"></button>
+    <div id="doll" role="button" aria-label="Blob"></div>
+    <div id="panel">
+      <div id="tabrow">
+        <div id="tabs"></div>
+        <button id="wear" class="round go" aria-label="Play"></button>
+      </div>
+      <div id="closet"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: the puzzle -->
   <section id="game" class="screen" hidden>
     <svg id="scene" aria-hidden="true">
       <g id="background"></g>
@@ -57,6 +70,9 @@
   <script src="levels.js"></script>
   <script src="art.js"></script>
   <script src="sounds.js"></script>
+  <script src="wardrobe.js"></script>
+  <script src="blob.js"></script>
+  <script src="dressup.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

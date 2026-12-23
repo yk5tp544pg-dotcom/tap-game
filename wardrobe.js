@@ -170,7 +170,7 @@ const SHAPES = {
 
   /* ---------- hats ---------- */
   wizard: ({ main, trim }) =>
-    solid("M118,80 C156,30 168,-54 214,-78 C262,-100 338,-66 346,-18 C348,8 326,10 320,-8 C314,-28 294,-34 278,-28 C302,0 318,40 332,80Z", main) + star(224, -40, 25, "#ffe9a8") + star(182, 14, 24, "#ffe9a8") + paint("M268,-6 A27,27 0 1 0 292,36 A23,23 0 0 1 268,-6Z", "#ffe08a", `stroke="${INK}" stroke-width="5" stroke-linejoin="round"`) +
+    solid("M118,80 C156,30 168,-54 214,-78 C262,-100 338,-66 346,-18 C348,8 326,10 320,-8 C314,-28 294,-34 278,-28 C302,0 318,40 332,80Z", main) + badgeStar(224, -40, 25, "#ffe9a8") + badgeStar(182, 14, 24, "#ffe9a8") + paint("M268,-6 A27,27 0 1 0 292,36 A23,23 0 0 1 268,-6Z", "#ffe08a", `stroke="${INK}" stroke-width="5" stroke-linejoin="round"`) +
     pompom(66, 54, 36, "#2b2829", "#4b4648") + pompom(382, 54, 36, "#2b2829", "#4b4648") +
     solid("M24,170 C14,98 120,60 224,60 C328,60 434,98 424,170 C404,118 316,96 224,96 C132,96 44,118 24,170Z", main) +
     `<path d="M116,72 C180,48 268,48 334,72" fill="none" stroke="${INK}" stroke-width="25" stroke-linecap="round"/><path d="M116,72 C180,48 268,48 334,72" fill="none" stroke="${trim}" stroke-width="15" stroke-linecap="round"/>` + [130, 154, 178, 202, 226, 250, 274, 298, 320].map(x => { const y = 72 - (1 - ((x - 225) / 109) ** 2) * 18; return pen(`M${x - 5},${y + 7} L${x + 5},${y - 7}`, "#a86f10", 4); }).join(""),

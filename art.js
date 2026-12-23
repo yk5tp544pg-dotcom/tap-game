@@ -1,7 +1,7 @@
 /* ============================================================
    THE PICTURES.
-   The 4 characters are image files, always shown exactly as they
-   are. Everything else is drawn here from simple shapes (SVG) in
+   Three characters are image files, always shown exactly as they
+   are. The shaggy one is drawn in blob.js. Everything else is drawn here from simple shapes (SVG) in
    the same style: thick black outlines and flat, warm colors.
    ============================================================ */
 
@@ -18,11 +18,16 @@ const CHARACTERS = {
 };
 const TALL = 92;                               // character height in the puzzle scene
 
+/* The shaggy blob is drawn in layers so he can be dressed up (blob.js, wardrobe.js).
+   The others are pictures. */
+const canDressUp = name => name in CHARACTER_LAYERS;
+
 /* For buttons and the start screen */
-const characterPicture = name => `<img src="${CHARACTERS[name].file}" alt="" decoding="sync" draggable="false">`;
+const characterPicture = name => canDressUp(name) ? blobPicture(name, look, "smirk", look.hat ? undefined : "0 26 448 484") : `<img src="${CHARACTERS[name].file}" alt="" decoding="sync" draggable="false">`;
 
 /* For the puzzle scene: feet on the point 0,0 */
 function characterArt(name) {
+  if (canDressUp(name)) return `<g class="act happy"><g transform="scale(.205) translate(-222,-505)">${blobArt(name, look, "happy")}</g></g>`;
   const { file, size: [w, h], edges: [left, top, right, bottom] } = CHARACTERS[name];
   const s = TALL / (bottom - top);
   return `<g class="act happy"><image href="${file}" x="${-(left + right) / 2 * s}" y="${-bottom * s}" width="${w * s}" height="${h * s}"/></g>`;
@@ -184,5 +189,6 @@ function backgroundArt(name) {
 const SYMBOLS = {
   play:  picture(shape("M28,16 L84,50 L28,84Z", CREAM, `stroke="${INK}" stroke-width="8" stroke-linejoin="round"`), "0 0 100 100"),
   next:  picture(tube("M14,50 H82 M56,24 L84,50 L56,76", CREAM, 12, 14), "0 0 100 100"),
+  back:  picture(tube("M86,50 H18 M44,24 L16,50 L44,76", CREAM, 12, 14), "0 0 100 100"),
   again: picture(tube("M76,32 A33,33 0 1 0 83,56", CREAM, 10, 14) + shape("M90,10 V42 H58Z", CREAM, `stroke="${INK}" stroke-width="7" stroke-linejoin="round"`), "0 0 100 100"),
 };

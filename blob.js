@@ -2,9 +2,8 @@
    THE BLOB, built from separate layers. Back to front:
      shoes, body, outfit, face, hair, hat
    The body is shared, so every item fits every character.
+   (INK and tube come from art.js.)
    ============================================================ */
-
-const INK = "#1a1209";
 
 /* A character = colors + hair. (The other three can be added here later.) */
 const CHARACTER_LAYERS = {
@@ -22,12 +21,11 @@ function solid(d, color, { inside = "", edge = 11 } = {}) {
     <path d="${d}" fill="none" stroke="${INK}" stroke-width="${edge}" stroke-linejoin="round"/>`;
 }
 const pen = (d, color, width, more = "") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
-const tube = (d, color, width, edge = 9) => pen(d, INK, width + edge) + pen(d, color, width);      // a colored line with a black outline
 const paint = (d, color, more = "") => `<path d="${d}" fill="${color}" ${more}/>`;                 // color with no outline
 const dot = (x, y, r, color, edge = 0) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" ${edge ? `stroke="${INK}" stroke-width="${edge}"` : ""}/>`;
 const move = (art, x, y, turn = 0, size = 1) => `<g transform="translate(${x},${y}) rotate(${turn}) scale(${size})">${art}</g>`;
 const both = art => art + `<g transform="translate(448,0) scale(-1,1)">${art}</g>`;                // the same thing on the left and right
-function star(x, y, r, color, edge = 5) {
+function badgeStar(x, y, r, color, edge = 5) {
   const points = [...Array(10)].map((_, i) => { const a = Math.PI * (i / 5 - .5), q = i % 2 ? r * .5 : r; return `${(x + q * Math.cos(a)).toFixed(1)},${(y + q * Math.sin(a)).toFixed(1)}`; });
   return `<polygon points="${points.join(" ")}" fill="${color}" stroke="${INK}" stroke-width="${edge}" stroke-linejoin="round"/>`;
 }
@@ -74,6 +72,8 @@ const FACES = {
     `<path d="M219,240 C240,240 250,252 250,269 C250,287 238,298 219,298 C200,298 188,287 188,269 C188,252 198,240 219,240Z" fill="${INK}" stroke="${INK}" stroke-width="5"/>
      <path d="M199,284 C206,274 232,274 239,284 C234,294 204,294 199,284Z" fill="#d2553c"/><g transform="translate(74,99) scale(.665 .6)">${TEETH}</g>`,
 
+  sleepy: c => pen("M128,190 C140,212 182,212 196,190 M238,188 C252,210 296,208 310,186", INK, 11) + `<ellipse cx="219" cy="264" rx="15" ry="17" fill="${INK}"/>`,
+
   /* two mouths that swap back and forth */
   chewing: c => smileEyes +
     `<g class="munchA">${pen("M172,262 C188,274 204,252 220,262 C236,272 250,252 266,260", INK, 9)}${pen("M128,240 C120,254 124,268 134,274 M312,236 C320,250 316,264 306,270", INK, 5.5)}</g>
@@ -96,11 +96,18 @@ function shaggyHair(color) {
 
 const findItem = (slot, name) => WARDROBE[slot].find(item => item.name === name);
 
+/* Just the face (and any face paint), so it can change without redrawing the rest */
+function faceLayer(character, look, face) {
+  const outfit = findItem("outfit", look.outfit) || PLAIN_OUTFIT, mask = FACE_PAINT[outfit.shape];
+  const c = { ...CHARACTER_LAYERS[character] };
+  if (mask) c.lids = "#fffaf0";
+  return (mask ? mask(face) : "") + FACES[face](c);
+}
+
 /* look = { outfit, hat, shoes }, each the name of an item or null for none */
 function blobArt(character, look, face = "smirk") {
   const outfit = findItem("outfit", look.outfit) || PLAIN_OUTFIT, hat = findItem("hat", look.hat), shoes = findItem("shoes", look.shoes);
-  const c = { ...CHARACTER_LAYERS[character] }, mask = FACE_PAINT[outfit.shape];
-  if (mask) c.lids = "#fffaf0";
+  const c = CHARACTER_LAYERS[character];
   let hair = c.hair(c.hairColor);
   if (hat && TUCKS_HAIR[hat.shape]) {
     const id = "clip" + ++clipCount;
@@ -110,9 +117,9 @@ function blobArt(character, look, face = "smirk") {
     <g class="layer-shoes">${shoes ? SHAPES[shoes.shape](shoes, c.skin) : feetArt(c)}</g>
     <g class="layer-body">${bodyArt(c)}</g>
     <g class="layer-outfit">${SHAPES[outfit.shape](outfit)}</g>
-    <g class="layer-face">${mask ? mask(face) : ""}${FACES[face](c)}</g>
+    <g class="layer-face">${faceLayer(character, look, face)}</g>
     <g class="layer-hair">${hair}</g>
     <g class="layer-hat">${hat ? SHAPES[hat.shape](hat) : ""}</g></g>`;
 }
 const blobPicture = (character, look, face, view = "-36 -98 520 608") => `<svg viewBox="${view}" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
-const itemPicture = item => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${SHAPES[item.shape](item, "#bddc9d")}</svg>`;
+const wearPicture = item => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${SHAPES[item.shape](item, "#bddc9d")}</svg>`;
