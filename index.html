@@ -47,7 +47,19 @@
     </div>
   </section>
 
-  <!-- SCREEN 4: the puzzle -->
+  <!-- SCREEN 4: choose a level -->
+  <section id="levels" class="screen chooser" hidden>
+    <button id="levelsBack" class="corner" aria-label="Dress up"></button>
+    <div id="levelgrid" class="cards"></div>
+  </section>
+
+  <!-- SCREEN 5: choose a puzzle in that level -->
+  <section id="puzzles" class="screen chooser" hidden>
+    <button id="puzzlesBack" class="corner" aria-label="Levels"></button>
+    <div id="puzzlegrid" class="cards"></div>
+  </section>
+
+  <!-- SCREEN 6: the puzzle -->
   <section id="game" class="screen" hidden>
     <svg id="scene" aria-hidden="true">
       <g id="background"></g>
@@ -56,7 +68,8 @@
       <g id="blob"></g>
       <g id="effects"></g>
     </svg>
-    <button id="home" aria-label="Pick a character"></button>
+    <button id="home" aria-label="Dress up"></button>
+    <button id="map" aria-label="Puzzles"></button>
     <div id="tray"></div>
     <div id="after"></div>
   </section>
@@ -71,6 +84,7 @@
   <script src="sunglasses.js"></script>
   <script src="curly.js"></script>
   <script src="dressup.js"></script>
+  <script src="progress.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

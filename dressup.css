@@ -58,3 +58,10 @@
 .munchA { animation: munch .36s steps(1) infinite; }
 .munchB { animation: munch .36s steps(1) -.18s infinite; }
 @keyframes munch { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ---------- Clothes not won yet ---------- */
+#closet button { position: relative; }
+#closet button.locked { background: #eadfc8; }
+#closet button.locked > svg { filter: grayscale(1) opacity(.35); }
+#closet .lockbadge { align-items: flex-end; justify-content: flex-end; }
+#closet .lockbadge svg { width: 46%; height: 46%; }

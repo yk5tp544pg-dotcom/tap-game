@@ -37,7 +37,7 @@ function saveCharacter() {
 function show(screen) {
   run++;                                   // cancels anything still moving
   clearTimeout(timer);                     // and any dress-up face
-  for (const id of ["start", "pick", "dress", "game"]) $(id).hidden = id !== screen;
+  for (const id of ["start", "pick", "dress", "levels", "puzzles", "game"]) $(id).hidden = id !== screen;
 }
 
 $("play").innerHTML = SYMBOLS.play;
@@ -54,7 +54,8 @@ onTap($("play"), async () => {
 const loaded = Object.keys(CHARACTERS).filter(name => !canDressUp(name)).map(name => CHARACTERS[name]).map(c => { const i = new Image(); i.src = c.file; i.decode().catch(() => {}); return i; });
 
 $("go").innerHTML = $("wear").innerHTML = SYMBOLS.play;
-$("back").innerHTML = SYMBOLS.back;
+$("back").innerHTML = $("levelsBack").innerHTML = $("puzzlesBack").innerHTML = SYMBOLS.back;
+$("map").innerHTML = SYMBOLS.map;
 
 function openPicker() {
   show("pick");
@@ -86,11 +87,15 @@ function addButton(parent, name, art, action) {
 }
 
 /* Get dressed first, then play. */
-onTap($("go"), () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else playLevel(levelNumber); });
-onTap($("wear"), () => { Sound.play("tap"); playLevel(levelNumber); });
+onTap($("go"), () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else openLevels(); });
+onTap($("wear"), () => { Sound.play("tap"); openLevels(); });
 onTap($("back"), () => { Sound.play("tap"); openPicker(); });
 onTap($("doll"), doTrick);
 const changeLook = () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else openPicker(); };
+
+onTap($("levelsBack"), changeLook);
+onTap($("puzzlesBack"), () => { Sound.play("tap"); openLevels(); });
+onTap($("map"), () => { Sound.play("tap"); openPuzzles(levelOf(levelNumber)); });
 
 /* ---------- Animation helpers ---------- */
 
@@ -229,6 +234,15 @@ const CONFETTI = [RED, BUTTER, TEAL, ORANGE, BLUE, OLIVE];
 /* ---------- RIGHT answers: how each obstacle clears ---------- */
 
 const part$ = name => $("obstacle").querySelector("." + name);
+
+/* Someone in the way feels better, then hops back off the path */
+function cheerUp() {
+  part$("sad").setAttribute("visibility", "hidden");
+  part$("glad").setAttribute("visibility", "visible");
+}
+async function stepAside() {
+  await animate(.6, t => part$("kid").setAttribute("transform", `translate(0,${-16 * smooth(t) - 26 * arc(t)}) scale(${1 - .16 * smooth(t)})`));
+}
 
 const SOLVE = {
   async campfire(prop) {
@@ -386,6 +400,152 @@ const SOLVE = {
     await blob.squish(.4);
   },
 
+  async baby(prop) {
+    await prop.move({ x: OBSTACLE_X - 34, y: -68, size: .62, turn: 95 }, .7, 30);
+    cheerUp();
+    Sound.play("munch");
+    await animate(1, t => { prop.turn = 95 + 8 * Math.sin(t * 25); prop.draw(); });
+    prop.vanish();
+    Sound.play("giggle");
+    await stepAside();
+  },
+
+  async bee(prop) {
+    await prop.move({ x: OBSTACLE_X, y: -120, size: .9 }, .6, 20);
+    animate(.4, t => part$("flyer").setAttribute("transform", `translate(0,${-60 * smooth(t)})`));
+    await prop.move({ y: -42 }, .35);
+    Sound.play("thud");
+    $("obstacle").append(prop.el);                     // the flower stays, behind the blob
+    cheerUp();
+    Sound.play("buzz");
+    await animate(1.3, t => {                          // loops around, then sits on the flower
+      const a = t * Math.PI * 2, r = 34 * Math.sin(t * Math.PI);
+      part$("flyer").setAttribute("transform", `translate(${r * Math.sin(a) + 6 * t},${-60 - r * (1 - Math.cos(a)) * .4}) scale(${1 - .3 * t})`);
+    });
+  },
+
+  async leaves(prop) {
+    await prop.move({ x: OBSTACLE_X - 46, y: -46, size: .95 }, .6, 40);
+    Sound.play("sweep");
+    for (let i = 0; i < 3; i++) {
+      burst(OBSTACLE_X - 20 + i * 24, -40, 10, [ORANGE, RED, BUTTER, OLIVE], { fast: 130, fall: 120, seconds: 1.1, size: 7, paper: true });
+      const from = 1 - i / 3;
+      await animate(.4, t => {
+        prop.x = OBSTACLE_X - 46 + 92 * arc(t); prop.turn = -20 + 40 * Math.sin(t * Math.PI); prop.draw();
+        part$("pile").setAttribute("transform", `scale(${from - t / 3})`);
+      });
+    }
+    prop.vanish();
+  },
+
+  async pig(prop) {
+    await prop.move({ x: OBSTACLE_X - 40, y: -74, size: .55 }, .6, 30);
+    Sound.play("splash");
+    burst(OBSTACLE_X, -60, 26, [WHITE, TEAL, CREAM], { fast: 55, fall: -50, seconds: 1.7, size: 8 });
+    await animate(1.3, t => {
+      prop.x = OBSTACLE_X - 40 + 75 * Math.abs(Math.sin(t * Math.PI * 2)); prop.y = -74 + 40 * t; prop.turn = 20 * Math.sin(t * 30); prop.draw();
+      part$("mud").setAttribute("opacity", 1 - t);
+    });
+    prop.vanish();
+    cheerUp();
+    Sound.play("magic");
+    await stepAside();
+  },
+
+  async rock(prop) {
+    await prop.move({ x: OBSTACLE_X - 96, y: -36, size: .9 }, .7, 60);
+    Sound.play("rumble");
+    await animate(.9, t => {                           // push... push...
+      prop.x = OBSTACLE_X - 96 + 14 * smooth(t); prop.y = -36 - Math.abs(Math.sin(t * 40)) * 2; prop.draw();
+      part$("boulder").setAttribute("transform", `translate(${8 * smooth(t) + Math.sin(t * 60)},0) rotate(${4 * t} 40 0)`);
+    });
+    const start = prop.x, away = view.right + 90;
+    Sound.play("whee");
+    await animate(1.2, t => {                          // and it rolls away, hopping over the snack
+      const go = (away - OBSTACLE_X) * t * t;
+      part$("boulder").setAttribute("transform", `translate(${8 + go},${-95 * arc(Math.min(1, t * 1.05))}) rotate(${4 + 500 * t * t} 0 -50)`);
+      prop.x = start + 20 * Math.min(1, t * 3); prop.draw();
+    });
+    Sound.play("thud");
+    await prop.move({ y: view.top - 90 }, .5);
+    prop.el.remove();
+  },
+
+  async robot(prop) {
+    await prop.move({ x: OBSTACLE_X, y: -36, size: .42, turn: 360 }, .8, 60);
+    Sound.play("unlock");
+    prop.vanish();
+    await wait(.4);
+    cheerUp();
+    Sound.play("beep");
+    burst(OBSTACLE_X, -95, 14, [BUTTER, WHITE], { fast: 110, fall: 0, seconds: .7 });
+    await animate(1.1, t => part$("kid").setAttribute("transform", `translate(0,${-14 * Math.abs(Math.sin(t * Math.PI * 4))}) rotate(${10 * Math.sin(t * Math.PI * 4) * (1 - t)})`));
+    await stepAside();
+  },
+
+  async vines(prop) {
+    for (const [i, name] of ["v1", "v2", "v3"].entries()) {
+      await prop.move({ x: OBSTACLE_X - 42 + i * 36, y: -34, size: .8, turn: 70 }, i ? .25 : .6);
+      Sound.play("snip");
+      burst(prop.x + 10, -40, 7, [MINT, OLIVE], { fast: 90, seconds: .7, size: 6, paper: true });
+      const width = prop.size;
+      await animate(.16, t => { prop.size = width * (1 - .15 * arc(t)); prop.draw(); });
+      animate(.5, t => { part$(name).setAttribute("transform", `translate(${20 * t},0) rotate(${70 * t * t}) scale(${1 - t})`); });
+    }
+    await wait(.4);
+    prop.vanish();
+  },
+
+  async car(prop) {
+    await prop.move({ x: OBSTACLE_X - 40, y: -20, size: .34, turn: 720 }, .9, 90);
+    prop.el.remove();
+    part$("fixed").setAttribute("visibility", "visible");
+    Sound.play("unlock");
+    await animate(.35, t => part$("auto").setAttribute("transform", `translate(0,${-12 * arc(t)}) rotate(${-9 * (1 - t)} 38 -14)`));
+    await wait(.2);
+    Sound.play("honk");
+    await wait(.45);
+    $("obstacle").querySelectorAll(".tire").forEach(w => w.classList.add("spin"));
+    Sound.play("rumble");
+    await animate(1.1, t => part$("auto").setAttribute("transform", `translate(${(view.right + 90 - OBSTACLE_X) * t * t},${-Math.abs(Math.sin(t * 30)) * 2})`));
+  },
+
+  async elephant(prop) {
+    await prop.move({ x: OBSTACLE_X - 70, y: -28, size: .6 }, .7, 40);
+    Sound.play("achoo");
+    await animate(.5, t => part$("kid").setAttribute("transform", `rotate(${7 * arc(t)})`));
+    burst(OBSTACLE_X - 74, -30, 12, [WHITE, CREAM], { fast: 90, fall: 60, seconds: .8, size: 6, paper: true });
+    Sound.play("toot");
+    prop.vanish();
+    cheerUp();
+    await wait(.5);
+    await stepAside();
+  },
+
+  async mountain(prop) {
+    const start = blob.x, end = SNACK_X - 56, seat = 22;
+    await prop.move({ x: start, y: -24, size: .95, turn: 90 }, .7, 40);
+    $("obstacle").append(prop.el);                     // the blob rides on top of it
+    Sound.play("bop");
+    await animate(.4, t => { blob.y = -(24 + seat) * smooth(t) - 26 * arc(t); blob.draw(); });
+    Sound.play("launch");
+    blob.mood("happy");
+    let puffed = 0;
+    await animate(1.7, t => {                          // up and over!
+      const s = smooth(t), up = Math.sin(s * Math.PI);
+      prop.x = blob.x = mix(start, end, s);
+      prop.y = -24 - 82 * up; blob.y = prop.y - seat;
+      prop.turn = 90 - 24 * Math.cos(s * Math.PI) * Math.sin(t * Math.PI); blob.tilt = prop.turn - 90;
+      prop.draw(); blob.draw();
+      if (t * 9 > puffed) { puffed++; burst(prop.x - 50, prop.y, 3, [WHITE, ORANGE, BUTTER], { fast: 30, fall: 20, seconds: .6, size: 6 }); }
+    });
+    blob.tilt = 0;
+    prop.move({ x: view.right + 90, y: -150, turn: 60 }, .7).then(() => prop.el.remove());
+    Sound.play("boing");
+    await animate(.25, t => { blob.y = -46 * (1 - t * t); blob.draw(); });
+    await blob.squish(.4);
+  },
+
   /* Used for emoji obstacles, or any obstacle without its own ending */
   async other(prop) {
     await prop.move({ x: OBSTACLE_X, y: -60, size: .9 }, .6, 40);
@@ -478,6 +638,13 @@ const SILLY = {
     Sound.play("boing");
     await blob.squish(.5);
   },
+  async soap(prop) {                                  // bubble bath
+    await prop.move({ x: blob.x, y: -112 - blob.hatRoom, size: .7 }, .6, 40);
+    Sound.play("drip");
+    blob.mood("giggle");
+    burst(blob.x, -60, 30, [WHITE, CREAM, MINT], { fast: 60, fall: -70, seconds: 1.6, size: 9 });
+    await animate(1.1, t => { prop.turn = 25 * Math.sin(t * 25); prop.draw(); });
+  },
   async boat(prop) {                                  // a very silly hat
     await SILLY.sock(prop);
   },
@@ -543,6 +710,7 @@ async function choose(level, name, button) {
 
   if (name === level.answer) {
     $("tray").innerHTML = "";
+    markSolved(levelNumber);
     blob.mood("wow");
     await (SOLVE[level.obstacle] || SOLVE.other)(prop);
     await celebrate(level);
@@ -583,8 +751,14 @@ async function celebrate(level) {
   await dance(2.7);
   blob.mood("happy");
 
-  const last = levelNumber + 1 >= LEVELS.length;
-  const b = addButton($("after"), "Next", SYMBOLS.next, () => { Sound.play("tap"); last ? party() : playLevel(levelNumber + 1); });
+  /* All the stars? Time for the present. Otherwise, on to the next puzzle in this level. */
+  const here = levelOf(levelNumber), next = levelNumber + 1;
+  const b = addButton($("after"), "Next", SYMBOLS.next, () => {
+    Sound.play("tap");
+    if (presentReady(here)) party(here);
+    else if (next < LEVELS.length && levelOf(next) === here) playLevel(next);
+    else openPuzzles(here);
+  });
   b.className = "round go";
 }
 
@@ -604,30 +778,75 @@ async function dance(seconds) {
   await blob.squish();
 }
 
-/* The ending: every snack, lots of confetti, then play again or pick a character */
-async function party() {
+/* The end of a level: every treat, a present to open, and new clothes to wear */
+async function party(level) {
   setScene("meadow");
-  levelNumber = 0;
-  const shown = LEVELS.slice(-5);
-  $("snack").innerHTML = shown.map((level, i) => {
+  $("home").innerHTML = characterPicture(character);
+  levelNumber = puzzlesIn(level)[0];
+  const shown = puzzlesIn(level).map(i => LEVELS[i]);
+  $("snack").innerHTML = shown.map((puzzle, i) => {
     const a = Math.PI * (shown.length < 2 ? .5 : 1 - i / (shown.length - 1));
-    return `<g transform="translate(${180 + Math.cos(a) * 135},${-14 - Math.sin(a) * 125}) scale(.85)">${snackArt(level.snack)}</g>`;
+    return `<g transform="translate(${180 + Math.cos(a) * 135},${-14 - Math.sin(a) * 125}) scale(.85)">${snackArt(puzzle.snack)}</g>`;
   }).join("");
   blob.start();
   await blob.hopTo(180);
-
-  let b = addButton($("after"), "Play again", SYMBOLS.again, () => { Sound.play("tap"); playLevel(0); });
-  b.className = "round go";
-  b = addButton($("after"), "Pick a character", characterPicture(character), changeLook);
-  b.className = "round who";
-
   blob.mood("giggle");
-  for (let i = 0; i < 4; i++) {
-    if (i % 2 === 0) Sound.play("dance");
-    burst(pick([90, 180, 270]), -130, 40, CONFETTI, { fast: 180, fall: 170, seconds: 2.6, paper: true });
+  Sound.play("dance");
+  burst(180, -130, 40, CONFETTI, { fast: 180, fall: 170, seconds: 2.6, paper: true });
+  if (!nextPrize()) {                                 // everything has been won already
+    winPrize(level);
     await dance(2.72);
+    return afterParty();
   }
+  const b = addButton($("after"), "Open the present", itemPicture("gift"), () => openPresent(level, b));
+  b.className = "present";
+  await dance(2.72);
+}
+
+async function openPresent(level, button) {
+  if (button.classList.contains("used")) return;      // only once
+  button.classList.add("used");
+  run++;                                              // stop the dance
+  Object.assign(blob, { x: 180, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0 });
+  blob.draw();
+  $("effects").innerHTML = "";
+  const { who, outfit } = winPrize(level);
+  const prop = makeProp("gift", button);
+  $("after").innerHTML = "";
+  blob.mood("wow");
+  Sound.play("whee");
+  await prop.move({ x: 180, y: -62, size: 1.25, turn: 0 }, .7, 40);
+  for (let i = 0; i < 3; i++) {
+    Sound.play("bop");
+    await animate(.28, t => { prop.turn = Math.sin(t * Math.PI * 2) * (8 + i * 5); prop.size = 1.25 + i * .12 + .12 * t; prop.draw(); });
+  }
+  prop.el.remove();
+  Sound.play("pop");
+  Sound.play("magic");
+  burst(180, -70, 50, CONFETTI, { fast: 230, fall: 170, seconds: 2.4, paper: true });
+  Object.assign(looks[who], wholeLook(outfit, who));  // put it on
+  saveLook(who);
+  if (who === character) {
+    $("blob").innerHTML = `<g>${characterArt(who)}</g>`;
+    $("home").innerHTML = characterPicture(who);
+  } else {                                            // a friend's outfit: the friend comes to show it
+    blob.x = 125;
+    addEffect(`<g transform="translate(238,0)">${characterArt(who)}</g>`);
+  }
+  blob.draw();
+  blob.mood("giggle");
+  Sound.play("dance");
+  await blob.squish(.5);
+  await dance(2.4);
+  afterParty();
+}
+
+function afterParty() {
   blob.mood("happy");
+  let b = addButton($("after"), "Levels", SYMBOLS.next, () => { Sound.play("tap"); openLevels(); });
+  b.className = "round go";
+  b = addButton($("after"), "Dress up", characterPicture(character), changeLook);
+  b.className = "round who";
 }
 
 onTap($("home"), changeLook);
