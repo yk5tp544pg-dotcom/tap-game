@@ -12,10 +12,16 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Snack Blob">
-  <meta name="theme-color" content="#aee3ff">
+  <meta name="theme-color" content="#fff1d0">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Get the characters ready before they are needed -->
+  <link rel="preload" as="image" href="blob-shaggy.png">
+  <link rel="preload" as="image" href="blob-sunglasses.png">
+  <link rel="preload" as="image" href="blob-mustache.png">
+  <link rel="preload" as="image" href="blob-curly.png">
 
   <link rel="stylesheet" href="style.css">
 </head>
@@ -24,15 +30,13 @@
   <!-- SCREEN 1: the big Play button -->
   <section id="start" class="screen">
     <div id="startBlob" class="bigblob"></div>
-    <button id="play" class="round green huge" aria-label="Play"></button>
+    <button id="play" class="round go huge" aria-label="Play"></button>
   </section>
 
-  <!-- SCREEN 2: dress up the blob -->
-  <section id="dress" class="screen" hidden>
-    <div id="dressBlob" class="bigblob"></div>
-    <div id="tabs"></div>
+  <!-- SCREEN 2: pick your character -->
+  <section id="pick" class="screen" hidden>
     <div id="options"></div>
-    <button id="go" class="round green" aria-label="Next"></button>
+    <button id="go" class="round go" aria-label="Play"></button>
   </section>
 
   <!-- SCREEN 3: the puzzle -->
@@ -44,7 +48,7 @@
       <g id="blob"></g>
       <g id="effects"></g>
     </svg>
-    <button id="home" aria-label="Change the blob"></button>
+    <button id="home" aria-label="Pick a character"></button>
     <div id="tray"></div>
     <div id="after"></div>
   </section>

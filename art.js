@@ -1,7 +1,38 @@
 /* ============================================================
-   THE DRAWINGS. Every picture is made of simple shapes (SVG).
-   Each function here hands back the shapes as text.
+   THE PICTURES.
+   The 4 characters are image files, always shown exactly as they
+   are. Everything else is drawn here from simple shapes (SVG) in
+   the same style: thick black outlines and flat, warm colors.
    ============================================================ */
+
+/* ---------- The characters ----------
+   size  = the image's width and height
+   edges = where the character starts and ends inside the image
+           (left, top, right, bottom), so its feet touch the ground */
+
+const CHARACTERS = {
+  shaggy:     { file: "blob-shaggy.png",     size: [441, 462], edges: [14, 14, 427, 447] },
+  sunglasses: { file: "blob-sunglasses.png", size: [500, 524], edges: [14, 14, 486, 510] },
+  mustache:   { file: "blob-mustache.png",   size: [503, 532], edges: [14, 14, 489, 518] },
+  curly:      { file: "blob-curly.png",      size: [562, 530], edges: [14, 14, 548, 516] },
+};
+const TALL = 92;                               // character height in the puzzle scene
+
+/* For buttons and the start screen */
+const characterPicture = name => `<img src="${CHARACTERS[name].file}" alt="" decoding="sync" draggable="false">`;
+
+/* For the puzzle scene: feet on the point 0,0 */
+function characterArt(name) {
+  const { file, size: [w, h], edges: [left, top, right, bottom] } = CHARACTERS[name];
+  const s = TALL / (bottom - top);
+  return `<g class="act happy"><image href="${file}" x="${-(left + right) / 2 * s}" y="${-bottom * s}" width="${w * s}" height="${h * s}"/></g>`;
+}
+
+/* ---------- Paint box ---------- */
+
+const INK = "#1a130a", CREAM = "#fff1d0", WHITE = "#fffaf0", TEAL = "#6fbba6", NAVY = "#27455e", CORAL = "#f77f62",
+      RED = "#d9472f", ORANGE = "#ee8d2f", BUTTER = "#f8cd6b", MINT = "#b3d9a2", OLIVE = "#8f9140", BROWN = "#8f4f27",
+      TAN = "#cf8f52", BLUE = "#8f9acb";
 
 /* Shortcuts for common shapes */
 const circle  = (x, y, r, fill, more = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
@@ -9,215 +40,149 @@ const ellipse = (x, y, rx, ry, fill, more = "") => `<ellipse cx="${x}" cy="${y}"
 const box     = (x, y, w, h, fill, round = 0, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${round}" fill="${fill}" ${more}/>`;
 const shape   = (d, fill, more = "") => `<path d="${d}" fill="${fill}" ${more}/>`;
 const line    = (d, color, width) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const emoji   = (text, size, y = 0) => `<text x="0" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central">${text}</text>`;
+const tube    = (d, color, width, edge = 8) => line(d, INK, width + edge) + line(d, color, width);   // a colored line with a black outline
+const inked   = (inside, width) => `<g stroke="${INK}" stroke-width="${width}" stroke-linejoin="round">${inside}</g>`;  // outlines everything inside
+const FLAT    = 'stroke="none"';                                                                      // ...except shapes marked FLAT
+const emoji   = (text, size, y = 0) => `<text x="0" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central" stroke="none">${text}</text>`;
 const picture = (inside, view) => `<svg viewBox="${view}" aria-hidden="true">${inside}</svg>`;
 
-function star(x, y, r, fill) {
+function star(x, y, r, fill, more = "") {
   let d = "";
   for (let i = 0; i < 10; i++) {
-    const a = Math.PI * (i / 5 - .5), q = i % 2 ? r * .45 : r;
+    const a = Math.PI * (i / 5 - .5), q = i % 2 ? r * .48 : r;
     d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + "," + (y + q * Math.sin(a)).toFixed(1);
   }
-  return shape(d + "Z", fill);
+  return shape(d + "Z", fill, more);
 }
-
-/* ---------- The blob ---------- */
-
-const COLORS = {           //  body       outline    light
-  green:  ["#7ed957", "#4fa832", "#c4f2a8"],
-  pink:   ["#ff8fc0", "#d95a94", "#ffd0e4"],
-  blue:   ["#5cb8ff", "#2f86cc", "#bfe3ff"],
-  orange: ["#ffa24d", "#d97620", "#ffd9b0"],
-  purple: ["#b48cff", "#8359d6", "#dfcfff"],
-  yellow: ["#ffd93d", "#d6a70f", "#fff2b0"],
-};
-
-/* Where each eye goes: [x, y, size] */
-const EYES = {
-  round:   [[-15, -47, 13], [15, -47, 13]],
-  one:     [[0, -49, 18]],
-  three:   [[-23, -44, 9.5], [0, -52, 9.5], [23, -44, 9.5]],
-  wonky:   [[-14, -47, 16], [18, -45, 9]],
-  starry:  [[-15, -47, 13], [15, -47, 13]],
-  glasses: [[-15, -47, 11], [15, -47, 11]],
-};
-
-const HATS = {
-  none: "",
-  party: shape("M-17,2 L0,-36 L17,2 Q0,8 -17,2Z", "#ff5d73") + line("M-11,-10 Q0,-6 7,-19", "#ffd23f", 4) + line("M-15,0 Q0,6 15,-3", "#5ce1e6", 4) + circle(0, -37, 6, "#ffd23f"),
-  crown: shape("M-21,3 L-24,-22 L-11,-11 L0,-28 L11,-11 L24,-22 L21,3 Q0,8 -21,3Z", "#ffc929", 'stroke="#d99a00" stroke-width="2"') + circle(0, -5, 4, "#ff5d73") + circle(-12, -4, 3, "#3d9be9") + circle(12, -4, 3, "#3d9be9"),
-  propeller: shape("M-23,3 Q-22,-19 0,-19 Q22,-19 23,3 Q0,8 -23,3Z", "#3d9be9") + shape("M-9,5 Q-9,-15 0,-19 Q9,-15 9,5Z", "#ffd23f") + line("M0,-19 V-28", "#555", 3) + `<g class="spin">${ellipse(-11, -29, 11, 4, "#ff5d73")}${ellipse(11, -29, 11, 4, "#35b558")}</g>`,
-  flower: line("M0,2 Q3,-8 0,-16", "#35a04b", 4) + [0, 72, 144, 216, 288].map(a => `<g transform="translate(0,-22) rotate(${a})">${ellipse(0, -9, 6.5, 9, "#ff7ac3")}</g>`).join("") + circle(0, -22, 6, "#ffd23f"),
-  cowboy: shape("M-36,-4 Q-20,8 0,6 Q20,8 36,-4 Q26,4 18,-2 Q16,-28 7,-25 Q0,-19 -7,-25 Q-16,-28 -18,-2 Q-26,4 -36,-4Z", "#a9693a") + line("M-17,-5 Q0,1 17,-5", "#ffd23f", 4),
-};
-
-const MOUTHS = {
-  happy:   shape("M-13,-27 Q0,-23 13,-27 Q11,-9 0,-9 Q-11,-9 -13,-27Z", "#5c2340") + ellipse(0, -13, 6, 3.5, "#ff7d92"),
-  worried: line("M-11,-17 Q-6,-23 0,-18 T11,-18", "#5c2340", 3.5),
-  wow:     ellipse(0, -18, 6, 8, "#5c2340"),
-  eat:     ellipse(0, -18, 16, 13, "#5c2340") + ellipse(0, -11, 9, 4.5, "#ff7d92"),
-  chew:    line("M-7,-19 Q0,-15 7,-19", "#5c2340", 4),
-  silly:   line("M-12,-24 Q0,-13 12,-24", "#5c2340", 3.5) + shape("M-1,-18 h11 v8 q-5.5,8 -11,0Z", "#ff7d92"),
-  giggle:  shape("M-13,-27 Q0,-23 13,-27 Q11,-9 0,-9 Q-11,-9 -13,-27Z", "#5c2340") + ellipse(0, -13, 6, 3.5, "#ff7d92"),
-  sleepy:  ellipse(0, -19, 4, 5, "#5c2340"),
-};
-
-function eyesArt(style, mood) {
-  const eyes = EYES[style];
-  if (mood === "giggle" || mood === "chew") return eyes.map(([x, y, r]) => line(`M${x - r * .7},${y + 3} Q${x},${y - r} ${x + r * .7},${y + 3}`, "#3a2440", 4)).join("");
-  if (mood === "sleepy") return eyes.map(([x, y, r]) => line(`M${x - r * .7},${y} Q${x},${y + r * .8} ${x + r * .7},${y}`, "#3a2440", 4)).join("");
-
-  let art = "";
-  eyes.forEach(([x, y, r], i) => {
-    let lookX = 0, lookY = 0;
-    if (mood === "worried") lookX = r * .35;                          // peeks at the obstacle
-    if (mood === "silly") { lookX = (i % 2 ? -1 : 1) * r * .4; lookY = i % 2 ? 2 : -2; }   // goes cross-eyed
-    const pupil = r * (mood === "wow" ? .38 : .58);
-    art += circle(x, y, r, "#fff", 'stroke="#3a2440" stroke-width="1.5"');
-    art += circle(x + lookX, y + lookY, pupil, "#2b1b33");
-    art += style === "starry" ? star(x + lookX, y + lookY, pupil * 1.05, "#ffd23f")
-                              : circle(x + lookX - pupil * .35, y + lookY - pupil * .4, pupil * .38, "#fff");
-  });
-  art = `<g class="blink">${art}</g>`;
-  if (style === "glasses") art += [-15, 15].map(x => circle(x, -47, 14, "none", 'stroke="#ff4d5e" stroke-width="4"')).join("") + line("M-2,-48 Q0,-50 2,-48", "#ff4d5e", 4);
-  if (mood === "worried") art += line("M-24,-63 L-12,-67 M24,-63 L12,-67", "#3a2440", 3);
-  return art;
-}
-
-/* The face is separate from the body so it can spin when the blob rolls. */
-function faceArt(look, mood) {
-  const [, dark] = COLORS[look.color];
-  const puffed = mood === "chew" ? 9 : 6;
-  return circle(-29, -28, puffed, dark, 'opacity=".45"') + circle(29, -28, puffed, dark, 'opacity=".45"') + eyesArt(look.eyes, mood) + MOUTHS[mood];
-}
-
-/* The blob sits on the point 0,0 and is about 80 wide. */
-function blobArt(look, mood = "happy") {
-  const [body, dark, light] = COLORS[look.color];
-  return `<g class="breathe">
-    ${shape("M0,-75 C25,-77 41,-57 41,-34 C43,-9 30,0 0,0 C-30,0 -43,-9 -41,-34 C-41,-57 -25,-77 0,-75Z", body, `stroke="${dark}" stroke-width="3"`)}
-    ${ellipse(0, -13, 27, 10, light, 'opacity=".55"')}
-    ${ellipse(-22, -63, 8, 4.5, "#fff", 'opacity=".75" transform="rotate(-35 -22 -63)"')}
-    <g class="face">${faceArt(look, mood)}</g>
-    <g class="hat" transform="translate(0,-72)">${HATS[look.hat]}</g>
-  </g>`;
-}
-const blobPicture = (look, mood) => picture(blobArt(look, mood), "-60 -118 120 124");
 
 /* ---------- Objects to choose from (each about 100 x 100, centered) ---------- */
 
 const ITEMS = {
-  bucket: line("M-30,-18 Q0,-62 30,-18", "#7d8794", 5) + shape("M-34,-18 L-25,38 Q0,46 25,38 L34,-18Z", "#ff5d5d") + shape("M-31,2 L-29,14 Q0,22 29,14 L31,2 Q0,10 -31,2Z", "#ffd23f") + ellipse(0, -18, 34, 11, "#d63e3e") + ellipse(0, -17, 29, 8, "#4db8ff") + ellipse(-8, -19, 9, 2.5, "#c9ecff"),
-  bridge: line("M-44,-14 Q0,-34 44,-14", "#8a5429", 6) + [-40, -20, 0, 20, 40].map(x => line(`M${x},14 V${-15 - (1 - (x / 44) ** 2) * 9}`, "#8a5429", 5)).join("") + box(-50, 10, 100, 9, "#7a4720", 4) + [-49, -32, -15, 2, 19, 36].map(x => box(x, 8, 14, 13, "#c98a4b", 3)).join(""),
-  key: `<g transform="rotate(-35)">${circle(-22, 0, 18, "none", 'stroke="#ffc21a" stroke-width="11"')}${line("M-2,0 H40 M38,0 V14 M24,0 V11", "#ffc21a", 10)}${line("M0,-3 H38", "#ffe58a", 3)}</g>`,
-  flashlight: `<g transform="rotate(-20)">${shape("M26,-20 L52,-34 V34 L26,20Z", "#ffe66b", 'opacity=".85"')}${box(-44, -11, 48, 22, "#4a6cf0", 7)}${shape("M2,-11 L20,-21 H27 V21 H20 L2,11Z", "#2e47ad")}${box(-24, -15, 15, 7, "#ff5d5d", 3)}</g>`,
-  clock: circle(-20, -32, 13, "#ff9f43") + circle(20, -32, 13, "#ff9f43") + line("M-20,33 L-27,43 M20,33 L27,43", "#555", 7) + line("M0,-36 V-46 M-7,-47 H7", "#555", 5) + circle(0, 2, 36, "#ff5d5d") + circle(0, 2, 28, "#fff") + line("M0,2 V-15 M0,2 L12,8", "#333", 5) + circle(0, 2, 4, "#333"),
-  sock: shape("M-16,-42 H18 V6 Q18,16 8,22 L-16,38 Q-34,44 -38,28 Q-40,16 -26,10 L-16,4Z", "#5ce1b9") + box(-19, -46, 40, 13, "#ff7ac3", 5) + line("M-14,-22 H16 M-14,-8 H16", "#fff", 5) + circle(-29, 27, 8, "#ff7ac3"),
-  banana: shape("M-30,-34 Q-26,34 38,22 Q44,20 42,14 Q-4,18 -18,-38 Q-24,-42 -30,-34Z", "#ffdc3d", 'stroke="#e0ae14" stroke-width="3"') + line("M-26,-37 L-28,-46", "#7a5a1c", 8) + circle(41, 18, 5, "#7a5a1c"),
-  duck: ellipse(2, 18, 38, 24, "#ffd93d") + shape("M30,8 L46,-6 L42,20Z", "#ffd93d") + circle(-16, -16, 22, "#ffd93d") + shape("M-34,-16 L-52,-9 L-34,-4Z", "#ff8a33") + circle(-21, -21, 5, "#2b1b33") + circle(-22.5, -22.5, 1.8, "#fff") + ellipse(8, 16, 17, 10, "#f2bd1d"),
-  trumpet: line("M-40,-4 H14", "#f0ad1e", 10) + line("M-20,-4 Q-34,22 -8,22 Q14,22 4,-4", "#f0ad1e", 7) + shape("M12,-9 Q34,-10 44,-32 V24 Q34,2 12,1Z", "#ffc93d") + ellipse(44, -4, 6, 28, "#d9930b") + box(-46, -10, 8, 12, "#d9930b", 3) + [-16, -4, 8].map(x => box(x - 3, -22, 6, 16, "#d9930b", 2)).join(""),
-  balloon: line("M0,24 Q10,34 0,48", "#777", 3) + ellipse(0, -10, 28, 34, "#ff5da2") + shape("M-6,30 L6,30 L0,20Z", "#d93b80") + ellipse(-11, -24, 6, 9, "#fff", 'opacity=".6" transform="rotate(20 -11 -24)"'),
-  pillow: shape("M-44,-28 Q0,-18 44,-28 Q36,0 44,30 Q0,20 -44,30 Q-36,0 -44,-28Z", "#b9d4ff", 'stroke="#86a9e6" stroke-width="4" stroke-linejoin="round"') + star(-16, -4, 8, "#fff") + star(14, 6, 9, "#fff") + star(18, -13, 5, "#fff"),
+  bucket: tube("M-31,-18 Q0,-60 31,-18", BLUE, 4) + shape("M-35,-18 L-26,36 Q0,45 26,36 L35,-18Z", RED) + shape("M-32,1 L-30,15 Q0,24 30,15 L32,1 Q0,10 -32,1Z", BUTTER) + ellipse(0, -18, 35, 12, TEAL) + line("M-17,-19 Q-8,-23 2,-21", WHITE, 3.5),
+  bridge: [-40, -14, 14, 40].map(x => tube(`M${x},10 V${-16 - (1 - (x / 44) ** 2) * 10}`, TAN, 5, 7)).join("") + tube("M-46,-15 Q0,-39 46,-15", CORAL, 7) + [-51, -34, -17, 0, 17, 34].map(x => box(x, 7, 17, 15, TAN, 3)).join(""),
+  key: `<g transform="rotate(-35)">${tube("M-4,0 H40 M36,0 V15 M22,0 V12", BUTTER, 8)}${circle(-22, 0, 21, BUTTER)}${circle(-22, 0, 9, WHITE)}${line("M4,-1 H34", ORANGE, 2.5)}</g>`,
+  flashlight: `<g transform="rotate(-20)">${shape("M26,-19 L50,-33 V33 L26,19Z", BUTTER)}${box(-46, -12, 52, 24, CORAL, 7)}${shape("M2,-12 L18,-22 H28 V22 H18 L2,12Z", NAVY)}${box(-26, -17, 17, 9, CREAM, 3)}</g>`,
+  clock: tube("M-20,32 L-27,43 M20,32 L27,43", NAVY, 5) + tube("M0,-36 V-45 M-7,-46 H7", NAVY, 3) + circle(-21, -31, 13, ORANGE) + circle(21, -31, 13, ORANGE) + circle(0, 2, 36, CORAL) + circle(0, 2, 26, WHITE) + line("M0,2 V-13 M0,2 L11,8", INK, 5),
+  sock: shape("M-16,-40 H18 V6 Q18,16 8,22 L-16,38 Q-34,44 -38,28 Q-40,16 -26,10 L-16,4Z", TEAL) + shape("M-37,20 Q-26,18 -20,40 Q-36,43 -38,28Z", CORAL) + box(-20, -47, 42, 15, CORAL, 6) + line("M-12,-19 H14 M-12,-6 H14", WHITE, 5),
+  banana: shape("M-31,-34 Q-28,36 39,24 Q45,21 42,13 Q-2,16 -17,-38 Q-24,-42 -31,-34Z", BUTTER) + line("M-22,-24 Q-12,18 26,20", ORANGE, 3) + shape("M-31,-34 L-32,-47 H-22 L-17,-38 Q-24,-42 -31,-34Z", BROWN) + circle(41, 18, 5.5, BROWN),
+  duck: shape("M-34,16 Q-32,-2 -10,2 Q12,4 24,0 L46,-12 Q50,42 2,42 Q-34,42 -34,16Z", BUTTER) + shape("M-34,-18 L-53,-10 L-32,-2Z", ORANGE) + circle(-15, -16, 23, BUTTER) + shape("M-8,16 Q12,10 26,14 Q20,32 4,30 Q-6,28 -8,16Z", ORANGE) + circle(-21, -21, 7, WHITE) + circle(-23, -20, 3.5, INK, FLAT),
+  trumpet: tube("M-22,-4 Q-36,24 -8,24 Q14,24 4,-4", ORANGE, 6) + tube("M-42,-4 H14", BUTTER, 8) + shape("M10,-9 Q32,-10 43,-32 V24 Q32,2 10,1Z", BUTTER) + ellipse(43, -4, 7, 28, ORANGE) + [-17, -4, 9].map(x => box(x - 4, -24, 8, 16, CORAL, 2)).join(""),
+  balloon: line("M0,24 Q10,34 0,49", INK, 4) + shape("M-7,32 L7,32 L0,20Z", RED) + ellipse(0, -10, 29, 35, CORAL) + line("M-14,-14 Q-14,-28 -4,-32", WHITE, 5),
+  pillow: shape("M-46,-29 Q0,-19 46,-29 Q38,0 46,31 Q0,21 -46,31 Q-38,0 -46,-29Z", BLUE) + star(-17, 1, 11, CREAM, 'stroke-width="3"') + star(16, 2, 11, CREAM, 'stroke-width="3"'),
 };
-const itemArt = name => ITEMS[name] || emoji(name, 76);
-const itemPicture = name => picture(itemArt(name), "-56 -56 112 112");
+const itemArt = name => inked(ITEMS[name] || emoji(name, 76), 4.5);
+const itemPicture = name => picture(itemArt(name), "-58 -58 116 116");
 
 /* ---------- Snacks (each about 60 x 60, sitting on 0,0) ---------- */
 
 const SNACKS = {
-  cookie: circle(0, -26, 25, "#d99a52", 'stroke="#b87a35" stroke-width="3"') + [[-10, -34], [8, -37], [13, -22], [-3, -21], [-13, -17], [4, -10]].map(([x, y]) => circle(x, y, 4, "#5c3416")).join(""),
-  strawberry: shape("M0,0 Q-28,-18 -25,-38 Q-16,-50 0,-42 Q16,-50 25,-38 Q28,-18 0,0Z", "#ff4a5e") + [[-12, -32], [0, -28], [12, -32], [-7, -19], [7, -19], [0, -10]].map(([x, y]) => ellipse(x, y, 1.8, 3, "#ffe08a")).join("") + shape("M0,-38 L-18,-46 L-6,-48 L0,-58 L6,-48 L18,-46Z", "#3fae52"),
-  cupcake: shape("M-20,-24 L-14,0 H14 L20,-24Z", "#5ab4ff") + line("M-8,-21 L-6,-3 M8,-21 L6,-3", "#3a8ed6", 3) + shape("M-25,-22 Q-28,-36 -14,-37 Q-12,-52 0,-52 Q12,-52 14,-37 Q28,-36 25,-22Z", "#ff9fce") + circle(0, -54, 6, "#ff3b4e") + line("M-13,-29 l4,2 M3,-41 l4,-2 M10,-28 l4,1", "#fff", 3),
-  watermelon: shape("M-34,-40 Q0,-26 34,-40 Q28,0 0,0 Q-28,0 -34,-40Z", "#2f9e4a") + shape("M-29,-37 Q0,-25 29,-37 Q23,-6 0,-6 Q-23,-6 -29,-37Z", "#ff5468") + [[-13, -25], [0, -20], [13, -25], [-5, -12], [7, -12]].map(([x, y]) => ellipse(x, y, 2, 3.5, "#2b1b33")).join(""),
-  donut: circle(0, -26, 18, "none", 'stroke="#d99a52" stroke-width="18"') + circle(0, -27, 18, "none", 'stroke="#ff8fc7" stroke-width="13"') + line("M-17,-34 l3,3 M-4,-46 l4,1 M13,-37 l3,-3 M17,-22 l1,4 M-15,-16 l-3,-3 M1,-9 l4,0", "#fff", 3),
+  cookie: circle(0, -26, 25, TAN) + [[-10, -35], [8, -38], [13, -23], [-2, -22], [-13, -17], [4, -9]].map(([x, y]) => circle(x, y, 4, BROWN, FLAT)).join(""),
+  strawberry: shape("M0,-1 Q-28,-18 -25,-38 Q-16,-50 0,-42 Q16,-50 25,-38 Q28,-18 0,-1Z", RED) + [[-12, -30], [0, -26], [12, -30], [-7, -18], [7, -18], [0, -10]].map(([x, y]) => ellipse(x, y, 1.8, 3, BUTTER, FLAT)).join("") + shape("M0,-36 L-19,-44 L-7,-48 L0,-59 L7,-48 L19,-44Z", OLIVE),
+  cupcake: shape("M-20,-24 L-14,-1 H14 L20,-24Z", TEAL) + line("M-7,-19 L-5,-5 M7,-19 L5,-5", INK, 2.5) + shape("M-25,-21 Q-29,-36 -15,-37 Q-13,-52 0,-52 Q13,-52 15,-37 Q29,-36 25,-21Z", CORAL) + circle(0, -55, 6, RED) + line("M-13,-29 l4,2 M2,-42 l4,-2 M10,-28 l4,1", CREAM, 3),
+  watermelon: shape("M-33,-38 Q0,-26 33,-38 Q28,-1 0,-1 Q-28,-1 -33,-38Z", OLIVE) + shape("M-28,-36 Q0,-26 28,-36 Q23,-8 0,-8 Q-23,-8 -28,-36Z", CORAL, 'stroke="#fff1d0" stroke-width="2.5"') + [[-13, -26], [0, -22], [13, -26], [-6, -14], [7, -14]].map(([x, y]) => ellipse(x, y, 2, 3.2, INK, FLAT)).join(""),
+  donut: circle(0, -26, 26, TAN) + shape("M-22,-28 Q-22,-49 0,-49 Q22,-49 22,-28 Q18,-18 12,-10 Q4,-14 -4,-7 Q-12,-8 -14,-15 Q-22,-18 -22,-28Z", CORAL, 'stroke-width="2.5"') + circle(0, -27, 8, CREAM) + line("M-14,-36 l3,3 M-3,-43 l4,1 M12,-37 l3,-3 M15,-23 l1,4 M-13,-22 l-2,-3", BUTTER, 3),
 };
-const snackArt = name => SNACKS[name] || emoji(name, 50, -26);
+const snackArt = name => inked(SNACKS[name] || emoji(name, 50, -26), 3);
 
 /* ---------- Obstacles (standing on the ground at 0,0) ----------
    "half" is how far each one reaches to the left and right. */
 
+const fur = (x, y, r) => circle(x, y, r, BROWN) + circle(x, y, r * .45, TAN, FLAT);      // bear ears
+
 const OBSTACLES = {
-  campfire: { half: 48, art: () => `
-    ${line("M-36,-6 L36,-14 M-36,-14 L36,-6", "#8a5429", 13)}
+  campfire: { half: 46, art: () => `
     <g class="flames"><g class="flicker">
-      ${shape("M0,-8 C-46,-14 -36,-52 -18,-66 C-20,-50 -10,-50 -4,-94 C20,-76 14,-56 22,-60 C44,-40 38,-12 0,-8Z", "#ff7a2e")}
-      ${shape("M0,-9 C-28,-12 -24,-38 -10,-46 C-9,-36 -2,-40 1,-62 C18,-46 26,-14 0,-9Z", "#ffd23f")}
-    </g></g>` },
+      ${shape("M0,-8 C-46,-14 -36,-52 -18,-66 C-20,-50 -10,-50 -4,-94 C20,-76 14,-56 22,-60 C44,-40 38,-12 0,-8Z", RED)}
+      ${shape("M0,-8 C-32,-12 -26,-38 -12,-48 C-10,-38 -3,-42 1,-66 C20,-48 28,-14 0,-8Z", ORANGE, FLAT)}
+      ${shape("M0,-8 C-18,-10 -14,-26 -6,-32 C-4,-26 0,-28 2,-40 C14,-28 16,-11 0,-8Z", BUTTER, FLAT)}
+    </g></g>
+    ${tube("M-36,-7 L36,-15", BROWN, 11, 6)}${tube("M-36,-15 L36,-7", TAN, 11, 6)}` },
 
   gap: { half: 54, art: () => `
-    ${shape("M-56,-2 H56 L46,30 L52,62 Q0,80 -50,62 L-44,30Z", "#54305f")}
-    ${shape("M-46,30 L-50,62 Q0,80 52,62 L46,38 Q0,56 -46,30Z", "#3a1f45")}
-    ${line("M-56,0 L-44,30 L-50,60 M56,0 L46,30 L52,60", "#c46a35", 7)}` },
+    ${shape("M-54,-4 H54 L44,28 L53,58 L43,95 L52,135 V2000 H-52 V135 L-43,95 L-53,58 L-44,28Z", NAVY, FLAT)}
+    ${shape("M-53,58 L-20,72 L4,60 L30,74 L53,58 L43,95 L52,135 V2000 H-52 V135 L-43,95Z", "#1d2a38", FLAT)}
+    ${line("M-54,0 L-44,28 L-53,58 L-43,95 L-52,135 V2000 M54,0 L44,28 L53,58 L43,95 L52,135 V2000", INK, 5)}` },
 
-  gate: { half: 66, art: () => `
-    <g transform="translate(-54,0)"><g class="doorL">${[2, 20, 38].map(x => box(x, -112, 14, 112, "#fff", 6, 'stroke="#c9b3d9" stroke-width="2"')).join("")}${box(0, -92, 54, 11, "#e6d6f2")}${box(0, -32, 54, 11, "#e6d6f2")}</g></g>
-    <g transform="translate(54,0)"><g class="doorR">${[-16, -34, -52].map(x => box(x, -112, 14, 112, "#fff", 6, 'stroke="#c9b3d9" stroke-width="2"')).join("")}${box(-54, -92, 54, 11, "#e6d6f2")}${box(-54, -32, 54, 11, "#e6d6f2")}</g></g>
-    ${[-62, 62].map(x => box(x - 9, -126, 18, 126, "#9d6bd1", 5) + circle(x, -130, 12, "#ffd23f")).join("")}
-    <g class="lock">${line("M-13,-62 V-76 Q-13,-90 0,-90 Q13,-90 13,-76 V-62", "#8b93a1", 7)}${box(-22, -64, 44, 38, "#ffb921", 8, 'stroke="#d18f00" stroke-width="3"')}${circle(0, -49, 6, "#5c3416")}${shape("M-3,-48 H3 L5,-34 H-5Z", "#5c3416")}</g>` },
+  gate: { half: 64, art: () => `
+    <g transform="translate(-54,0)"><g class="doorL">${[2, 20, 38].map(x => shape(`M${x},-1 V-104 L${x + 7},-114 L${x + 14},-104 V-1Z`, WHITE)).join("")}${box(0, -94, 54, 11, TEAL)}${box(0, -30, 54, 11, TEAL)}</g></g>
+    <g transform="translate(54,0)"><g class="doorR">${[-16, -34, -52].map(x => shape(`M${x},-1 V-104 L${x + 7},-114 L${x + 14},-104 V-1Z`, WHITE)).join("")}${box(-54, -94, 54, 11, TEAL)}${box(-54, -30, 54, 11, TEAL)}</g></g>
+    ${[-60, 60].map(x => box(x - 9, -124, 18, 123, CORAL, 3) + circle(x, -131, 11, BUTTER)).join("")}
+    <g class="lock">${tube("M-12,-62 V-75 Q-12,-88 0,-88 Q12,-88 12,-75 V-62", BLUE, 5, 6)}${box(-22, -64, 44, 38, ORANGE, 7)}${shape("M-4,-46 L-6,-34 H6 L4,-46Z", INK, FLAT)}${circle(0, -49, 6, INK, FLAT)}</g>` },
 
-  cave: { half: 86, art: () => `
-    ${shape("M-90,0 Q-92,-60 -64,-90 Q-52,-140 -8,-146 Q44,-158 62,-104 Q94,-70 90,0Z", "#8d86a8", 'stroke="#6b6487" stroke-width="4"')}
-    ${line("M-66,-66 l8,-12 M52,-112 l10,10 M-20,-134 l14,-4", "#6b6487", 5)}
-    ${shape("M-68,0 Q-72,-118 0,-122 Q72,-118 68,0Z", "#ffdf8a")}
-    ${shape("M-54,0 L-46,-30 L-36,0Z M40,0 L50,-34 L58,0Z", "#8be0f5") + shape("M-44,0 L-34,-18 L-26,0Z M30,0 L38,-20 L46,0Z", "#ff9fce")}
-    <g transform="translate(0,-112)">${line("M-5,-4 V5 M5,-4 V5", "#5b4a80", 3)}${shape("M-8,12 Q-30,2 -32,22 Q-24,18 -20,26 Q-14,20 -8,26Z M8,12 Q30,2 32,22 Q24,18 20,26 Q14,20 8,26Z", "#7a63ab")}${ellipse(0, 15, 11, 12, "#7a63ab")}${circle(-4, 14, 3, "#fff") + circle(4, 14, 3, "#fff") + circle(-4, 14, 1.5, "#222") + circle(4, 14, 1.5, "#222")}${line("M-4,20 Q0,23 4,20", "#fff", 2)}</g>
-    <g class="dark">${shape("M-68,0 Q-72,-118 0,-122 Q72,-118 68,0Z", "#1d1836")}
-      <g class="peek">${[[-30, -70], [26, -50], [-6, -34]].map(([x, y]) => [-7, 7].map(d => circle(x + d, y, 5, "#fff6b8") + circle(x + d - 1.5, y, 2, "#1d1836")).join("")).map(eyes => `<g>${eyes}</g>`).join("")}</g></g>` },
+  cave: { half: 84, art: () => `
+    ${shape("M-88,0 Q-90,-60 -64,-90 Q-52,-138 -8,-144 Q44,-156 62,-104 Q92,-70 88,0Z", BLUE)}
+    ${line("M-74,-62 l7,-13 M58,-108 l9,11 M-22,-134 l14,-4 M76,-50 l4,14", INK, 3.5)}
+    ${shape("M-68,0 Q-72,-118 0,-122 Q72,-118 68,0Z", BUTTER)}
+    ${shape("M-56,-1 L-47,-32 L-38,-1Z M40,-1 L50,-36 L59,-1Z", TEAL) + shape("M-43,-1 L-35,-19 L-27,-1Z M29,-1 L37,-21 L45,-1Z", CORAL)}
+    <g transform="translate(0,-114)" stroke-width="2.5">${shape("M-8,12 Q-30,2 -34,24 Q-26,19 -21,27 Q-14,21 -8,26Z M8,12 Q30,2 34,24 Q26,19 21,27 Q14,21 8,26Z", NAVY)}${shape("M-9,9 L-10,-1 L-2,5 H2 L10,-1 L9,9Z", NAVY)}${ellipse(0, 15, 12, 12, NAVY)}${circle(-4.5, 13, 3.6, WHITE, FLAT) + circle(4.5, 13, 3.6, WHITE, FLAT) + circle(-4, 14, 1.7, INK, FLAT) + circle(5, 14, 1.7, INK, FLAT)}${line("M-4,20 Q0,23 4,20", WHITE, 2)}</g>
+    <g class="dark">${shape("M-68,0 Q-72,-118 0,-122 Q72,-118 68,0Z", "#1d2a38")}
+      <g class="peek">${[[-30, -72], [26, -52], [-6, -34]].map(([x, y]) => `<g>${[-8, 8].map(d => circle(x + d, y, 6, CREAM, FLAT) + circle(x + d - 2, y, 2.6, INK, FLAT)).join("")}</g>`).join("")}</g></g>` },
 
   bear: { half: 76, art: () => `
     <g class="asleep">
       <g class="snooze">
-        ${ellipse(20, -40, 58, 42, "#a8703f")}${ellipse(66, -9, 17, 10, "#8a5a30")}${circle(76, -36, 9, "#8a5a30")}
-        ${circle(-60, -58, 11, "#a8703f") + circle(-60, -58, 5, "#e0ad7c") + circle(-20, -64, 11, "#a8703f") + circle(-20, -64, 5, "#e0ad7c")}
-        ${circle(-40, -35, 32, "#b67c49")}${ellipse(-44, -24, 16, 12, "#ecc79c")}${ellipse(-45, -30, 6, 4.5, "#3a2440")}
-        ${line("M-62,-41 Q-56,-35 -51,-41 M-36,-41 Q-31,-35 -25,-41", "#3a2440", 3.5)}${ellipse(-44, -19, 4, 3, "#5c2340")}
-        ${ellipse(-22, -7, 18, 9, "#8a5a30")}
+        ${circle(75, -36, 9, TAN)}${ellipse(20, -40, 56, 40, BROWN)}${ellipse(62, -9, 16, 9, TAN)}
+        ${fur(-60, -58, 10) + fur(-20, -62, 10)}
+        ${circle(-40, -34, 31, BROWN)}${ellipse(-45, -23, 17, 12, BUTTER)}${ellipse(-46, -30, 6, 4, INK, FLAT)}
+        ${line("M-62,-40 Q-56,-34 -51,-40 M-36,-40 Q-31,-34 -25,-40", INK, 3.5)}${ellipse(-45, -18, 4, 3, INK, FLAT)}
+        ${ellipse(-20, -8, 17, 8, TAN)}
       </g>
-      ${[0, .8, 1.6].map((s, i) => `<g transform="translate(${-52 - i * 4},-74)"><g class="zzz" style="animation-delay:-${s}s">${line("M-6,-7 H6 L-6,7 H6", "#fff", 4)}</g></g>`).join("")}
+      ${[0, .8, 1.6].map((s, i) => `<g transform="translate(${-46 - i * 3},-78)"><g class="zzz" style="animation-delay:-${s}s">${line("M-6,-7 H6 L-6,7 H6", INK, 4.5)}</g></g>`).join("")}
     </g>
     <g class="awake" visibility="hidden">
-      ${ellipse(-24, -8, 19, 11, "#8a5a30") + ellipse(24, -8, 19, 11, "#8a5a30")}
-      <g transform="translate(34,-66)"><g class="waving">${line("M0,0 L26,-30", "#a8703f", 19)}</g></g>
-      ${line("M-34,-62 L-46,-32", "#a8703f", 19)}
-      ${ellipse(0, -44, 42, 44, "#a8703f")}${ellipse(0, -38, 26, 29, "#ecc79c")}
-      ${circle(-25, -126, 12, "#a8703f") + circle(-25, -126, 6, "#e0ad7c") + circle(25, -126, 12, "#a8703f") + circle(25, -126, 6, "#e0ad7c")}
-      ${circle(0, -102, 34, "#b67c49")}${ellipse(0, -91, 17, 13, "#ecc79c")}${ellipse(0, -97, 6.5, 4.5, "#3a2440")}
-      ${circle(-14, -109, 5, "#2b1b33") + circle(14, -109, 5, "#2b1b33") + circle(-15.5, -110.5, 1.8, "#fff") + circle(12.5, -110.5, 1.8, "#fff")}
-      ${line("M-8,-89 Q0,-80 8,-89", "#5c2340", 3)}
+      <g transform="translate(34,-66)"><g class="waving">${tube("M0,0 L24,-30", BROWN, 15, 7)}</g></g>
+      ${tube("M-34,-62 L-46,-34", BROWN, 15, 7)}
+      ${ellipse(0, -44, 41, 43, BROWN)}${ellipse(0, -38, 25, 28, BUTTER)}
+      ${ellipse(-24, -9, 18, 10, TAN) + ellipse(24, -9, 18, 10, TAN)}
+      ${fur(-25, -126, 12) + fur(25, -126, 12)}
+      ${circle(0, -102, 34, BROWN)}${ellipse(0, -90, 18, 13, BUTTER)}${ellipse(0, -97, 6.5, 4.5, INK, FLAT)}
+      ${[-13, 13].map(x => circle(x, -111, 7, WHITE, 'stroke-width="2.5"') + circle(x - 2, -110, 3.5, INK, FLAT)).join("")}
+      ${line("M-8,-88 Q0,-80 8,-88", INK, 3)}
     </g>` },
 };
-const obstacleInfo = name => OBSTACLES[name] || { half: 55, art: () => emoji(name, 105, -54) };
+const obstacleInfo = name => {
+  const found = OBSTACLES[name];
+  return { half: found ? found.half : 55, art: () => inked(found ? found.art() : emoji(name, 105, -54), 3.5) };
+};
 
-/* ---------- Backgrounds ---------- */
+/* ---------- Backgrounds: always cream, with different hills and sun ---------- */
 
-const PLACES = {      //  sky        far hills  near hills  ground     grass edge  sun/moon
-  meadow: { sky: "#aee3ff", far: "#b5e8b0", near: "#94d98c", ground: "#6fc15f", edge: "#58a849", light: "#ffe14d" },
-  canyon: { sky: "#ffe0b3", far: "#ffc48a", near: "#f7a86b", ground: "#e08b4e", edge: "#c46a35", light: "#ff8f5c" },
-  garden: { sky: "#ffd9ec", far: "#c9efc0", near: "#a6e0a0", ground: "#7ccb79", edge: "#5fb05e", light: "#fff09c" },
-  dusk:   { sky: "#c7b8f5", far: "#a99ae0", near: "#9384cf", ground: "#7b8f6a", edge: "#647855", light: "#ffd9a0" },
-  night:  { sky: "#34407d", far: "#3f5a80", near: "#3c6b70", ground: "#4a8a63", edge: "#38704e", light: "#fff4c2", stars: true },
+const PLACES = {      //  far hills     near hills    ground         sun/moon
+  meadow: { far: MINT,   near: TEAL,   ground: OLIVE,     light: BUTTER },
+  canyon: { far: BUTTER, near: CORAL,  ground: ORANGE,    light: RED },
+  garden: { far: CORAL,  near: MINT,   ground: TEAL,      light: ORANGE },
+  dusk:   { far: BUTTER, near: OLIVE,  ground: TAN,       light: CORAL },
+  night:  { far: BLUE,   near: TEAL,   ground: NAVY,      light: BUTTER, moon: true },
 };
 
 function backgroundArt(name) {
   const p = PLACES[name] || PLACES.meadow;
-  const cloud = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})" opacity="${p.stars ? .25 : .85}"><g class="drift">${ellipse(0, 0, 34, 14, "#fff") + circle(-12, -9, 14, "#fff") + circle(9, -13, 17, "#fff")}</g></g>`;
-  let art = box(-1500, -2000, 3400, 2100, p.sky);
-  if (p.stars) for (let i = 0; i < 60; i++) art += circle(-500 + (i * 397) % 1400, -110 - (i * 173) % 520, 1.5 + i % 3 * .7, "#fff");
-  art += circle(300, -205, 26, p.light) + (p.stars ? circle(289, -212, 23, p.sky) : "");
-  art += cloud(60, -215, 1) + cloud(215, -290, .8) + cloud(-170, -180, 1.1) + cloud(520, -170, 1);
-  for (let x = -900; x < 1300; x += 300) art += ellipse(x, 20, 190, 105, p.far) + ellipse(x + 150, 20, 150, 62, p.near);
-  art += box(-1500, 0, 3400, 2000, p.ground) + box(-1500, -3, 3400, 9, p.edge, 4);
-  for (let i = 0; i < 70; i++) art += ellipse(-700 + (i * 211) % 1800, 24 + (i * 67) % 330, 9, 3, p.edge, 'opacity=".45"');
-  return art;
+  let art = box(-1500, -2000, 3400, 2100, CREAM, 0, FLAT);
+  for (let a = 0; a < 180; a += 20) {                       // soft retro sunburst
+    const at = d => `${(180 - 2500 * Math.cos(d * Math.PI / 180)).toFixed(0)},${(-2500 * Math.sin(d * Math.PI / 180)).toFixed(0)}`;
+    art += shape(`M180,0 L${at(a)} L${at(a + 10)}Z`, "#fbe3b3", FLAT);
+  }
+  if (p.moon) {
+    art += shape("M306,-226 A27,27 0 1 0 322,-186 A22,22 0 1 1 306,-226Z", p.light);
+    for (const [x, y] of [[40, -165], [150, -215], [235, -168], [95, -262], [215, -290], [330, -300], [-90, -190], [-190, -150], [450, -180], [540, -140]]) art += star(x, y, 9, p.light, 'stroke-width="2.5"');
+  } else {
+    const cloud = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><g class="drift">${shape("M-34,12 Q-46,-8 -24,-10 Q-20,-30 2,-26 Q20,-34 26,-12 Q46,-10 36,12Z", WHITE)}</g></g>`;
+    art += circle(300, -205, 26, p.light) + cloud(60, -200, 1) + cloud(200, -285, .8) + cloud(-170, -160, 1.1) + cloud(520, -160, 1);
+  }
+  for (let x = -900; x < 1300; x += 300) art += ellipse(x, 20, 180, 100, p.far);
+  for (let x = -750; x < 1300; x += 300) art += ellipse(x, 20, 140, 60, p.near);
+  art += box(-1500, 0, 3400, 2000, p.ground);
+  for (let i = 0; i < 60; i++) {                            // little tufts
+    const x = -700 + (i * 211) % 1800, y = 26 + (i * 67) % 330;
+    if (Math.abs(x - 192) > 75 || y > 85) art += line(`M${x - 6},${y - 5} L${x - 2},${y} M${x + 6},${y - 5} L${x + 2},${y}`, INK, 2.5);
+  }
+  return inked(art, 3.5);
 }
 
 /* ---------- Button symbols ---------- */
 
 const SYMBOLS = {
-  play:   picture(shape("M26,14 L84,50 L26,86Z", "#fff", 'stroke="#fff" stroke-width="12" stroke-linejoin="round"'), "0 0 100 100"),
-  next:   picture(line("M12,50 H84 M56,22 L86,50 L56,78", "#fff", 17), "0 0 100 100"),
-  again:  picture(line("M78,30 A35,35 0 1 0 85,54", "#fff", 14) + shape("M88,8 V42 H54Z", "#fff"), "0 0 100 100"),
-  color:  picture(circle(34, 36, 24, "#ff8fc0") + circle(68, 40, 24, "#5cb8ff") + circle(50, 68, 24, "#ffd93d"), "0 0 100 100"),
-  eyes:   picture([28, 72].map(x => circle(x, 50, 23, "#fff", 'stroke="#3a2440" stroke-width="4"') + circle(x + 5, 53, 12, "#2b1b33") + circle(x + 1, 48, 4, "#fff")).join(""), "0 0 100 100"),
-  hat:    picture(`<g transform="translate(50,80) scale(1.8)">${HATS.party}</g>`, "0 0 100 100"),
+  play:  picture(shape("M28,16 L84,50 L28,84Z", CREAM, `stroke="${INK}" stroke-width="8" stroke-linejoin="round"`), "0 0 100 100"),
+  next:  picture(tube("M14,50 H82 M56,24 L84,50 L56,76", CREAM, 12, 14), "0 0 100 100"),
+  again: picture(tube("M76,32 A33,33 0 1 0 83,56", CREAM, 10, 14) + shape("M90,10 V42 H58Z", CREAM, `stroke="${INK}" stroke-width="7" stroke-linejoin="round"`), "0 0 100 100"),
 };
