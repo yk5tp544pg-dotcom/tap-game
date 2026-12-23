@@ -58,6 +58,7 @@ function openPicker() {
       character = name;
       saveCharacter();
       Sound.play("boing");
+      speak(name, VOICES[name].hello, .2);
       markPicked();
     });
   }
@@ -253,6 +254,8 @@ async function hooray() {
   blob.mood("giggle");
   friend.mood("giggle");
   Sound.play("magic");
+  speak(friend.who, "yeah", .1);
+  speak(character, "heh", .55);
   burst((blob.x + friend.x) / 2, -90, 14, [CORAL, RED, "#f7a8a0"], { fast: 90, fall: -40, seconds: 1.3, size: 7, draw: heart });
   await animate(1, t => { blob.y = friend.y = -26 * Math.abs(Math.sin(t * Math.PI * 3)); friend.tilt = blob.tilt = 0; blob.draw(); friend.draw(); });
   blob.y = friend.y = 0;
@@ -781,8 +784,9 @@ async function playPart(number) {
   await blob.hopTo(OBSTACLE_X - info.half - 50);
   blob.mood("worried");
   blob.face("surprised");
-  Sound.play("uhoh");
-  await wait(.5);
+  const reaction = speak(character, SEES[level.obstacle] || "huh");       // voices.js
+  if (info.friend) speak(friend.who, "help", reaction + .15);             // "over here!"
+  await wait(Math.max(.5, reaction));
   blob.face("smirk");
 
   const names = [level.answer, ...level.wrong];
@@ -818,6 +822,7 @@ async function choose(level, name, button) {
     $("tray").innerHTML = "";
     if (!level.more) markSolved(levelNumber);
     blob.mood("wow");
+    speak(character, "oh", .08);
     await (SOLVE[level.obstacle] || SOLVE.other)(prop);
     blob.mood("happy");
     await wait(.2);
@@ -830,7 +835,7 @@ async function choose(level, name, button) {
   /* Wrong: be silly, then put the object back and try again */
   await (SILLY[name] || SILLY.other)(prop);
   blob.mood("giggle");
-  Sound.play("giggle");
+  speak(character, deal("oops", OOPS));
   if (prop.el.isConnected) prop.vanish();
   await wait(.6);
   blob.mood("worried");

@@ -2,7 +2,7 @@
    When there is internet, it always gets the newest version first. */
 
 const COPY = "snack-blob";
-const FILES = ["./", "index.html", "style.css", "levels.js", "art.js", "sounds.js", "game.js",
+const FILES = ["./", "index.html", "style.css", "levels.js", "art.js", "sounds.js", "voices.js", "game.js",
                "wardrobe.js", "blob.js", "mustache.js", "sunglasses.js", "curly.js", "chihuahua.js", "dressup.js", "dressup.css", "progress.js", "treats.js", "title.js",
                "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 

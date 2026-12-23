@@ -25,6 +25,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
+| `voices.js` | The grunts and mehs: who sounds like what, and what they say at each obstacle |
 | `game.js` | The rules: tapping, bouncing, right and wrong answers |
 | `manifest.webmanifest`, `icon-180.png`, `icon-512.png` | Home Screen name and icon |
 | `sw.js` | Lets the game open without internet after the first visit |

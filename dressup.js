@@ -83,11 +83,12 @@ function openTab({ name, lists }) {
 }
 
 /* Tapping the blob shows each face in turn */
-const TRICKS = [["happy", "giggle", 1.6], ["surprised", "uhoh", 1.3], ["chewing", "munch", 1.8]];
+const TRICKS = [["happy", "heh", 1.6], ["surprised", "ehh", 1.3], ["chewing", "yum", 1.8]];
 let trick = 0;
 function doTrick() {
-  const [face, sound, seconds] = TRICKS[trick++ % TRICKS.length];
-  Sound.play(sound);
+  const [face, word, seconds] = TRICKS[trick++ % TRICKS.length];
+  if (face === "chewing") Sound.play("munch");
+  speak(character, word, face === "chewing" ? .4 : 0);
   act([face, seconds]);
 }
 

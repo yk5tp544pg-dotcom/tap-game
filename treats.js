@@ -36,6 +36,7 @@ const crumbs = (x, y = -25) => burst(x, y, 8, [TAN, CREAM, CORAL], { fast: 70, s
 async function chewUp(bite) {
   blob.mood("chew");
   Sound.play(bite);
+  speak(character, "yum", .4);
   crumbs(blob.x);
   await blob.squish(.75);
 }
@@ -75,6 +76,7 @@ const EATS = {
     }
     treat.gone();
     Sound.play(bite);
+    speak(character, "yum", .1);
     await blob.squish(.4);
   },
 
@@ -154,6 +156,7 @@ async function shareTreat(name) {
   bite.remove();
   friend.mood("chew");
   Sound.play(biteSound(name));
+  speak(friend.who, "yum", .3);
   crumbs(friend.x);
   await friend.squish(.7);
 }
