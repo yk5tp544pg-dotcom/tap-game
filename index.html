@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Snack Blob</title>
+
+  <!-- Fill the iPhone screen (including around the notch) and don't zoom -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+  <!-- Home Screen: full screen, with its own name and icon -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Snack Blob">
+  <meta name="theme-color" content="#aee3ff">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SCREEN 1: the big Play button -->
+  <section id="start" class="screen">
+    <div id="startBlob" class="bigblob"></div>
+    <button id="play" class="round green huge" aria-label="Play"></button>
+  </section>
+
+  <!-- SCREEN 2: dress up the blob -->
+  <section id="dress" class="screen" hidden>
+    <div id="dressBlob" class="bigblob"></div>
+    <div id="tabs"></div>
+    <div id="options"></div>
+    <button id="go" class="round green" aria-label="Next"></button>
+  </section>
+
+  <!-- SCREEN 3: the puzzle -->
+  <section id="game" class="screen" hidden>
+    <svg id="scene" aria-hidden="true">
+      <g id="background"></g>
+      <g id="obstacle"></g>
+      <g id="snack"></g>
+      <g id="blob"></g>
+      <g id="effects"></g>
+    </svg>
+    <button id="home" aria-label="Change the blob"></button>
+    <div id="tray"></div>
+    <div id="after"></div>
+  </section>
+
+  <!-- The order matters: each file uses the ones above it -->
+  <script src="levels.js"></script>
+  <script src="art.js"></script>
+  <script src="sounds.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

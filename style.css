@@ -1,0 +1,114 @@
+/* How everything on the screen is sized, placed, and wiggled. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+/* Lock the page in place: no scrolling, zooming, or text selecting */
+html, body {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  overflow: hidden; overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  background: #aee3ff;
+}
+* { touch-action: none; }
+
+.screen { position: absolute; inset: 0; overflow: hidden; }
+svg { display: block; }
+button svg, .bigblob svg { width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- Buttons ---------- */
+button { border: 0; background: none; cursor: pointer; }
+button:active { transform: scale(.93); }
+.round { border-radius: 50%; width: 96px; height: 96px; padding: 20px; flex: none; }
+.green { background: #35b558; box-shadow: 0 7px 0 #23883f; animation: pulse 1.4s ease-in-out infinite; }
+.blue  { background: #3d9be9; box-shadow: 0 7px 0 #2673b5; }
+.huge  { width: min(46vw, 40vh, 220px); height: min(46vw, 40vh, 220px); padding: min(10vw, 9vh, 48px); }
+@keyframes pulse { 50% { transform: scale(1.07); } }
+
+/* ---------- Start screen ---------- */
+#start {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh;
+  background: linear-gradient(#aee3ff 62%, #7fcf74 62%);
+}
+#start .bigblob { width: min(60vw, 42vh); height: min(60vw, 42vh); }
+
+/* ---------- Dress-up screen ---------- */
+#dress {
+  display: grid; justify-items: center; align-items: center; gap: 10px;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  padding: calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 18px);
+  background: #fff3d6;
+}
+#dress .bigblob { width: 100%; height: 100%; min-height: 0; }
+#tabs { display: flex; gap: 14px; }
+#tabs button { width: 72px; height: 72px; padding: 8px; border-radius: 22px; background: #ffe0a3; }
+#tabs button.on { background: #fff; box-shadow: 0 0 0 5px #ff9f43; }
+#options { display: grid; grid-template-columns: repeat(3, var(--opt)); gap: 12px; --opt: min(28vw, 15vh, 130px); }
+#options button { width: var(--opt); height: var(--opt); padding: 5px; border-radius: 24px; background: #fff; }
+#options button.on { box-shadow: 0 0 0 6px #35b558; }
+
+/* ---------- Puzzle screen ---------- */
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+#home {
+  position: absolute; width: 60px; height: 60px; padding: 5px; border-radius: 20px;
+  top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 10px);
+  background: rgba(255,255,255,.75);
+}
+#tray, #after {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: center; align-items: center; gap: 3vw;
+  padding: 8px 10px calc(env(safe-area-inset-bottom) + 14px);
+  --card: min(29vw, max(30vh, 92px), 170px);
+  min-height: calc(var(--card) + 22px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+#tray button {
+  width: var(--card); height: var(--card); padding: 6px; border-radius: 26px;
+  background: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.18);
+  pointer-events: auto; animation: popin .45s cubic-bezier(.3,1.6,.6,1) backwards;
+}
+#tray button:nth-child(2) { animation-delay: .12s; }
+#tray button:nth-child(3) { animation-delay: .24s; }
+#tray button svg { transition: opacity .15s; }
+#tray button.used svg { opacity: 0; }
+#tray button.hint { box-shadow: 0 0 0 7px #ffd23f, 0 6px 0 7px rgba(0,0,0,.12); animation: hint .8s ease-in-out infinite; }
+#after button { pointer-events: auto; }
+@keyframes popin { from { transform: scale(0); } }
+@keyframes hint { 25% { transform: rotate(-5deg) scale(1.05); } 75% { transform: rotate(5deg) scale(1.05); } }
+
+/* Turned sideways: blob on the left, choices on the right */
+@media (orientation: landscape) {
+  #start { flex-direction: row; gap: 8vw; }
+  #dress {
+    grid-template-columns: 1fr auto; grid-template-rows: auto minmax(0, 1fr); column-gap: 24px;
+    padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 20px);
+  }
+  #dress .bigblob { grid-column: 1; grid-row: 1 / 3; padding-left: 76px; }
+  #tabs { grid-column: 2; grid-row: 1; }
+  #tabs button { width: 60px; height: 60px; }
+  #options { grid-column: 2; grid-row: 2; --opt: min(17vw, 29vh, 150px); }
+  #dress #go { grid-column: 1; grid-row: 1 / 3; align-self: end; justify-self: start; width: 84px; height: 84px; }
+}
+
+/* ---------- Little loops inside the drawings ---------- */
+.breathe { animation: breathe 1.3s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.05, .95); } }
+.blink { transform-origin: 0 -46px; animation: blink 3.7s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.08); } }
+.peek g { transform-box: fill-box; transform-origin: center; animation: blink 3.1s infinite; }
+.peek g:nth-child(2) { animation-delay: -1s; }
+.peek g:nth-child(3) { animation-delay: -2.1s; }
+.flicker { animation: flicker .5s ease-in-out infinite alternate; }
+@keyframes flicker { to { transform: scale(.9, 1.12) skewX(4deg); } }
+.snooze { animation: snooze 2.4s ease-in-out infinite; }
+@keyframes snooze { 50% { transform: scale(1.03, .95); } }
+.zzz { animation: zzz 2.4s linear infinite; }
+@keyframes zzz { from { transform: translate(0,0) scale(.6); opacity: 0; } 40% { opacity: 1; } to { transform: translate(-14px,-45px) scale(1.2); opacity: 0; } }
+.waving { animation: waving .35s ease-in-out infinite alternate; }
+@keyframes waving { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+.drift { animation: drift 9s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translateX(26px); } }
+.spin { animation: spin 1.2s linear infinite; }
+@keyframes spin { 50% { transform: scaleX(-1); } }
