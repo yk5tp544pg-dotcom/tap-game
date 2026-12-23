@@ -9,7 +9,7 @@
    ============================================================ */
 
 /* The one outfit each character owns from the start */
-const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sunset", curly: "folk" };
+const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar" };
 
 /* ---------- Remember it all on this device ----------
    solved  how many puzzles have been solved, in order

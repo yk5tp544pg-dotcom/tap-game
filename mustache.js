@@ -59,7 +59,7 @@ CHARACTER_LAYERS.mustache = {
   skin: "#80cdb6", hairColor: "#7a4520", hair: mustacheHair,
   body: c => onHead(solid(HEAD, c.skin, { edge: 12 })),
   faces: MUSTACHE_FACES, fitFace: onHead,
-  view: "-14 -24 476 536", hatRoom: () => 6,
+  hatRoom: () => 6,
 };
 
 /* ---------- His clothes ---------- */

@@ -1,7 +1,7 @@
 /* ============================================================
    THE PICTURES.
    The characters are drawn in blob.js, mustache.js,
-   sunglasses.js, and curly.js. Everything else is drawn here from simple shapes
+   sunglasses.js, curly.js, and chihuahua.js. Everything else is drawn here from simple shapes
    (SVG) in the same style: thick black outlines and flat, warm colors.
    ============================================================ */
 
@@ -15,11 +15,12 @@ const CHARACTERS = {
   sunglasses: { file: "blob-sunglasses.png", size: [500, 524], edges: [14, 14, 486, 510] },
   mustache:   { file: "blob-mustache.png",   size: [503, 532], edges: [14, 14, 489, 518] },
   curly:      { file: "blob-curly.png",      size: [562, 530], edges: [14, 14, 548, 516] },
+  chihuahua:  {},                              // always drawn in layers, so there is no picture file
 };
 const TALL = 92;                               // character height in the puzzle scene
 
 /* Blobs drawn in layers can be dressed up (blob.js, mustache.js,
-   sunglasses.js, curly.js, wardrobe.js). A character without a wardrobe
+   sunglasses.js, curly.js, chihuahua.js, wardrobe.js). A character without a wardrobe
    would show as its picture file instead. */
 const canDressUp = name => name in CHARACTER_LAYERS;
 

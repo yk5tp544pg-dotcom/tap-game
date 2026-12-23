@@ -1,6 +1,6 @@
 /* ============================================================
    THE TITLE SCREEN. "The Legwee'ers" in bouncy letters, with all
-   four of them singing and dancing to the theme song.
+   five of them singing and dancing to the theme song.
    Phones only allow sound after a tap, so the first tap on Play
    starts the show. Tap the arrow to skip ahead at any time.
    ============================================================ */
@@ -66,8 +66,9 @@ function startShow() {
 function danceMove(beat, bar, i) {
   const hop = Math.abs(Math.sin(beat * Math.PI)), sway = Math.sin(beat * Math.PI / 2);
   const at = (x, y, turn, size = 1) => `translate(${x.toFixed(1)}%,${y.toFixed(1)}%) rotate(${turn.toFixed(1)}deg) scale(${size.toFixed(3)})`;
+  const soloist = bar === 7 && beat % 4 >= 2 ? 4 : bar - 4;      // the last two share a bar
   if (beat >= 62) return at(0, -22 * Math.max(0, Math.sin((beat - 62) * Math.PI / 2)), 0, 1.08);             // ta-da!
-  if (bar >= 4 && bar < 8) return i === bar - 4 ? at(0, -15 * hop, sway * 10, 1.1) : at(0, -4 * hop, sway * 5, .94);   // everyone gets a turn
+  if (bar >= 4 && bar < 8) return i === soloist ? at(0, -15 * hop, sway * 10, 1.1) : at(0, -4 * hop, sway * 5, .94);   // everyone gets a turn
   if (bar === 11) return at(0, -12 * Math.sin((beat % 4) * Math.PI / 4), 360 * smooth(Math.min(1, (beat % 4) / 3)));     // spin!
   if (bar >= 8 && bar < 12) return at(12 * Math.sin(beat * Math.PI / 2 + i * Math.PI), -7 * hop, 13 * Math.sin(beat * Math.PI));
   if (bar >= 12) return at(0, -14 * Math.max(0, Math.sin(beat * Math.PI / 2 - i * .8)), sway * 6);            // the wave

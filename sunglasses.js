@@ -57,7 +57,7 @@ CHARACTER_LAYERS.sunglasses = {
   body: c => onHer(solid("M446,290 C454,200 460,180 478,155 C490,110 505,68 550,68 C604,70 634,110 630,140 C622,170 622,200 652,290Z", c.skin, { edge: THIN })),
   faces: SUNGLASSES_FACES, fitFace: onHer,
   hairBehindClothes: true,
-  view: "-14 -24 476 536", hatRoom: look => look.hat || look.hair === "ponytail" ? 8 : 4,
+  hatRoom: look => look.hat || look.hair === "ponytail" ? 8 : 4,
 };
 
 /* ---------- Her clothes ---------- */

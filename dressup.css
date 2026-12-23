@@ -11,7 +11,7 @@
   top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 10px);
 }
 
-#doll { flex: 1; min-height: 0; aspect-ratio: 520 / 608; max-width: 100%; transform-origin: 50% 97%; }
+#doll { flex: 1; min-height: 0; aspect-ratio: 520 / 548; max-width: 100%; transform-origin: 50% 97%; }
 
 /* Picture tabs, then the cards. Each tab has the same total height. */
 #panel { --small: min(21.5vw, 11.8vh, 130px); --big: min(calc(var(--small) * 1.5 + 4px), calc((100vw - 46px) / 3)); }

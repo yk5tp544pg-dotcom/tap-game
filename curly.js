@@ -56,7 +56,7 @@ CHARACTER_LAYERS.curly = {
   body: c => onCurly(solid("M90,304 C106,240 96,200 106,178 C122,160 130,140 130,110 C180,64 250,80 268,130 C262,170 280,190 279,208 C274,230 280,250 298,304Z", c.skin, { edge: THIN })),
   faces: CURLY_FACES, fitFace: onCurly,
   hairBehindClothes: true,
-  view: "-26 -24 500 563", hatRoom: () => 6,
+  hatRoom: () => 6,
 };
 
 /* ---------- Her clothes ---------- */

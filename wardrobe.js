@@ -149,6 +149,36 @@ const WARDROBE = {
       { name: "sandals",       shape: "sandals",   main: "#e08a1e", trim: "#fcc95a" },
     ],
   },
+
+  /* ---------- the chihuahua ---------- */
+  chihuahua: {
+    outfit: [
+      { name: "collar",    shape: "pupcollar",    main: "#ee6c2c", trim: "#f0b92f" },
+      { name: "space",     shape: "pupspace",     main: "#fdf0d5", trim: "#df3f2c", hat: "bubble" },
+      { name: "cowboy",    shape: "pupcowboy",    main: "#db3a2b", trim: "#f6c632", hat: "cowboyhat" },
+      { name: "hotdog",    shape: "puphotdog",    main: "#d8402a", trim: "#e9a648" },
+      { name: "bee",       shape: "pupbee",       main: "#f8c530", trim: "#17120f", hat: "antennae" },
+      { name: "tutu",      shape: "puptutu",      main: "#f79a9e", trim: "#f58a90", hat: "bow", shoes: "ballet" },
+      { name: "detective", shape: "pupdetective", main: "#d99a3e", trim: "#6b3d1e", hat: "fedora" },
+      { name: "diva",      shape: "pupdiva",      main: "#dd3a2c", trim: "#ffe9c4", glasses: "sunnies" },
+      { name: "shark",     shape: "pupshark",     main: "#5587ab", trim: "#fdf0d5", hat: "sharkhood" },
+      { name: "suit",      shape: "pupsuit",      main: "#34507f", trim: "#d93a2b" },
+    ],
+    hat: [
+      { name: "bubble",    shape: "bubble",       main: "#d9e9e4", trim: "#ffffff" },
+      { name: "cowboyhat", shape: "pupcowboyhat", main: "#e8a94a", trim: "#8a4b22" },
+      { name: "antennae",  shape: "antennae",     main: "#f8c530", trim: "#17120f" },
+      { name: "bow",       shape: "pupbow",       main: "#f47d8b", trim: "#c2485a" },
+      { name: "fedora",    shape: "fedora",       main: "#a5692f", trim: "#5b3217" },
+      { name: "sharkhood", shape: "sharkhood",    main: "#5587ab", trim: "#fdf0d5" },
+    ],
+    glasses: [
+      { name: "sunnies",   shape: "pupsunnies",   main: "#e2402f", lens: "#17100d" },
+    ],
+    shoes: [
+      { name: "ballet",    shape: "ballet",       main: "#f58a90", trim: "#8c2f3c" },
+    ],
+  },
 };
 
 /* What each one wears the very first time, and when an outfit is taken off */
@@ -157,6 +187,7 @@ const FIRST_LOOK = {
   mustache: { outfit: "flowers", hat: "navycap", mustache: "mustache", glasses: null, shoes: null },
   sunglasses: { outfit: "sunset", hat: null, hair: null, glasses: "sunnies", shoes: null },
   curly: { outfit: "folk", hat: null, glasses: null, shoes: null },
+  chihuahua: { outfit: "collar", hat: null, glasses: null, shoes: null },
 };
 
 /* The shirt for when no outfit is picked */
@@ -165,6 +196,7 @@ const PLAIN_OUTFIT = {
   mustache: WARDROBE.mustache.outfit[0],
   sunglasses: WARDROBE.sunglasses.outfit[3],
   curly: WARDROBE.curly.outfit[0],
+  chihuahua: WARDROBE.chihuahua.outfit[0],
 };
 
 /* The tabs. "picture" is the item shown on the tab, "lists" is what is inside. */
@@ -190,6 +222,11 @@ const TABS = {
     { name: "outfit", picture: "folk", lists: ["outfit"] },
     { name: "hat", picture: "strawhat", lists: ["hat", "glasses"] },
     { name: "shoes", picture: "slippers", lists: ["shoes"] },
+  ],
+  chihuahua: [
+    { name: "outfit", picture: "collar", lists: ["outfit"] },
+    { name: "hat", picture: "cowboyhat", lists: ["hat"] },
+    { name: "glasses", picture: "sunnies", lists: ["glasses", "shoes"] },
   ],
 };
 
