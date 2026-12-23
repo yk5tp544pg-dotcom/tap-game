@@ -5,7 +5,8 @@
    (INK and tube come from art.js.)
    ============================================================ */
 
-/* A character = colors + hair. The others are added in mustache.js and sunglasses.js.
+/* A character = colors + hair. The others are added in mustache.js, sunglasses.js,
+   and curly.js.
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
   shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, hatRoom: look => look.hat ? 22 : 0 },
@@ -134,4 +135,4 @@ function blobPicture(character, look, face, view) {
   return `<svg viewBox="${view || c.view || "-36 -98 520 608"}" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
 }
 const snugPicture = (character, look) => blobPicture(character, look, "smirk", character === "shaggy" && !look.hat ? "0 26 448 484" : undefined);
-const wearPicture = (character, item) => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${drawItem(item, CHARACTER_LAYERS[character].skin)}</svg>`;
+const wearPicture = (character, item) => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${BEHIND_HAIR[item.shape] ? BEHIND_HAIR[item.shape](item) : ""}${drawItem(item, CHARACTER_LAYERS[character].skin)}</svg>`;

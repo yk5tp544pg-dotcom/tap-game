@@ -17,9 +17,6 @@
   <link rel="icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
 
-  <!-- Get the characters ready before they are needed -->
-  <link rel="preload" as="image" href="blob-curly.png">
-
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="dressup.css">
 </head>
@@ -37,7 +34,7 @@
     <button id="go" class="round go" aria-label="Play"></button>
   </section>
 
-  <!-- SCREEN 3: dress up (everyone but the curly blob) -->
+  <!-- SCREEN 3: dress up -->
   <section id="dress" class="screen" hidden>
     <button id="back" aria-label="Pick a character"></button>
     <div id="doll" role="button" aria-label="Blob"></div>
@@ -72,6 +69,7 @@
   <script src="blob.js"></script>
   <script src="mustache.js"></script>
   <script src="sunglasses.js"></script>
+  <script src="curly.js"></script>
   <script src="dressup.js"></script>
   <script src="game.js"></script>
 </body>

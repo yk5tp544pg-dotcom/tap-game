@@ -12,10 +12,11 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `wardrobe.js` | The list of outfits, hats, and shoes. **Edit this one to add clothes.** |
 | `index.html` | The page itself: the four screens and their buttons |
 | `style.css` | Sizes, colors, and layout of the screens |
-| `blob-*.png` | The character pictures, shown exactly as drawn |
+| `blob-*.png` | The original character pictures that the drawings are based on |
 | `blob.js` | Draws the shaggy blob in layers, with his faces |
 | `mustache.js` | Draws the mustache blob, his faces, and his clothes |
 | `sunglasses.js` | Draws the sunglasses blob, her faces, and her clothes |
+| `curly.js` | Draws the curly blob, her faces, and her clothes |
 | `dressup.js`, `dressup.css` | The dress-up screen |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |

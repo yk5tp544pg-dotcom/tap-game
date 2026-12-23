@@ -82,7 +82,7 @@ const zigzag = (x, y, color, turn = 0, size = 1) => move(paint("M10,-40 L-18,4 L
 
 /* One side of an open jacket. "both" makes the other side. */
 const JACKET = "M101,284 C136,300 188,328 212,380 V424 C140,422 74,412 26,398 C40,352 68,312 101,284Z";
-const eyewear = (dx, dy, frame, lenses, { main, lens, clear }, arm = "") => onHer(arm +
+const eyewear = (dx, dy, frame, lenses, { main, lens, clear }, arm = "", fit = onHer) => fit(arm +
   `<path d="${frame} ${lenses}" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="${lenses}" fill="${lens}" ${clear ? 'fill-opacity=".62"' : ""}/><path d="${frame} ${lenses}" fill="${main}" fill-rule="evenodd"/><path d="${lenses}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, dx, dy);
 const glare = (d, dx, dy) => onHer(paint(d, "#fff", 'opacity=".2"'), dx, dy);
 

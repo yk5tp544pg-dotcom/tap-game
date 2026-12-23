@@ -117,6 +117,38 @@ const WARDROBE = {
       { name: "boots",         shape: "boots",     main: "#b5651d", trim: "#ffe9b8" },
     ],
   },
+
+  /* ---------- the curly blob ---------- */
+  curly: {
+    outfit: [
+      { name: "folk",     shape: "folkblouse",    main: "#96a8de", trim: "#e02a20" },
+      { name: "heart",    shape: "heartsweater",  main: "#fff3dc", trim: "#e63a26", shoes: "blacksneakers" },
+      { name: "guitar",   shape: "guitartee",     main: "#28211e", trim: "#fff3dc", shoes: "blackshoes" },
+      { name: "gingham",  shape: "gingham",       main: "#1c3476", trim: "#fff6e2", shoes: "whitesneakers" },
+      { name: "doll",     shape: "dollshirt",     main: "#fff6e6", trim: "#e23a28", skin: "#fdd36c", glasses: "sunnies", shoes: "whitesneakers" },
+      { name: "tulips",   shape: "tulipblouse",   main: "#fde6cb", trim: "#e8503a", hat: "strawhat", shoes: "whitesneakers" },
+      { name: "berry",    shape: "flowersweater", main: "#741f36", trim: "#dd5164", shoes: "slippers" },
+      { name: "bag",      shape: "bagblouse",     main: "#a4c0ea", trim: "#dc2c22", bag: "#332722", glasses: "ovals", shoes: "whitesneakers" },
+      { name: "cardigan", shape: "cablecardi",    main: "#2b3866", trim: "#fbe6a2", glasses: "goldrims", shoes: "graysneakers" },
+      { name: "sash",     shape: "sashshirt",     main: "#b12f2a", trim: "#ffefc0", sash: "#22335f", hat: "strawhat", shoes: "sandals" },
+    ],
+    hat: [
+      { name: "strawhat", shape: "strawhat", main: "#fbd77e", trim: "#dd9d42" },
+    ],
+    glasses: [
+      { name: "sunnies",  shape: "curlysunnies", main: "#b5601f", lens: "#1d1310" },
+      { name: "ovals",    shape: "ovals",        main: "#3b2a24", lens: "#17100d" },
+      { name: "goldrims", shape: "goldrims",     main: "#f3cf4e", lens: "#3a200c" },
+    ],
+    shoes: [
+      { name: "blacksneakers", shape: "sneakers",  main: "#2f2624", trim: "#2f2624" },
+      { name: "blackshoes",    shape: "maryjanes", main: "#2d211c", trim: "#fff3dc" },
+      { name: "whitesneakers", shape: "sneakers",  main: "#fffaf0", trim: "#efe2c6" },
+      { name: "slippers",      shape: "slippers",  main: "#fff0d2", trim: "#d3ab6e" },
+      { name: "graysneakers",  shape: "sneakers",  main: "#c9b394", trim: "#8b8078" },
+      { name: "sandals",       shape: "sandals",   main: "#e08a1e", trim: "#fcc95a" },
+    ],
+  },
 };
 
 /* What each one wears the very first time, and when an outfit is taken off */
@@ -124,6 +156,7 @@ const FIRST_LOOK = {
   shaggy:   { outfit: null, hat: null, shoes: null },
   mustache: { outfit: "flowers", hat: "navycap", mustache: "mustache", glasses: null, shoes: null },
   sunglasses: { outfit: "sunset", hat: null, hair: null, glasses: "sunnies", shoes: null },
+  curly: { outfit: "folk", hat: null, glasses: null, shoes: null },
 };
 
 /* The shirt for when no outfit is picked */
@@ -131,6 +164,7 @@ const PLAIN_OUTFIT = {
   shaggy: { name: "tunic", shape: "tunic", main: "#908b38", trim: "#d9a441" },
   mustache: WARDROBE.mustache.outfit[0],
   sunglasses: WARDROBE.sunglasses.outfit[3],
+  curly: WARDROBE.curly.outfit[0],
 };
 
 /* The tabs. "picture" is the item shown on the tab, "lists" is what is inside. */
@@ -151,6 +185,11 @@ const TABS = {
     { name: "hat", picture: "cowgirl", lists: ["hat", "hair"] },
     { name: "glasses", picture: "sunnies", lists: ["glasses"] },
     { name: "shoes", picture: "pinksneakers", lists: ["shoes"] },
+  ],
+  curly: [
+    { name: "outfit", picture: "folk", lists: ["outfit"] },
+    { name: "hat", picture: "strawhat", lists: ["hat", "glasses"] },
+    { name: "shoes", picture: "slippers", lists: ["shoes"] },
   ],
 };
 

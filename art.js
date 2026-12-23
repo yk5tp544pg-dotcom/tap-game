@@ -1,8 +1,7 @@
 /* ============================================================
    THE PICTURES.
-   The curly character is an image file, always shown exactly as
-   it is. The others are drawn in blob.js, mustache.js, and
-   sunglasses.js. Everything else is drawn here from simple shapes
+   The characters are drawn in blob.js, mustache.js,
+   sunglasses.js, and curly.js. Everything else is drawn here from simple shapes
    (SVG) in the same style: thick black outlines and flat, warm colors.
    ============================================================ */
 
@@ -20,7 +19,8 @@ const CHARACTERS = {
 const TALL = 92;                               // character height in the puzzle scene
 
 /* Blobs drawn in layers can be dressed up (blob.js, mustache.js,
-   sunglasses.js, wardrobe.js). The curly one is still a picture. */
+   sunglasses.js, curly.js, wardrobe.js). A character without a wardrobe
+   would show as its picture file instead. */
 const canDressUp = name => name in CHARACTER_LAYERS;
 
 /* For buttons and the start screen */
