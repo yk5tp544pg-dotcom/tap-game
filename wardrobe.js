@@ -6,103 +6,224 @@
      - New item:   copy a line, give it a new name, change its colors
      - Remove one: delete its line
 
-   name   any word, but each item needs its own
+   name   any word, but each item in a list needs its own
    shape  which drawing to use (they are further down this file)
    main   the biggest color
    trim   the detail color
+   hat, shoes   what comes with an outfit (names from the lists below)
    ============================================================ */
 
 const WARDROBE = {
-  hat: [
-    { name: "beanie",   shape: "beanie",   main: "#d9472f", trim: "#f8cd6b" },
-    { name: "cowboy",   shape: "cowboy",   main: "#c98a4a", trim: "#d9472f" },
-    { name: "crown",    shape: "crown",    main: "#f6bd3c", trim: "#6fbba6" },
-  ],
   outfit: [
-    { name: "tunic",    shape: "tunic",    main: "#908b38", trim: "#d9a441" },
-    { name: "tropical", shape: "tropical", main: "#27455e", trim: "#f77f62" },
-    { name: "overalls", shape: "overalls", main: "#4f7ea8", trim: "#ee8d2f" },
+    { name: "skeleton", shape: "skeleton", main: "#1d1b1c", trim: "#cdebf0" },
+    { name: "racer",    shape: "racer",    main: "#dc3a28", trim: "#fff3d9", hat: "wizard" },
+    { name: "monsters", shape: "monsters", main: "#fbf4e2", trim: "#6b9a3e" },
+    { name: "space",    shape: "space",    main: "#fbf4e2", trim: "#7d4fa3", hat: "helmet" },
+    { name: "gator",    shape: "gator",    main: "#d2c7c0", trim: "#ea6a3f", hat: "horns" },
+    { name: "camo",     shape: "camo",     main: "#8a7638", trim: "#fff3d9", shoes: "bluesneakers" },
+    { name: "snowcoat", shape: "snowcoat", main: "#5c7f36", trim: "#7ea2d8", hat: "snowhat" },
+    { name: "overalls", shape: "overalls", main: "#2f63a9", trim: "#dd3627", hat: "redcap", shoes: "redsneakers" },
+    { name: "soccer",   shape: "soccer",   main: "#2147a9", trim: "#fff8ea", shoes: "cleats" },
+    { name: "tropical", shape: "tropical", main: "#1a2434", trim: "#fa7a57", shoes: "clogs" },
   ],
-  accessory: [
-    { name: "glasses",  shape: "glasses",  main: "#d9472f", trim: "#fff1d0" },
-    { name: "bowtie",   shape: "bowtie",   main: "#ee8d2f", trim: "#fff1d0" },
+  hat: [
+    { name: "wizard",   shape: "wizard",   main: "#2447ad", trim: "#f6c23c" },
+    { name: "helmet",   shape: "helmet",   main: "#7d4fa3", trim: "#fff3d9" },
+    { name: "horns",    shape: "horns",    main: "#dc3a28", trim: "#ffffff" },
+    { name: "snowhat",  shape: "snowhat",  main: "#fff3d9", trim: "#2f63b5" },
+    { name: "redcap",   shape: "cap",      main: "#e2432a", trim: "#fff3d9", letter: "C" },
+  ],
+  shoes: [
+    { name: "bluesneakers", shape: "sneakers", main: "#2a86b8", trim: "#c9d84a" },
+    { name: "redsneakers",  shape: "sneakers", main: "#dd3627", trim: "#2f63a9" },
+    { name: "cleats",       shape: "sneakers", main: "#dd3627", trim: "#fff8ea", socks: "#2f63a9" },
+    { name: "clogs",        shape: "clogs",    main: "#8fc3ee", trim: "#1a2434" },
   ],
 };
 
-/* What he wears the very first time (matches the original picture) */
-const FIRST_LOOK = { hat: null, outfit: "tunic", accessory: null };
+/* His own shirt, worn when nothing else is picked */
+const PLAIN_OUTFIT = { name: "tunic", shape: "tunic", main: "#908b38", trim: "#d9a441" };
+const FIRST_LOOK = { outfit: null, hat: null, shoes: null };
+
+/* The picture on each tab */
+const TAB_PICTURES = { outfit: "racer", hat: "redcap", shoes: "bluesneakers" };
 
 
 /* ============================================================
    THE DRAWINGS for each shape. Every one is drawn on the same
-   invisible body (see blob.js), so it fits any character that
-   uses that body. "m" is the main color and "t" is the trim.
+   body (see blob.js), so it fits any character with that body.
+   In each one, "main" and "trim" are the colors from the list.
    ============================================================ */
 
-/* Every outfit shares this outline from the shoulders down */
-const HEM = "C385,300 403,325 407,352 C416,363 421,371 420,381 C418,396 390,402 362,402 C305,401 285,413 221,413 C160,413 140,402 95,402 C50,403 20,396 20,379 C20,368 27,362 36,354 C38,330 55,305 77,278Z";
-const V_NECK = "M77,278 C105,297 150,310 188,314 Q194,316 197,322 L213,348 L230,321 Q233,316 240,316 C290,312 335,299 371,280 " + HEM;
-const ROUND_NECK = "M77,278 C130,325 315,325 371,280 " + HEM;
+/* Every outfit shares these outlines */
+const HEM = "C390,306 410,352 424,394 Q434,428 404,434 C350,441 290,447 222,447 C150,447 90,441 40,434 Q12,428 22,394 C36,352 57,306 77,278Z";
+const ROUND_LINE = "M77,278 C130,313 316,313 371,280";
+const V_LINE = "M77,278 C120,296 180,314 222,342 C264,314 330,296 371,280";
+const ROUND_NECK = ROUND_LINE + " " + HEM, V_NECK = V_LINE + " " + HEM;
 
-function flower(x, y, s, color) {
-  const petals = [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-15" rx="12" ry="15" transform="rotate(${a})"/>`).join("");
-  return `<g transform="translate(${x},${y}) scale(${s}) rotate(12)"><g fill="${color}" stroke="${INK}" stroke-width="5">${petals}</g><g fill="${color}">${petals}</g>
-    <g fill="#fff" opacity=".25">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="-3" cy="-19" rx="4" ry="6" transform="rotate(${a})"/>`).join("")}</g>${dot(0, 0, 7, "#f8cd6b", 3)}</g>`;
+const button = (x, y, color, r = 7) => dot(x, y, r, color, 5);
+
+/* A knitted band: color, black edges, and rib lines */
+const knit = (d, color, dark, width) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${width + 11}"/><path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"/><path d="${d}" fill="none" stroke="${dark}" stroke-width="${width}" stroke-dasharray="4 14"/>`;
+
+/* A fluffy ball */
+function pompom(x, y, r, color, dark) {
+  const n = 12, bumps = [...Array(n)].map((_, i) => { const a = i / n * Math.PI * 2; return [x + Math.cos(a) * r * .8, y + Math.sin(a) * r * .8]; });
+  return bumps.map(([a, b]) => dot(a, b, r * .28, color, 10)).join("") + dot(x, y, r * .85, color) + bumps.map(([a, b]) => dot(a, b, r * .28, color)).join("") +
+    [0, 1, 2, 3, 4, 5].map(i => pen(`M${x + Math.cos(i) * r * .45},${y + Math.sin(i) * r * .45} l${Math.cos(i * 1.7) * r * .25},${Math.sin(i * 1.7) * r * .25}`, dark, 4)).join("");
 }
-const leaf = (x, y, turn) => `<path transform="translate(${x},${y}) rotate(${turn})" d="M0,0 Q10,-14 28,-8 Q20,8 0,0Z" fill="#8fae5a" stroke="${INK}" stroke-width="3"/>`;
+
+const snowflake = (x, y, r, color, width) => [0, 45, 90, 135].map(a => { const c = Math.cos(a * Math.PI / 180) * r, s = Math.sin(a * Math.PI / 180) * r; return pen(`M${x - c},${y - s} L${x + c},${y + s}`, color, width); }).join("");
+
+/* Camouflage: wavy blobs scattered the same way every time */
+function camo() {
+  let art = "";
+  for (let i = 0; i < 34; i++) {
+    const x = (i * 97) % 460 - 5, y = 268 + (i * 53) % 185, w = 24 + (i * 7) % 14;
+    const color = ["#2f3a20", "#cda75c", "#56592c"][i % 3];
+    art += `<g fill="${color}"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="13"/><ellipse cx="${x + w * .7}" cy="${y + 8}" rx="${w * .7}" ry="11"/><ellipse cx="${x - w * .6}" cy="${y - 6}" rx="${w * .55}" ry="10"/></g>`;
+  }
+  return art;
+}
+
+const hibiscus = (x, y, size, color) => move(`<g fill="${color}" stroke="${INK}" stroke-width="7">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-24" rx="19" ry="23" transform="rotate(${a})"/>`).join("")}</g>
+  <g fill="${color}">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-24" rx="19" ry="23" transform="rotate(${a})"/>`).join("")}</g>${[0, 72, 144, 216, 288].map(a => `<path d="M0,-6 V-20" stroke="#c9432c" stroke-width="4" stroke-linecap="round" transform="rotate(${a})"/>`).join("")}
+  ${pen("M0,0 Q-2,-24 -8,-46", "#f6c23c", 6)}${dot(-12, -48, 5, "#f6c23c")}${dot(-4, -52, 5, "#f6c23c")}`, x, y, 0, size);
+const jungleLeaf = (x, y, turn, size = 1) => move(paint("M0,34 C-34,30 -40,-6 -22,-26 C-12,-36 -4,-30 0,-24 C4,-30 12,-36 22,-26 C40,-6 34,30 0,34Z", "#3cb3a0") + pen("M0,30 V-18 M-36,2 L-14,8 M36,2 L14,8 M-32,20 L-13,20 M32,20 L13,20 M-28,-16 L-11,-5 M28,-16 L11,-5", "#1a2434", 4), x, y, turn, size);
+
+function monster(x, color, body) {
+  return move(`<path d="${body}" fill="${color}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>${dot(-9, -6, 9, "#fff", 3.5) + dot(9, -6, 9, "#fff", 3.5) + dot(-8, -5, 4, INK) + dot(8, -5, 4, INK)}${pen("M-6,10 Q0,15 6,10", INK, 3.5)}`, x, 374);
+}
+const SPIKY = [...Array(28)].map((_, i) => { const a = i / 28 * Math.PI * 2, r = i % 2 ? 28 : 38; return (i ? "L" : "M") + (Math.cos(a) * r).toFixed(1) + "," + (Math.sin(a) * r * .9).toFixed(1); }).join("") + "Z";
+
+function checkeredFlag() {
+  const at = (u, v) => `${(196 + u * 100 - v * 12).toFixed(1)},${(332 + v * 62 + Math.sin(u * 6.3) * 7).toFixed(1)}`;
+  let cells = "";
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) cells += `<polygon points="${at(i / 5, j / 4)} ${at((i + 1) / 5, j / 4)} ${at((i + 1) / 5, (j + 1) / 4)} ${at(i / 5, (j + 1) / 4)}" fill="${INK}"/>`;
+  const edge = [0, .2, .4, .6, .8, 1], outline = [...edge.map(u => at(u, 0)), ...edge.reverse().map(u => at(u, 1))].join(" ");
+  return `<polygon points="${outline}" fill="#fffaf0"/>${cells}<polygon points="${outline}" fill="none" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` + tube("M194,326 L168,418", "#f6c23c", 8, 8);
+}
+
+/* Helmet: a ring around the face, so the middle is a hole */
+const HELMET_HOLE = "M224,76 C312,76 362,128 362,192 C362,262 306,304 224,304 C142,304 86,262 86,192 C86,128 136,76 224,76Z";
+const HELMET = "M224,36 C338,36 406,104 406,190 C406,282 330,334 224,334 C118,334 42,282 42,190 C42,104 110,36 224,36Z";
 
 const SHAPES = {
-  /* ----- hats ----- */
-  beanie: (m, t) =>
-    puffy("M92,86 C86,-22 150,-62 224,-62 C298,-62 362,-22 356,86Z", m, { inside: pen("M224,-62 V80 M172,-52 C140,-10 134,40 138,80 M276,-52 C308,-10 314,40 310,80", "#000", 5, .22) }) +
-    shine(150, -14, 26, 40, 25, .55) + puffy("M224,-98 C246,-98 260,-84 260,-66 C260,-46 245,-34 224,-34 C203,-34 188,-46 188,-66 C188,-84 202,-98 224,-98Z", t) + shine(212, -80, 13, 9, -20, .8) +
-    puffy("M84,74 Q84,58 102,58 C180,40 268,40 346,58 Q364,58 364,74 L367,100 Q366,116 348,113 C268,95 180,95 100,113 Q82,116 81,100Z", t, { inside: pen("M120,50 V115 M160,44 V108 M202,40 V102 M246,40 V102 M288,44 V108 M328,50 V115", "#000", 4, .22) }),
+  /* ---------- outfits ---------- */
+  tunic: ({ main, trim }) =>
+    solid("M77,278 C105,297 150,310 188,314 Q194,316 197,322 L213,350 L230,321 Q233,316 240,316 C290,312 335,299 371,280 " + HEM, main) +
+    pen("M80,299 C105,319 145,327 181,332 M250,333 C300,331 345,315 373,298", "#6a661f", 5) + paint("M180,330 C184,342 190,351 199,355 C186,353 180,344 180,330Z", INK) +
+    pen("M212,351 C204,370 203,396 208,406 Q213,411 238,409", INK, 6) + button(239, 350, trim) + button(229, 383, trim),
 
-  cowboy: (m, t) =>
-    puffy("M128,72 C126,10 146,-62 188,-62 C206,-62 212,-46 224,-46 C236,-46 242,-62 260,-62 C302,-62 322,10 320,72Z", m) + pen("M224,-44 C221,-28 221,-14 224,0", INK, 5, .55) + shine(168, -22, 15, 30, 14, .6) +
-    puffy("M127,38 C180,56 268,56 321,38 L322,74 C268,92 180,92 126,74Z", t, { edge: 8 }) + star(224, 68, 15, "#f8cd6b") +
-    puffy("M22,34 C34,76 120,84 224,84 C328,84 414,76 426,34 C444,84 352,116 224,116 C96,116 4,84 22,34Z", m) + shine(110, 86, 48, 7, 9, .5),
-
-  crown: (m, t) =>
-    puffy("M124,70 L104,-34 Q104,-42 112,-36 L160,10 L217,-58 Q224,-66 231,-58 L288,10 L336,-36 Q344,-42 344,-34 L324,70 C268,88 180,88 124,70Z", m) +
-    shine(144, 22, 9, 26, -10, .8) + dot(106, -38, 12, "#d9472f", 7) + dot(224, -62, 14, t, 7) + dot(342, -38, 12, "#d9472f", 7) +
-    dot(224, 44, 15, "#d9472f", 7) + dot(168, 38, 10, t, 6) + dot(280, 38, 10, t, 6) + [[219, 38, 5], [164, 34, 3.5], [276, 34, 3.5], [219, -67, 5], [102, -42, 4], [338, -42, 4]].map(([x, y, r]) => dot(x, y, r, "#fff", 0, .75)).join(""),
-
-  /* ----- outfits ----- */
-  tunic: (m, t) =>
-    puffy(V_NECK, m) + pen("M80,297 C105,317 145,325 181,330 M250,331 C300,329 345,313 373,296", "#2e2a08", 4, .5) +
-    shine(82, 330, 17, 30, 32, .4) + `<path d="M180,328 C184,340 190,349 199,353 C186,351 180,342 180,328Z" fill="${INK}"/>` +
-    pen("M212,349 C204,364 203,380 208,388 Q213,393 238,391", INK, 5.5) + button(239, 343, t) + button(229, 371, t),
-
-  tropical: (m, t) =>
-    puffy(V_NECK, m, { inside: leaf(112, 372, 10) + leaf(66, 338, 200) + leaf(360, 330, -30) + leaf(318, 378, 170) + leaf(160, 396, -10) + leaf(268, 398, 5) + leaf(120, 316, -20) + leaf(290, 334, 190) + flower(84, 362, 1.15, t) + flower(350, 362, 1.25, t) + flower(166, 352, .7, "#f8cd6b") + flower(276, 366, .75, "#f8cd6b") }) +
-    pen("M213,349 V410", INK, 5.5) + button(226, 374, "#f8cd6b") + button(226, 398, "#f8cd6b") +
-    puffy("M176,311 Q194,313 197,322 L213,349 L186,358 L158,328 L164,310Z", m, { edge: 7 }) + puffy("M250,315 Q233,316 230,321 L213,349 L242,358 L270,328 L264,313Z", m, { edge: 7 }),
-
-  overalls: (m, t) =>
-    puffy(ROUND_NECK, "#fff1d0", { inside: [306, 334, 362, 390].map(y => pen(`M0,${y - 14} Q224,${y + 26} 448,${y - 14}`, t, 13)).join("") }) +
-    puffy("M106,298 L134,308 L160,352 L136,360Z", m, { edge: 8 }) + puffy("M342,299 L314,309 L288,352 L312,360Z", m, { edge: 8 }) +
-    puffy("M142,342 Q224,356 306,342 L316,374 Q370,374 416,364 Q424,376 418,386 C410,398 390,402 362,402 C305,401 285,413 221,413 C160,413 140,402 95,402 C50,403 24,398 20,380 Q20,370 26,364 Q80,374 132,374Z", m) +
-    puffy("M190,362 Q224,368 258,362 L254,388 Q224,402 194,388Z", m, { edge: 6 }) + shine(88, 384, 34, 6, 3, .5) + button(151, 352, "#f8cd6b") + button(297, 352, "#f8cd6b"),
-
-  /* ----- accessories ----- */
-  glasses: (m, t) => {
-    const ring = x => `<circle cx="${x}" cy="191" r="49" fill="${t}" fill-opacity=".07"/>` + pen(`M${x - 28},178 Q${x - 22},162 ${x - 8},158`, "#fff", 7, .8) +
-      ["#1a1209", m].map((c, i) => `<circle cx="${x}" cy="191" r="49" fill="none" stroke="${c}" stroke-width="${i ? 11 : 21}"/>`).join("") + `<path d="M${x - 46},176 A49,49 0 0 1 ${x - 8},143" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`;
-    const bar = "M112,184 L92,178 M325,184 L346,178";
-    return pen(bar, INK, 20) + pen(bar, m, 10) + ring(161) + ring(276) + pen("M208,184 Q218,174 229,184", INK, 20) + pen("M206,185 Q218,174 231,185", m, 10);
+  skeleton: ({ main, trim }) => {
+    const ribs = "M224,344 C176,342 136,330 112,310 M224,374 C172,374 138,366 118,348 M224,402 C178,406 144,402 122,388", bones = "M86,316 L58,392";
+    const knobs = [[78, 310], [94, 316], [50, 390], [66, 398]];
+    const half = both(pen(ribs, "#7cc4dc", 19) + pen(bones, "#7cc4dc", 17) + knobs.map(([x, y]) => dot(x, y, 12, "#7cc4dc")).join("") + pen(ribs, trim, 13) + pen(bones, trim, 11) + knobs.map(([x, y]) => dot(x, y, 9, trim)).join(""));
+    return solid(ROUND_NECK, main) + half + [320, 346, 372, 398, 422].map(y => `<rect x="207" y="${y - 11}" width="34" height="22" rx="9" fill="${trim}" stroke="#7cc4dc" stroke-width="3"/>`).join("");
   },
-  bowtie: (m, t) => {
-    const dots = pts => pts.map(([x, y]) => dot(x, y, 6, t, 0)).join("");
-    return puffy("M214,322 C190,294 160,290 154,300 C148,314 148,336 156,348 C166,354 194,346 214,330Z", m, { edge: 9, inside: dots([[168, 308], [188, 316], [170, 334], [194, 334]]) }) +
-      puffy("M226,322 C250,294 280,290 286,300 C292,314 292,336 284,348 C274,354 246,346 226,330Z", m, { edge: 9, inside: dots([[272, 308], [252, 316], [270, 334], [246, 334]]) }) +
-      shine(170, 304, 11, 5, 15, .8) + shine(262, 304, 11, 5, -15, .8) + puffy("M208,312 Q220,306 232,312 Q238,326 232,340 Q220,346 208,340 Q202,326 208,312Z", m, { edge: 9 }) + shine(215, 318, 5, 6, 0, .8);
+
+  racer: ({ main, trim }) =>
+    solid(ROUND_NECK, main, { inside: pen("M70,286 C130,325 316,325 378,288", trim, 13) + pen("M64,300 C130,342 316,342 386,302", INK, 4) + both(pen("M10,372 Q46,396 80,396 M4,400 Q40,420 72,420", trim, 13)) }) +
+    both(pen("M84,372 Q76,400 70,432", INK, 7)) + checkeredFlag() + pen("M150,346 l-16,-12 M146,368 l-20,-2 M148,390 l-16,8 M310,346 l16,-12 M314,368 l20,-2 M310,390 l16,8", "#f6c23c", 7),
+
+  monsters: ({ main, trim }) =>
+    solid(ROUND_NECK, main, { inside: knit("M24,428 C150,442 300,442 424,428", trim, "#3f6322", 24) + both(knit("M8,384 L76,412", trim, "#3f6322", 24)) }) +
+    both(pen("M84,384 Q78,404 74,420", INK, 7)) + `<path d="${ROUND_LINE}" fill="none" stroke="${INK}" stroke-width="35" stroke-linecap="round"/><path d="${ROUND_LINE}" fill="none" stroke="${trim}" stroke-width="22"  stroke-linecap="round"/><path d="${ROUND_LINE}" fill="none" stroke="#3f6322" stroke-width="22" stroke-dasharray="4 16"/>` +
+    monster(134, "#e2432a", "M-36,22 C-38,8 -30,2 -27,-8 C-20,-34 20,-34 27,-8 C30,2 38,8 36,22 Q27,31 17,24 Q0,27 -17,24 Q-27,31 -36,22Z") + monster(224, "#3f7fc0", SPIKY) +
+    monster(314, "#f6b92f", "M-32,24 C-36,8 -26,2 -23,-12 L-22,-34 L-10,-27 Q0,-30 10,-27 L22,-34 L23,-12 C26,2 36,8 32,24 Q22,30 14,24 Q0,30 -14,24 Q-22,30 -32,24Z") +
+    pen("M96,322 l8,14 M80,336 l12,8", "#e2432a", 5) + pen("M352,322 l-8,14 M368,336 l-12,8", "#3f7fc0", 5),
+
+  space: ({ main, trim }) =>
+    both(solid("M80,300 L26,316 V380 L62,392Z", main) + solid("M8,276 C28,294 34,330 31,380 Q8,400 -15,380 C-18,330 -12,294 8,276Z", main, { inside: paint("M-24,260 H40 V322 H-24Z", "#ee5a30") + paint("M-24,322 H40 V338 H-24Z M-24,366 H40 V400 H-24Z", trim) + pen("M-24,340 H40 M-24,366 H40", INK, 4) })) +
+    solid(ROUND_NECK, main, { inside: solid("M30,404 C150,422 300,422 418,404 V460 H30Z", trim, { edge: 7 }) + both(tube("M88,288 C74,340 58,390 52,440", trim, 13)) + solid("M190,416 H258 V460 H190Z", trim === "#7d4fa3" ? "#fff3d9" : main, { edge: 7 }) }) +
+    solid("M104,300 C160,322 290,322 344,300 L338,340 L298,364 L272,402 H176 L150,364 L110,340Z", "#b3cb22", { edge: 8 }) + dot(184, 352, 13, "#2f63b5", 5) + dot(224, 352, 13, "#e2432a", 5) + dot(264, 352, 13, "#2f63b5", 5),
+
+  gator: ({ main, trim }) =>
+    solid(ROUND_NECK, main) + pen("M92,322 l14,-8 l-4,14 l14,-4 l-8,14 M62,384 l16,-6 l-4,12 l18,-4 l-2,12 M234,322 l12,8 l4,-10 l10,14 M352,318 l12,4 l-4,10 l16,2 M352,392 l12,-10 l4,12 l14,-10 M96,414 l12,-6 l4,10 l12,-4", trim, 6) +
+    paint("M322,312 A28,28 0 1 0 346,352 A25,25 0 0 1 322,312Z", "#f6c23c", `stroke="${INK}" stroke-width="6" stroke-linejoin="round"`) +
+    paint("M136,368 H196 V388 H136Z", "#7d2a20") +
+    paint("M112,350 Q112,334 130,338 Q136,326 148,336 L186,352 Q188,334 202,340 Q214,332 220,350 L230,344 L236,354 L248,350 L254,360 L266,357 L272,366 L284,364 L290,371 Q314,372 334,366 C322,392 296,398 274,398 L278,416 H256 L250,402 H216 L212,416 H190 L190,402 C164,404 140,402 128,390 Q130,380 144,382 L190,384 Q196,376 186,370 L132,366 Q114,362 112,350Z", "#5c9a34", `stroke="${INK}" stroke-width="6" stroke-linejoin="round"`) +
+    paint("M126,366 l5,9 l5,-8 l5,10 l5,-9 l5,10 l5,-9 l5,10 l5,-9 l5,9 l5,-8Z M144,383 l5,-8 l5,8 l5,-8 l5,8 l5,-8 l5,8Z", "#fff") + dot(197, 349, 8, "#fff", 4) + dot(213, 349, 8, "#fff", 4) + dot(196, 350, 3.5, INK) + dot(212, 350, 3.5, INK) + dot(122, 345, 2.5, INK),
+
+  camo: ({ main, trim }) =>
+    solid(ROUND_NECK, main, { inside: camo() }) +
+    solid("M88,262 C46,266 34,304 58,326 C116,330 172,344 222,362 C274,344 334,330 390,326 C414,304 402,266 362,262 C336,298 276,318 224,342 C174,318 114,298 88,262Z", main, { inside: camo() }) +
+    [182, 264].map(x => tube(`M${x},352 V402`, trim, 9) + dot(x, 410, 9, trim, 5)).join(""),
+
+  snowcoat: ({ main, trim }) =>
+    solid(ROUND_NECK, main) + pen("M74,298 C130,336 316,336 376,300", "#3b5620", 5) + solid("M200,312 H248 V384 Q248,392 240,392 H208 Q200,392 200,384Z", main, { edge: 7 }) + button(224, 334, "#f6c23c", 9) + button(224, 366, "#f6c23c", 9) +
+    both(solid("M80,356 C60,378 70,426 116,426 C152,426 166,400 162,376 C162,362 146,360 142,370 L134,340Z", trim, { edge: 9 }) + solid("M66,346 Q60,330 74,324 L116,310 Q130,308 134,322 L138,336 Q140,346 128,350 L88,366 Q74,370 70,358Z", "#c3c9dc", { edge: 8, inside: pen("M84,322 L92,362 M98,316 L106,356 M112,312 L122,352", "#8e96b0", 4) }) + snowflake(114, 394, 19, "#fff", 6)),
+
+  overalls: ({ main, trim }) =>
+    solid(ROUND_NECK, trim, { inside: both(solid("M-10,362 L78,386 L70,460 H-10Z", main, { edge: 8 })) + solid("M126,332 H322 C330,380 356,412 372,460 H76 C92,412 118,380 126,332Z", main, { edge: 9 }) }) +
+    both(solid("M104,291 L134,300 L146,350 H110Z", main, { edge: 9 }) + dot(128, 350, 15, "#f6c23c", 7)) +
+    solid("M162,362 H286 L280,408 Q278,418 266,418 H182 Q170,418 168,408Z", main, { edge: 7 }) + pen("M174,374 H274 L270,402 Q268,407 262,407 H186 Q180,407 178,402Z", trim === "#dd3627" ? "#dfe9f6" : trim, 4, 'stroke-dasharray="9 9"'),
+
+  soccer: ({ main, trim }) =>
+    solid(V_NECK, main, { inside: `<path d="${V_LINE}" transform="translate(0,7)" fill="none" stroke="${trim}" stroke-width="28"/>` + both(pen("M106,302 L64,384 M84,300 L42,384", trim, 10) + pen("M40,390 L84,398", trim, 9)) }) + `<path d="${V_LINE}" transform="translate(0,22)" fill="none" stroke="${INK}" stroke-width="5"/>` + both(pen("M100,372 L88,402", INK, 6)) +
+    solid("M278,342 Q296,346 306,336 Q316,346 334,342 C338,376 326,394 306,404 C286,394 274,376 278,342Z", "#fff3d9", { edge: 8, inside: paint("M260,330 H306 V368 H260Z M306,368 H350 V410 H306Z", "#ee5a30") }),
+
+  tropical: ({ main, trim }) =>
+    solid(V_NECK, main, { inside: jungleLeaf(166, 404, 150) + jungleLeaf(286, 392, 200) + jungleLeaf(34, 412, 60, .8) + jungleLeaf(410, 412, -60, .8) + jungleLeaf(86, 316, 40, .7) + jungleLeaf(118, 440, 20, .7) + jungleLeaf(330, 440, -20, .7) + hibiscus(94, 372, 1, trim) + hibiscus(352, 372, 1, trim) }) +
+    pen("M222,344 V444", INK, 7) + button(236, 372, "#fffaf0", 9) + button(236, 414, "#fffaf0", 9) +
+    solid("M78,279 C120,296 180,314 222,342 L196,364 L158,332 L148,342 Q96,318 78,279Z", main, { edge: 8, inside: jungleLeaf(134, 316, 100, .8) + hibiscus(196, 340, .6, trim) }) + solid("M370,281 C330,296 264,314 222,342 L250,364 L288,332 L298,342 Q350,318 370,281Z", main, { edge: 8, inside: jungleLeaf(312, 316, 260, .8) + hibiscus(250, 340, .6, trim) }),
+
+  /* ---------- hats ---------- */
+  wizard: ({ main, trim }) =>
+    solid("M118,80 C156,30 168,-54 214,-78 C262,-100 338,-66 346,-18 C348,8 326,10 320,-8 C314,-28 294,-34 278,-28 C302,0 318,40 332,80Z", main) + star(224, -40, 25, "#ffe9a8") + star(182, 14, 24, "#ffe9a8") + paint("M268,-6 A27,27 0 1 0 292,36 A23,23 0 0 1 268,-6Z", "#ffe08a", `stroke="${INK}" stroke-width="5" stroke-linejoin="round"`) +
+    pompom(66, 54, 36, "#2b2829", "#4b4648") + pompom(382, 54, 36, "#2b2829", "#4b4648") +
+    solid("M24,170 C14,98 120,60 224,60 C328,60 434,98 424,170 C404,118 316,96 224,96 C132,96 44,118 24,170Z", main) +
+    `<path d="M116,72 C180,48 268,48 334,72" fill="none" stroke="${INK}" stroke-width="25" stroke-linecap="round"/><path d="M116,72 C180,48 268,48 334,72" fill="none" stroke="${trim}" stroke-width="15" stroke-linecap="round"/>` + [130, 154, 178, 202, 226, 250, 274, 298, 320].map(x => { const y = 72 - (1 - ((x - 225) / 109) ** 2) * 18; return pen(`M${x - 5},${y + 7} L${x + 5},${y - 7}`, "#a86f10", 4); }).join(""),
+
+  helmet: ({ main, trim }) =>
+    both(`<ellipse cx="36" cy="188" rx="25" ry="50" fill="${trim}" stroke="${INK}" stroke-width="11"/><ellipse cx="29" cy="188" rx="12" ry="29" fill="#ee5a30" stroke="${INK}" stroke-width="6"/>`) +
+    `<path d="${HELMET} ${HELMET_HOLE}" fill="${main}" fill-rule="evenodd" stroke="${INK}" stroke-width="11"/>` + pen("M66,150 C80,100 110,72 140,60", "#a07ac4", 6) +
+    tube("M206,46 Q224,34 244,46", trim, 18, 11) + both(move(`<ellipse rx="70" ry="38" fill="${trim}" stroke="${INK}" stroke-width="11"/><ellipse rx="48" ry="21" fill="#6b4330" stroke="${INK}" stroke-width="7"/>${pen("M-22,6 L-4,-10 M-6,8 L12,-10", "#94694f", 6)}`, 138, 42, -17)),
+
+  horns: ({ main, trim }) => {
+    const sequins = [...Array(70)].map((_, i) => dot(62 + (i % 9) * 10 + (Math.floor(i / 9) % 2) * 5, -18 + Math.floor(i / 9) * 16, 5.5, i % 11 === 3 ? trim : ["#f0634c", "#b3261a", "#e2432a"][i % 3])).join("");
+    return tube("M96,116 C132,48 316,48 352,116", main, 16, 11) + both(solid("M88,108 C58,66 62,4 124,-20 C112,20 116,44 146,62 C132,84 112,98 88,108Z", main, { inside: sequins }));
+  },
+
+  snowhat: ({ main, trim }) =>
+    pompom(224, -42, 44, main, "#e3cb98") + solid("M66,130 C66,34 146,-6 224,-6 C302,-6 382,34 382,130Z", main) + snowflake(224, 40, 25, trim, 9) + snowflake(142, 56, 22, trim, 8) + snowflake(306, 56, 22, trim, 8) +
+    `<path d="M42,150 C110,84 338,84 406,150" fill="none" stroke="${INK}" stroke-width="51" stroke-linecap="round"/><path d="M42,150 C110,84 338,84 406,150" fill="none" stroke="${trim}" stroke-width="40" stroke-linecap="round"/><path d="M42,150 C110,84 338,84 406,150" fill="none" stroke="#1d3f7d" stroke-width="38" stroke-dasharray="5 19"/>`,
+
+  cap: ({ main, trim, letter }) =>
+    dot(262, -32, 14, main, 10) + solid("M108,70 C116,2 180,-30 250,-30 C358,-30 426,42 420,148 C390,154 356,148 334,138Z", main) + pen("M300,-18 C330,20 338,70 330,110", "#9c2616", 5) +
+    solid("M112,64 C58,66 10,88 16,122 C20,146 46,150 62,138 C116,104 236,98 336,142 C288,84 194,54 112,64Z", main) + paint("M32,120 C38,102 76,92 128,96 C98,102 76,114 56,132 C44,140 32,134 32,120Z", "#9c2616") +
+    dot(212, 20, 37, trim, 7) + `<text x="212" y="22" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900" font-size="56" text-anchor="middle" dominant-baseline="central" fill="#b52c1b">${letter || ""}</text>`,
+
+  /* ---------- shoes (with a bit of leg) ---------- */
+  sneakers: ({ main, trim, socks }, skin) => both(
+    solid("M118,420 V470 H176 V420Z", socks ? "#fffaf0" : skin, { inside: socks ? pen("M110,446 H184", socks, 7) : "" }) +
+    solid("M80,480 Q78,503 104,503 H172 Q186,503 185,480Z", "#fffaf0", { edge: 9 }) +
+    solid("M80,484 C82,464 106,464 122,450 Q150,458 182,448 Q190,466 185,486 Q130,492 80,484Z", main, { edge: 9, inside: paint("M150,440 L164,496 H190 V440Z", trim) + pen("M150,440 L164,496", INK, 4) }) + pen("M112,464 L132,474 M124,456 L144,468", "#fff3d9", 6)),
+
+  clogs: ({ main, trim }, skin) => both(
+    solid("M118,420 V470 H176 V420Z", skin) + solid("M78,482 C78,450 112,446 140,446 C174,446 188,460 186,484 Q184,503 132,503 Q78,503 78,482Z", main, { edge: 9 }) +
+    [[100, 476], [118, 464], [120, 484], [138, 474], [142, 458], [158, 466], [156, 484]].map(([x, y]) => dot(x, y, 4.5, trim)).join("")),
+};
+
+/* Face paint that comes with an outfit. The dark eye sockets only show when his eyes are open. */
+const FACE_PAINT = {
+  skeleton: face => {
+    const puffs = [[116, 236], [126, 258], [148, 276], [176, 288], [206, 295], [238, 295], [268, 288], [296, 276], [318, 256], [330, 234]].map(([x, y]) => dot(x, y, 17, "#fffaf0")).join("");
+    const eyes = face === "smirk" || face === "surprised" ? `<ellipse cx="162" cy="193" rx="51" ry="42" fill="${INK}"/><ellipse cx="274" cy="191" rx="52" ry="42" fill="${INK}"/>` : "";
+    return paint("M100,150 H348 L370,284 C316,311 132,311 78,284Z", INK) + puffs + paint("M110,90 H338 L334,240 L296,280 H150 L112,240Z", "#fffaf0") + eyes + paint("M218,206 C210,218 200,232 208,236 Q214,238 218,231 Q222,238 229,236 C237,232 227,218 218,206Z", INK);
   },
 };
 
-/* These hats hide the hair above this height, so it doesn't poke through */
-const TUCKS_HAIR = { beanie: 66, cowboy: 80 };
+/* Which part of the hair shows under each hat, so none pokes through */
+const TUCKS_HAIR = {
+  wizard:  "M-40,168 H26 C36,110 130,78 224,78 C318,78 412,110 422,168 H490 V500 H-40Z",
+  helmet:  HELMET_HOLE,
+  snowhat: "M-40,152 H42 C110,86 338,86 406,152 H490 V500 H-40Z",
+  cap:     "M-40,128 H60 C116,96 236,92 336,138 L420,146 H490 V500 H-40Z",
+};
 
-/* The part of the drawing area each button zooms in on */
-const CLOSE_UP = { beanie: "66 -112 316 240", cowboy: "4 -80 440 210", crown: "82 -88 284 180", glasses: "72 122 294 138", bowtie: "136 276 168 96" };
-const OUTFIT_CLOSE_UP = "8 266 426 156";
+/* The part of the drawing each button zooms in on */
+const CLOSE_UP = {
+  racer: "4 262 440 196", wizard: "6 -100 436 280", helmet: "-2 -14 452 360", horns: "56 -34 336 170", snowhat: "18 -98 412 270", cap: "4 -58 430 220",
+  sneakers: "68 408 128 104", clogs: "68 408 128 104",
+};
