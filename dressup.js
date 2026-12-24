@@ -4,7 +4,7 @@
    other tabs swap them. Tap something again to take it off.
    The mustache stays however it was left when outfits change.
    Clothes with a lock are won by playing (progress.js).
-   Tap the blob to see his faces. The arrow goes to the levels.
+   Tap the blob to hear a random sound. The arrow goes to the levels.
    ============================================================ */
 
 /* ---------- Remember what each blob is wearing on this device ---------- */
@@ -84,14 +84,12 @@ function openTab({ name, lists }) {
   markWorn();
 }
 
-/* Tapping the blob shows each face in turn */
-const TRICKS = [["happy", "heck", 1.6], ["surprised", "huh", 1.3], ["chewing", "yum", 1.8]];
-let trick = 0;
+/* Tapping the blob makes a random sound, with a face to match */
+const SAYING = { heck: ["happy", 1.6], huh: ["surprised", 1.3], uhoh: ["surprised", 1.3], grunt: ["happy", 1.6], yum: ["chewing", 1.8] };
 function doTrick() {
-  const [face, word, seconds] = TRICKS[trick++ % TRICKS.length];
-  if (face === "chewing") Sound.play("munch");
-  speak(character, word, face === "chewing" ? .4 : 0);
-  act([face, seconds]);
+  const word = sayAnything(character);
+  if (word === "yum") Sound.play("munch");
+  act(SAYING[word]);
 }
 
 function openDressUp() {

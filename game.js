@@ -58,7 +58,7 @@ function openPicker() {
       character = name;
       saveCharacter();
       Sound.play("boing");
-      speak(name, pick(["heck", "huh", "grunt"]), .2);
+      sayAnything(name, .15);
       markPicked();
     });
   }
@@ -89,6 +89,7 @@ onTap($("wear"), () => { Sound.play("tap"); openLevels(); });
 onTap($("back"), () => { Sound.play("tap"); openPicker(); });
 onTap($("doll"), doTrick);
 const changeLook = () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else openPicker(); };
+const sayAndChange = () => { sayAnything(character, .1); changeLook(); };      // for buttons with the character on them
 
 onTap($("levelsBack"), changeLook);
 onTap($("puzzlesBack"), () => { Sound.play("tap"); openLevels(); });
@@ -1014,11 +1015,15 @@ function afterParty() {
   blob.mood("happy");
   let b = addButton($("after"), "Levels", SYMBOLS.next, () => { Sound.play("tap"); openLevels(); });
   b.className = "round go";
-  b = addButton($("after"), "Dress up", characterPicture(character), changeLook);
+  b = addButton($("after"), "Dress up", characterPicture(character), sayAndChange);
   b.className = "round who";
 }
 
-onTap($("home"), changeLook);
+onTap($("home"), sayAndChange);
+
+/* Tap anyone in the puzzle to hear them, even a friend who is stuck */
+onTap($("blob"), () => sayAnything(character));
+for (const id of ["friend", "obstacle", "front"]) onTap($(id), () => { if (friend.here) sayAnything(friend.who); });
 
 /* ---------- Lets the game open without internet after the first visit ---------- */
 

@@ -21,22 +21,23 @@ const herBrows = lift => pen(`M486,${112 - lift} C494,${102 - lift} 516,${106 - 
 const lashes = paint(LASH_L + LASH_R, INK);
 const herEye = (d, x, y) => solid(d, CREAMY, { edge: 6, inside: dot(x, y, 10, "#0c5a60") + dot(x + 3, y - 5, 6.5, INK) });
 const herSmileEyes = pen("M486,152 C492,134 522,134 532,154 M552,154 C562,132 598,130 608,150", INK, 8) + lashes;
+const herNose = smallNose(543, 174, .62, "#b8382c");
 const HER_MOUTH = "M504,201 C530,206 566,200 594,183 C586,212 566,230 542,230 C522,230 510,214 504,201Z";
 
 const SUNGLASSES_FACES = {
-  smirk: c => herEye(WHITE_L, 521, 152) + herEye(WHITE_R, 597, 149) + pen("M522,126 C528,130 531,135 532,140 M561,126 C556,130 553,136 552,141", INK, 2.5) +
+  smirk: c => herNose + herEye(WHITE_L, 521, 152) + herEye(WHITE_R, 597, 149) + pen("M522,126 C528,130 531,135 532,140 M561,126 C556,130 553,136 552,141", INK, 2.5) +
     `<g class="blink">${paint(WHITE_L + WHITE_R, c.skin, `stroke="${c.skin}" stroke-width="7"`)}${pen("M488,152 C500,164 520,164 532,152 M553,154 C566,166 596,164 608,150", INK, 6)}</g>` + paint(LID_L + LID_R, INK) + lashes + herBrows(0) +
     solid(HER_MOUTH, CREAMY, { edge: THIN }) + pen("M491,189 C510,203 560,203 597,182", INK, 7) + dot(491, 188, 4.5, INK) + dot(598, 184, 4.5, INK),
 
-  happy: c => herSmileEyes + herBrows(6) +
+  happy: c => herNose + herSmileEyes + herBrows(6) +
     solid("M498,196 C530,204 568,198 598,180 C594,214 572,238 544,238 C518,238 502,218 498,196Z", INK, { edge: THIN, inside: paint("M510,232 C526,216 556,214 572,226 L560,250 H520Z", "#c93a3e") + paint("M494,190 C530,200 570,194 604,174 L596,198 C568,212 530,216 503,210Z", CREAMY) }) + dot(496, 194, 4.5, INK) + dot(600, 180, 4.5, INK),
 
-  surprised: c => herEye("M511,132 C526,132 535,142 535,154 C535,168 526,176 511,176 C496,176 486,168 486,154 C486,142 496,132 511,132Z", 511, 155) + herEye("M580,130 C598,130 610,140 610,152 C610,168 598,175 580,175 C562,175 550,168 550,152 C550,140 562,130 580,130Z", 580, 154) + lashes + herBrows(9) +
+  surprised: c => herNose + herEye("M511,132 C526,132 535,142 535,154 C535,168 526,176 511,176 C496,176 486,168 486,154 C486,142 496,132 511,132Z", 511, 155) + herEye("M580,130 C598,130 610,140 610,152 C610,168 598,175 580,175 C562,175 550,168 550,152 C550,140 562,130 580,130Z", 580, 154) + lashes + herBrows(9) +
     solid("M545,192 C558,192 566,200 566,211 C566,224 558,232 545,232 C532,232 524,224 524,211 C524,200 532,192 545,192Z", INK, { edge: 5, inside: `<ellipse cx="545" cy="232" rx="17" ry="11" fill="#c93a3e"/>` }),
 
-  sleepy: c => pen("M487,150 C500,166 522,166 532,152 M553,154 C566,168 596,166 608,148", INK, 8) + lashes + herBrows(-3) + `<ellipse cx="545" cy="206" rx="11" ry="12" fill="${INK}"/>`,
+  sleepy: c => herNose + pen("M487,150 C500,166 522,166 532,152 M553,154 C566,168 596,166 608,148", INK, 8) + lashes + herBrows(-3) + `<ellipse cx="545" cy="206" rx="11" ry="12" fill="${INK}"/>`,
 
-  chewing: c => herSmileEyes + herBrows(3) +
+  chewing: c => herNose + herSmileEyes + herBrows(3) +
     `<g class="munchA">${pen("M512,204 C524,212 534,198 546,204 C558,210 568,198 580,202", INK, 7)}</g>
      <g class="munchB">${solid("M518,204 C530,196 562,194 572,200 C566,218 526,220 518,204Z", INK, { edge: 7, inside: paint("M510,190 H580 V204 H510Z", CREAMY) })}</g>`,
 };

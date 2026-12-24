@@ -107,6 +107,13 @@ onTap($("play"), async () => {
   if (!$("start").hidden && !showing) startShow();
 });
 
+/* Tap anyone in the band to hear them */
+[...$("band").querySelectorAll(".singer")].forEach((el, i) => onTap(el, async () => {
+  await Sound.unlock();
+  await Sound.voicesReady();                         // the very first tap has to wait a moment
+  if (!$("start").hidden) sayAnything(BAND[i]);
+}));
+
 /* If the phone is put away mid-song, start fresh next time */
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden || !showing) return;

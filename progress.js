@@ -10,7 +10,7 @@
 
 /* The one outfit each character owns from the start */
 const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar", goatee: "stripes", catglasses: "zip",
-                       beard: "blackpolo", golfer: "clubpolo", wavy: "hoodie", stubble: "rocket", redhead: "sundress", jolly: "redzip" };
+                       beard: "canvas", golfer: "dots", wavy: "brown", stubble: "flannel", redhead: "sundress", jolly: "stripes" };
 
 /* ---------- Remember it all on this device ----------
    solved  how many puzzles have been solved, in order

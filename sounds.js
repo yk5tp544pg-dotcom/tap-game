@@ -70,9 +70,10 @@ const Sound = (() => {
   function record(name, file) {
     clips[name] = { file: fetch(file).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) };
   }
-  async function prepare(clip) {
-    try { clip.sound = await audio.decodeAudioData(await clip.file); } catch (e) { /* missing file: stay quiet */ }
+  function prepare(clip) {
+    clip.ready = clip.file.then(data => audio.decodeAudioData(data)).then(sound => { clip.sound = sound; }).catch(() => { /* missing file: stay quiet */ });
   }
+  const voicesReady = () => Promise.all(Object.values(clips).map(clip => clip.ready));
 
   /* Say something. A character who is already talking stops first. Returns how long it takes. */
   function talk(who, name, speed = 1, delay = 0) {
@@ -207,5 +208,5 @@ const Sound = (() => {
   ["touchend", "pointerup", "click"].forEach(e => addEventListener(e, () => { if (audio) unlock(); }, true));
   document.addEventListener("visibilitychange", () => { if (audio && document.hidden) audio.suspend(); });
 
-  return { unlock, play, talk, record, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
+  return { unlock, play, talk, record, voicesReady, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
 })();

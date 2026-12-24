@@ -242,8 +242,8 @@ const WARDROBE = {
   /* ---------- the bearded blob ---------- */
   beard: {
     outfit: [
-      { name: "blackpolo", shape: "bellshirt",   main: "#2b2828", trim: "#fdf0d6", edge: "#fdf0d6", polo: true, hang: { frame: "#fdf0d6", lens: "#2b2828" } },
       { name: "canvas",    shape: "belljacket",  main: "#a5683a", trim: "#c98f55", under: "#3a3839", underPattern: "gingham", wide: true, shoes: "brown" },
+      { name: "blackpolo", shape: "bellshirt",   main: "#2b2828", trim: "#fdf0d6", edge: "#fdf0d6", polo: true, hang: { frame: "#fdf0d6", lens: "#2b2828" } },
       { name: "rider",     shape: "bellbiker",   main: "#2a2829", trim: "#d8cbb8", hat: "helmet", shoes: "gray" },
       { name: "graysuit",  shape: "bellsuit",    main: "#45444c", trim: "#8b8988", dotted: true, square: true, button: "#fdf0d6", shoes: "gray" },
       { name: "fieldshirt", shape: "bellshirt",  main: "#66713a", trim: "#fdf0d6", pockets: "big", shoes: "brown" },
@@ -266,12 +266,12 @@ const WARDROBE = {
   /* ---------- the golfing blob ---------- */
   golfer: {
     outfit: [
+      { name: "dots",     shape: "bellshirt",   main: "#bcd2e2", trim: "#2f4f96", pattern: "dots", pockets: "one", buttons: [336, 382], hat: "graycap", glasses: "greenframes" },
       { name: "clubpolo", shape: "bellshirt",   main: "#2450a4", trim: "#fdf0d6", edge: "#fdf0d6", polo: true, badge: true, hang: { x: 172, frame: "#1b1f26", lens: "#b9ccd4" }, hat: "golfcap" },
       { name: "gray",     shape: "bellsweater", main: "#9a9895", trim: "#4b4a49", hat: "linedcap" },
       { name: "blackzip", shape: "bellzip",     main: "#2a2829", trim: "#9a9895", edge: "#9a9895", slits: "#fdf0d6", hat: "tweedcap" },
       { name: "greenbow", shape: "bellsuit",    main: "#2b3b74", trim: "#1f7a4c", tie: "bow", flower: "daisy", square: true },
       { name: "navytee",  shape: "belltee",     main: "#28335c", trim: "#fdf0d6", cuffs: true, hat: "blackcap", glasses: "sunnies" },
-      { name: "dots",     shape: "bellshirt",   main: "#bcd2e2", trim: "#2f4f96", pattern: "dots", pockets: "one", buttons: [336, 382], hat: "graycap", glasses: "greenframes" },
       { name: "tiedye",   shape: "bellshirt",   main: "#2a4182", trim: "#fdf0d6", pattern: "tiedye", buttons: [336, 380] },
       { name: "bluesuit", shape: "bellsuit",    main: "#33559c", trim: "#8b8988", pattern: "windowpane", square: true, button: "#fdf0d6" },
       { name: "checks",   shape: "bellshirt",   main: "#fdf0d6", trim: "#2a2829", pattern: "buffalo", pockets: "flaps", buttons: [336, 382], hat: "darkcap" },
@@ -295,9 +295,9 @@ const WARDROBE = {
   /* ---------- the wavy-haired blob ---------- */
   wavy: {
     outfit: [
+      { name: "brown",     shape: "bellshirt", main: "#4f3626", trim: "#fdf0d6", pockets: "big" },
       { name: "hoodie",    shape: "bellzip",   main: "#4a4746", trim: "#fdf0d6", hood: true, lining: "#84363a" },
       { name: "motorbike", shape: "belltee",   main: "#262425", trim: "#fdf0d6", print: "motorcycle", glasses: "shades" },
-      { name: "brown",     shape: "bellshirt", main: "#4f3626", trim: "#fdf0d6", pockets: "big" },
       { name: "waves",     shape: "bellshirt", main: "#fdf0d6", trim: "#2f5f95", collar: "camp", pattern: "waves", collarPattern: false },
       { name: "autumn",    shape: "bellshirt", main: "#a48c74", trim: "#2e2220", pattern: "autumn", pockets: "flaps" },
       { name: "mountains", shape: "belltee",   main: "#3a3838", trim: "#fdf0d6", print: "mountains", glasses: "shades" },
@@ -314,8 +314,8 @@ const WARDROBE = {
   /* ---------- the stubbly blob ---------- */
   stubble: {
     outfit: [
-      { name: "rocket",   shape: "belltee",    main: "#262425", trim: "#fdf0d6", print: "rocket" },
       { name: "flannel",  shape: "bellshirt",  main: "#e9dcc4", trim: "#4a4848", pattern: "gingham", pockets: "big", buttons: [334, 380], under: "#fdf0d6", glasses: "sunnies" },
+      { name: "rocket",   shape: "belltee",    main: "#262425", trim: "#fdf0d6", print: "rocket" },
       { name: "blacksuit", shape: "bellsuit",  main: "#262425", trim: "#343233", shirt: "#2f2d2e", flower: "poppy", square: true },
       { name: "sunroad",  shape: "belltee",    main: "#4a4a24", trim: "#fdf0d6", accent: "#eaa61d", print: "sunroad" },
       { name: "navypolo", shape: "bellshirt",  main: "#26304e", trim: "#fdf0d6", edge: "#fdf0d6", polo: true },
@@ -367,8 +367,8 @@ const WARDROBE = {
   /* ---------- the jolly blob ---------- */
   jolly: {
     outfit: [
-      { name: "redzip",   shape: "bellzip",    main: "#f22a22", trim: "#fdf0d6", arms: "#fdf0d6", zip: "#f58a5c", hat: "ringcap" },
       { name: "stripes",  shape: "bellshirt",  main: "#86b4f6", trim: "#fdf0d6", pattern: "thinstripes", hang: { frame: "#2a2829", lens: "#c4d6ee", tilt: -14 }, buttons: [] },
+      { name: "redzip",   shape: "bellzip",    main: "#f22a22", trim: "#fdf0d6", arms: "#fdf0d6", zip: "#f58a5c", hat: "ringcap" },
       { name: "bluegrid", shape: "bellshirt",  main: "#fdf0d6", trim: "#86aeea", pattern: "windowpane", polo: true, button: "#c9a878", collarPattern: false, hat: "bluecap", glasses: "sunnies" },
       { name: "diamonds", shape: "bellshirt",  main: "#fdf0d6", trim: "#1c2c50", pattern: "diamonds", collarPattern: false, buttons: [376] },
       { name: "diner",    shape: "bellshirt",  main: "#fdf0d6", trim: "#17377c", pattern: "diner", polo: true, collarPattern: false, collarColor: "#fdf1d7", placketColor: "#fdf0d6", hat: "dinerhat" },
@@ -400,12 +400,12 @@ const FIRST_LOOK = {
   chihuahua: { outfit: "collar", hat: null, glasses: null, shoes: null },
   goatee: { outfit: "stripes", hat: null, glasses: null },
   catglasses: { outfit: "zip", hat: "leopardband", glasses: "leopard", shoes: null },
-  beard:   { outfit: "blackpolo", hat: null, shoes: null },
-  golfer:  { outfit: "clubpolo", hat: "golfcap", glasses: null },
-  wavy:    { outfit: "hoodie", glasses: null },
-  stubble: { outfit: "rocket", glasses: null, shoes: null },
+  beard:   { outfit: "canvas", hat: null, shoes: "brown" },
+  golfer:  { outfit: "dots", hat: "graycap", glasses: "greenframes" },
+  wavy:    { outfit: "brown", glasses: null },
+  stubble: { outfit: "flannel", glasses: "sunnies", shoes: null },
   redhead: { outfit: "sundress", hat: null, hair: null, glasses: "greenshades", shoes: null },
-  jolly:   { outfit: "redzip", hat: "ringcap", glasses: null },
+  jolly:   { outfit: "stripes", hat: null, glasses: null },
 };
 
 /* The shirt for when no outfit is picked */

@@ -37,3 +37,11 @@ function speak(who, word, delay = 0) {
   lastWord = word;
   return Sound.talk(who, `${who}-${word}`, .97 + Math.random() * .06, delay);      // never quite the same twice
 }
+
+/* Tapping a character always makes a sound: any of theirs, but never the same one twice in a row. */
+function sayAnything(who, delay = 0) {
+  const word = pick(SOUNDS.filter(w => w !== lastWord && canSay(who, w)));
+  lastWord = word;
+  Sound.talk(who, `${who}-${word}`, .97 + Math.random() * .06, delay);
+  return word;
+}
