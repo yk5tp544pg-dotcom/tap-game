@@ -36,7 +36,7 @@ const crinkles = pen("M239,167 Q247,161 257,163 M240,172 Q250,172 257,179", INK,
 
 function addBell(name, { skin, size, hair, faces, sole, hatRoom = 0, ...more }) {
   const parts = moodsFor(faces);
-  CHARACTER_LAYERS[name] = { skin, size, hair, faces: parts, body: c => onBell(piece(BELL, c.skin, "", 8)), feet: () => bellFeet(sole), hatRoom: look => look.hat ? hatRoom : 0, ...more };
+  CHARACTER_LAYERS[name] = { skin, size, hair, faces: parts, faceKit: faces, body: c => onBell(piece(BELL, c.skin, "", 8)), feet: () => bellFeet(sole), hatRoom: look => look.hat ? hatRoom : 0, ...more };
 }
 
 /* ---------- stubble ---------- */

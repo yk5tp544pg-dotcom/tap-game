@@ -139,7 +139,7 @@ addEventListener("resize", fitScene);
    The picture never changes. All the feeling comes from moving the
    whole image: these numbers slide, tilt, flip, and squish it. */
 
-const MOOD_FACES = { happy: "happy", worried: "smirk", wow: "surprised", silly: "happy", giggle: "happy", sleepy: "sleepy", eat: "surprised", chew: "chewing" };
+const MOOD_FACES = { happy: "happy", worried: "smirk", wow: "surprised", silly: "happy", giggle: "happy", sleepy: "sleepy", eat: "surprised", chew: "chewing", still: "stare" };
 
 const blob = {
   el: "blob", get who() { return character; },
@@ -161,6 +161,8 @@ const blob = {
   },
   /* The layered blob also changes his face. The pictures can't, so they skip this. */
   face(name) { if (canDressUp(this.who)) $(this.el).querySelector(".layer-face").innerHTML = faceLayer(this.who, looks[this.who], name); },
+  /* A straight face, looking left (-1), right (1), or at the player (0) */
+  look(way) { this.face(["stareL", "stare", "stareR"][(this.rolls && this.el === "blob" ? -way : way) + 1]); },
   /* Extra room above his head, so things land on top of a hat */
   get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(looks[this.who]) : 0; },
 
@@ -931,9 +933,10 @@ async function choose(level, name, button) {
   }
 
   /* Wrong: be silly, then put the object back and try again */
-  await (SILLY[name] || SILLY.other)(prop);
-  blob.mood("giggle");
-  speak(character, deal("oops", OOPS));
+  const reaction = pickReaction(name);                // reactions.js
+  await reaction.play(prop);
+  if (reaction.after !== "nothing") blob.mood("giggle");
+  if (reaction.after === "both") speak(character, deal("oops", OOPS));
   if (prop.el.isConnected) prop.vanish();
   await wait(.6);
   blob.mood("worried");

@@ -3,7 +3,7 @@
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
 Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
 the one object (of three) that solves the problem. Solving puzzles opens more of them, and finishing
-a level wins a new outfit. There are 9 levels, one for each outfit a character can win. Many puzzles have two, three, or four parts, and each level ends by rescuing a friend.
+a level wins a new outfit. There are 11 levels. Each character has 9 outfits to win, and after that the presents hold outfits for the other characters. Many puzzles have two, three, or four parts, and each level ends by rescuing a friend.
 
 Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 
@@ -25,6 +25,9 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `bells.js` | Draws the body and clothes those six and the specs blob share |
 | `specs.js` | Draws the blob with clear glasses, and the clothes only he has |
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
+| `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
+| `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
+| `stares.js` | A straight face for every character, looking left, right, or at you |
 | `dressup.js`, `dressup.css` | The dress-up screen |
 | `progress.js` | The levels and puzzles screens, what is unlocked, and the presents. For now every level is open for testing: change `ALL_LEVELS_OPEN` to `false` here to lock them again |
 | `treats.js` | The ways to eat a treat, and the dances |

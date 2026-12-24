@@ -75,7 +75,8 @@ function friendFor(puzzle) {
   const level = Math.max(0, levelOf(puzzle)), rival = rivalOf(character), start = EVERYONE.indexOf(character) * 2 % EXTRAS.length;
   const friends = [...MAIN_CAST, ...EXTRAS.slice(start), ...EXTRAS.slice(0, start)].filter(who => who !== character && who !== rival);
   if (rival) friends.splice(levelCount - 1, 0, rival);
-  const friend = friends[level % friends.length];
+  const early = puzzlesIn(level).at(-1) !== puzzle ? 3 : 0;                      // a level with two rescues has two different friends
+  const friend = friends[(level + early) % friends.length];
   const upTree = CHARACTER_LAYERS[friend].rolls && partsOf(LEVELS[puzzle]).some(part => part.obstacle === "tree");      // no wheelchairs up trees
   return upTree ? friends[(level + 2) % friends.length] : friend;
 }
@@ -125,8 +126,8 @@ function openLevels() {
   $("levelgrid").innerHTML = "";
   fitCards($("levelgrid"), levelCount);
   for (let level = 0; level < levelCount; level++) {
-    const all = puzzlesIn(level), open = isOpen(all[0]);
-    const b = addButton($("levelgrid"), "Level " + (level + 1), sceneCard(LEVELS[all[0]]) + (open ? starRow(starsIn(level), all.length) : LOCK) + prizeBadge(character, outfitFor(level)), () => {
+    const all = puzzlesIn(level), open = isOpen(all[0]), mine = outfitFor(level), prize = mine ? { who: character, outfit: mine } : nextPrize(level);
+    const b = addButton($("levelgrid"), "Level " + (level + 1), sceneCard(LEVELS[all[0]]) + (open ? starRow(starsIn(level), all.length) : LOCK) + (prize ? prizeBadge(prize.who, prize.outfit) : ""), () => {
       if (!open) return sayLocked(b);
       Sound.play("tap");
       openPuzzles(level);

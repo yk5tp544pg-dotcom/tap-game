@@ -415,7 +415,7 @@ const OBSTACLES = {
 };
 const obstacleInfo = name => {
   const found = OBSTACLES[name];
-  return { half: found ? found.half : 55, friend: found?.friend, art: () => inked(found ? found.art() : emoji(name, 105, -54), 3.5), front: () => found?.front ? inked(found.front(), 3.5) : "" };
+  return { half: found ? found.half : 55, tall: found?.tall, friend: found?.friend, art: () => inked(found ? found.art() : emoji(name, 105, -54), 3.5), front: () => found?.front ? inked(found.front(), 3.5) : "" };
 };
 
 /* A sign on the path: the treat is this way! */
@@ -464,7 +464,7 @@ function sceneCard(puzzle) {
   const level = partsOf(puzzle).find(part => obstacleInfo(part.obstacle).friend) || puzzle, info = obstacleInfo(level.obstacle);
   const stuck = info.friend ? `<g transform="translate(${info.friend})">${characterArt(friendFor(LEVELS.indexOf(puzzle)), "surprised", "worried")}</g>` : "";
   const p = PLACES[level.place] || PLACES.meadow;
-  return `<svg class="view" viewBox="-86 -146 172 172" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.moon ? "#fbe3b3" : CREAM, 0, FLAT) + circle(58, -118, 13, p.light) + ellipse(-60, 14, 110, 62, p.far) + ellipse(60, 14, 90, 42, p.near) + box(-300, 0, 600, 300, p.ground), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
+  return `<svg class="view" viewBox="${info.tall ? "-118 -212 236 236" : "-86 -146 172 172"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.moon ? "#fbe3b3" : CREAM, 0, FLAT) + circle(58, -118, 13, p.light) + ellipse(-60, 14, 110, 62, p.far) + ellipse(60, 14, 90, 42, p.near) + box(-300, 0, 600, 300, p.ground), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
 }
 const starRow = (count, total) => `<span class="stars">${Array.from({ length: total }, (_, i) => picture(star(0, 0, 40, i < count ? BUTTER : "#d9ccb0", `stroke="${INK}" stroke-width="9" stroke-linejoin="round"`), "-48 -48 96 96")).join("")}</span>`;
 const LOCK = `<span class="lockbadge">${picture(circle(0, 0, 66, NAVY, `stroke="${INK}" stroke-width="7"`) + inked(tube("M-17,-4 V-20 Q-17,-38 0,-38 Q17,-38 17,-20 V-4", BLUE, 7, 9) + box(-31, -8, 62, 50, ORANGE, 10) + shape("M-5,16 L-8,32 H8 L5,16Z", INK, FLAT) + circle(0, 12, 8, INK, FLAT), 6), "-71 -71 142 142")}</span>`;

@@ -251,6 +251,11 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 .achoo { animation: achoo 1.05s ease-out infinite; }
 @keyframes achoo { from { transform: scale(.4); opacity: 1; } to { transform: translate(-34px, 10px) scale(1.2); opacity: 0; } }
 .tire.spin { animation: tire .5s linear infinite; }
+.paddle { animation: paddle .5s ease-in-out infinite; }
+@keyframes paddle { 0%, 100% { transform: rotate(-9deg); } 50% { transform: translateY(-5px) rotate(9deg); } }
+.ray { animation: ray 1.6s linear infinite; }
+.backward .ray { animation-direction: reverse; }
+@keyframes ray { from { transform: none; opacity: 0; } 15%, 80% { opacity: 1; } to { transform: translateY(-138px) scale(.5, .8); opacity: 0; } }
 @keyframes tire { to { transform: rotate(360deg); } }
 .drift { animation: drift 9s ease-in-out infinite alternate; }
 @keyframes drift { to { transform: translateX(26px); } }

@@ -25,6 +25,14 @@ const OOPS = ["uhoh", "huh", "heck", "grunt"];           // after a silly wrong 
 
 for (const who in CHARACTERS) for (const word of SOUNDS) if (canSay(who, word)) Sound.record(`${who}-${word}`, `voices/${who}-${word}.mp3`);
 
+/* ---------- "Really?" ----------
+   Nobody has this recording yet, so a slow, dry "huh" stands in for it.
+   To add one: put voices/shaggy-really.mp3 in the folder (with the character's
+   own name), then add that name to this list, and to REALLY in sw.js too. */
+const REALLY = [];
+for (const who of REALLY) Sound.record(`${who}-really`, `voices/${who}-really.mp3`);
+const sayReally = who => REALLY.includes(who) ? Sound.talk(who, `${who}-really`) : Sound.talk(who, `${who}-huh`, .84);
+
 /* ---------- How often each sound plays ----------
    1 is every time, .5 is half the time, 0 is never. */
 const HOW_OFTEN = { heck: .5, huh: .5, grunt: .5, uhoh: .45, yum: .35 };
