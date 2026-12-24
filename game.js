@@ -57,7 +57,7 @@ function openPicker() {
   cards = {};
   greeted = null;
   for (const name of PICK_ORDER) {
-    const b = addButton($("options").querySelector("." + (CHARACTERS[name].extra || (CHARACTERS[name].star ? "stars" : "second"))), name, characterPicture(name), () => {
+    const b = addButton($("options").querySelector("." + (CHARACTERS[name].extra || (CHARACTERS[name].star ? "stars" : "second"))), name, `<span class="actor">${characterPicture(name)}</span><span class="frame"></span>`, () => {
       character = name;
       saveCharacter();
       Sound.play("boing");
@@ -65,7 +65,7 @@ function openPicker() {
       markPicked();
       const before = cards[greeted];
       greeted = name;
-      startCameos(CALM.least);                             // hush, everyone: someone was picked (cameos.js)
+      startCameos(rivalOf(name));                          // hush, everyone: someone was picked (cameos.js)
       before?.rest();
       cards[name].rest();
     });
@@ -75,11 +75,10 @@ function openPicker() {
   startCameos();
 }
 
-/* The chosen one gets a bright card and dances. If that one has a rival, the rival turns away in a huff. */
+/* The chosen one gets a bright card. If that one has a rival, the rival turns away in a huff (cameos.js). */
 function markPicked() {
   for (const b of $("options").querySelectorAll("button")) {
     b.classList.toggle("on", b.dataset.name === character);
-    b.classList.toggle("huff", b.dataset.name === rivalOf(character));
   }
 }
 

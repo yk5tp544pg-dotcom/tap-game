@@ -1,8 +1,8 @@
 /* ============================================================
    CAMEOS. On the screen where you pick a character, everyone
-   mostly stands still, and now and then one of them does
-   something that is just like them. It is only ever one
-   character at a time, or two who are in it together.
+   takes turns doing something that is just like them. Someone new
+   starts every second or two, and never more than three move at
+   once. In between, each of them gets a good long rest.
 
    They are made of the same moves as the rest of the game
    (acting.js), with the hands and flowers from skits.js.
@@ -12,7 +12,13 @@
    To add one, write it here and put its name in CAMEOS.
    ============================================================ */
 
-const CALM = { first: 1.8, least: 3.2, most: 6 };        // seconds of quiet: before the first one, and between them
+const RHYTHM = {
+  first: .8,                 // seconds before the first one
+  least: 1, most: 2,         // seconds from one start to the next
+  together: 3,               // the most characters moving at once
+  rest: 9,                   // seconds everyone sits still after their turn, at the very least
+  duet: .5,                  // how often the two enemies share a turn, when they are both free
+};
 
 /* Who does what. More than one? They take turns. */
 const CAMEOS = {
@@ -30,8 +36,8 @@ const CAMEOS = {
   goatee:     ["chairWiggle", "shoulderBounce"],
   aussie:     ["duck", "lookAbout"],
 };
-/* For two. The two enemies catch each other looking, and the sweethearts blow a kiss. */
-const CAMEOS_FOR_TWO = [["specs", "jolly", "caughtLooking"], ["specs", "jolly", "caughtLooking"], ["stubble", "redhead", "blowKiss"], ["redhead", "stubble", "blowKiss"]];
+/* For two. The two enemies catch each other looking, and the sweethearts blow a kiss (either one can start). */
+const CAMEOS_FOR_TWO = [["specs", "jolly", "caughtLooking"], ["stubble", "redhead", "blowKiss"], ["redhead", "stubble", "blowKiss"]];
 
 const mitt = (me, kind, x, y, turn = 0, size = 1) => hand(me.who, kind, x, y, turn, size);
 const SMALL_HOP = 4;                                     // so nobody bumps their head on the top of the card
@@ -68,6 +74,11 @@ const CAMEO_MOVES = {
   },
 
   /* ---------- only here ---------- */
+  /* Their rival was picked. Hmph! */
+  async huff(me) {
+    const way = me.who === RIVALS[0] ? -1 : 1, off = t => { me.a.tilt = 12 * way * t; me.a.wide = me.a.tall = 1 - .06 * t; };
+    me.face("away"); await me.go(.3, t => off(smooth(t))); await me.hold(.9); me.face(way < 0 ? "sideR" : "sideL"); await me.hold(.5); me.face("away"); await me.hold(.3); await me.go(.35, t => off(1 - smooth(t)));
+  },
   async bigPose(me) { me.face("content"); await me.go(.3, t => { me.a.tall = 1 + .03 * smooth(t); me.a.tilt = -4 * smooth(t); }); me.face("eyebrow"); await me.hold(1.1); me.face("wink"); await me.hold(.35); me.face("smug"); await me.go(.3, t => { me.a.tall = 1.03 - .03 * smooth(t); me.a.tilt = -4 * (1 - smooth(t)); }); },
   async sassyGlance(me) { me.face("content"); await me.go(.3, t => me.tip(-6 * smooth(t))); me.face("sideL"); await me.hold(.9); me.face("eyebrow"); await me.go(.3, t => me.tip(mix(-6, 7, smooth(t)))); await me.hold(.7); await me.go(.3, t => me.tip(7 * (1 - smooth(t)))); },
   async wave(me) { me.face("friendly"); await me.go(1.8, t => { const up = easeOff(t); me.tip(5 * up); me.show(mitt(me, "mitt", 410, mix(400, 262, up), 24 * wave(t, 4) * up, 1.15 * up)); }); me.show(""); },
@@ -111,15 +122,15 @@ const CAMEO_DUETS = {
     await grump.hold(1); grump.face("glareUp"); await grump.hold(.35); grump.face("away"); await grump.hold(.5);        // one more, just to be sure
     await Promise.all([grump.go(.3, t => grump.tip(9 * (1 - smooth(t)))), him.go(.3, t => him.tip(-9 * (1 - smooth(t))))]);
   },
-  /* It floats off one card and lands on the other */
+  /* It pops at the edge of one card and turns up on the other */
   async blowKiss(me, you) {
     const way = me.toOther, at = x => MIDDLE + way * x;
     atYou(me); await me.hold(.35); atYou(you); await you.hold(.45);
     me.face("kiss"); await me.go(.5, t => me.show(way > 0 ? mitt(me, "mitt", 282, mix(400, 268, smooth(t)), -20, part01(t, 0, .4)) : otherHand(me.who, "mitt", 282, mix(400, 268, smooth(t)), -20, part01(t, 0, .4))));
     me.face("friendly");
-    await me.go(.7, t => me.show((way > 0 ? mitt(me, "mitt", 300, 280, 10, 1 - part01(t, .6, 1)) : otherHand(me.who, "mitt", 300, 280, 10, 1 - part01(t, .6, 1))) + move(heartArt, at(mix(70, 330, t)), 230 - 40 * arc(t), 0, .5 + .5 * part01(t, 0, .4))));
+    await me.go(.7, t => me.show((way > 0 ? mitt(me, "mitt", 300, 280, 10, 1 - part01(t, .6, 1)) : otherHand(me.who, "mitt", 300, 280, 10, 1 - part01(t, .6, 1))) + move(heartArt, at(mix(70, 195, t)), 230 - 40 * arc(t), 0, (.5 + .5 * part01(t, 0, .4)) * (1 - part01(t, .75, 1)))));
     me.show("");
-    await you.go(.7, t => you.show(move(heartArt, at(mix(-330, -60, smooth(t))), 210 + 30 * smooth(t), 0, 1 - part01(t, .8, 1))));
+    await you.go(.7, t => you.show(move(heartArt, at(mix(-195, -60, smooth(t))), 210 + 30 * smooth(t), 0, part01(t, 0, .25) * (1 - part01(t, .8, 1)))));
     you.show(""); you.face("happy"); await Promise.all([hops(you, 2, SMALL_HOP, .22), me.hold(.5)]); await me.hold(.4);
   },
 };
@@ -151,16 +162,31 @@ function cueCard(who, toOther = 1) {
   return me;
 }
 
-const CAMEO_DECK = [...Object.entries(CAMEOS), ...CAMEOS_FOR_TWO];
+/* ---------- Whose turn is it? ----------
+   Like a shuffled pack of cards with everybody in it once. When only a few are left, a new pack goes underneath,
+   so everyone gets just as many turns, but you can never tell who is next. */
+let waiting = [];
+const restedAt = {};                                     // when each of them is ready to go again
+const areaOf = who => CHARACTERS[who].extra || (CHARACTERS[who].star ? "stars" : "second");
+const duetsOf = who => CAMEOS_FOR_TWO.filter(two => two[0] === who || !CAMEOS[who] && two[1] === who);
 
-/* One little moment. The one who was picked is in the running too, but nobody interrupts a huff. */
-async function cameo() {
-  const [who, next, duet] = deal("cameo", CAMEO_DECK);
-  const cast = duet ? [who, next] : [who];
-  if (cast.some(name => cards[name].node.classList.contains("huff"))) return;
+function nextTurn(acting, lastArea) {
+  if (waiting.length < 5) waiting.push(...[...PICK_ORDER].sort(() => Math.random() - .5));
+  const now = performance.now(), free = who => !acting.has(who) && !(restedAt[who] > now), room = RHYTHM.together - acting.size;
+  const ready = waiting.filter(who => free(who) && (CAMEOS[who] || room > 1 && duetsOf(who).some(two => free(two[0]) && free(two[1]))));
+  if (!ready.length || room < 1) return null;
+  const busy = new Set([...acting].map(areaOf).concat(lastArea)), who = ready.find(name => !busy.has(areaOf(name))) || ready[0];       // somewhere else on the screen, if possible
+  const two = room > 1 && duetsOf(who).find(pair => free(pair[0]) && free(pair[1]));
+  const cast = two && (!CAMEOS[who] || Math.random() < RHYTHM.duet) ? two.slice(0, 2) : [who];
+  for (const name of cast) { const at = waiting.indexOf(name); if (at >= 0) waiting.splice(at, 1); }                                   // a turn together counts for both
+  return { cast, duet: cast.length > 1 && two[2] };
+}
+
+async function cameo({ cast, duet }, move) {
+  const [who, next] = cast;
   if (!duet) {
-    const me = cueCard(who);
-    await CAMEO_MOVES[deal("cameo-" + who, next)](me);
+    const offended = rivalOf(character) === who;
+    await CAMEO_MOVES[move || (offended ? deal("offended-" + who, [...CAMEOS[who], "huff"]) : deal("cameo-" + who, CAMEOS[who]))](cueCard(who));
   } else {
     const way = Math.sign(cards[next].node.offsetLeft - cards[who].node.offsetLeft) || 1;
     await CAMEO_DUETS[duet](cueCard(who, way), cueCard(next, -way));
@@ -168,13 +194,23 @@ async function cameo() {
   for (const name of cast) stopActing(cards[name]);
 }
 
-/* Quiet, a cameo, quiet, a cameo... It stops by itself when the screen changes. */
-function startCameos(wait = CALM.first) {
+/* Someone new every second or two. It stops by itself when the screen changes. If somebody's rival was just picked, they get to be offended first */
+function startCameos(offended) {
   stopIdling();
-  const mine = run;
-  idleTimer = setTimeout(async () => {
-    if (mine !== run || $("pick").hidden) return;
-    await cameo();
-    if (mine === run) startCameos(mix(CALM.least, CALM.most, Math.random()));
-  }, wait * 1000);
+  const mine = run, acting = new Set();
+  let lastArea = "", first = offended;
+  const begin = async (turn, move) => {
+    for (const who of turn.cast) { acting.add(who); restedAt[who] = Infinity; }
+    lastArea = areaOf(turn.cast[0]);
+    try { await cameo(turn, move); } finally { for (const who of turn.cast) { acting.delete(who); restedAt[who] = performance.now() + RHYTHM.rest * 1000; } }
+  };
+  for (const who of PICK_ORDER) if (restedAt[who] === Infinity) restedAt[who] = performance.now() + 2000;                              // they were interrupted
+  const tick = () => {
+    if (mine !== run || $("pick").hidden) return stopIdling();
+    const turn = first ? { cast: [first] } : nextTurn(acting, lastArea);
+    if (turn) begin(turn, first && "huff");
+    first = null;
+    idleTimer = setTimeout(tick, (turn ? mix(RHYTHM.least, RHYTHM.most, Math.random()) : .3) * 1000);
+  };
+  idleTimer = setTimeout(tick, RHYTHM.first * 1000);
 }
