@@ -69,7 +69,7 @@ const SIZES = {
   wavy:       { tall: 103,  wide: 98,  head: .62 },
   stubble:    { tall: 105,  wide: 108, head: .6 },
   redhead:    { tall: 96,   wide: 115, head: .66 },
-  goatee:     { tall: 90.2, wide: 101, head: .6 },      // sitting down. Both numbers include the wheelchair. 10% taller than the three small ones
+  goatee:     { tall: 99.2, wide: 111, head: .6 },      // sitting down. Both numbers include the wheelchair, so change them together
   jolly:      { tall: 104,  wide: 108, head: .59 },
   sunglasses: { tall: 100,  wide: 95,  head: .65 },
   mustache:   { tall: 104,  wide: 104, head: .67 },

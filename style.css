@@ -61,6 +61,7 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 #band .left .singer, #band .right .singer { width: var(--backup); height: var(--backup); margin: 0 calc(var(--backup) * -.08) calc(var(--backup) * -.12); }
 .singing #band .singer { animation: none; }
 #band .singer { position: relative; }
+#band .prop { position: absolute; left: 0; top: 0; }
 #band .bonk { position: absolute; left: -10%; top: -26%; width: 120%; height: 70%; opacity: 0; }
 #band svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 #start .huge { width: min(30vw, 16vh, 150px); height: min(30vw, 16vh, 150px); padding: min(5.5vw, 3vh, 27px); }

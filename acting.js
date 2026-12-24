@@ -101,6 +101,26 @@ const TRAIT_MOVES = {
 };
 
 /* ============================================================
+   WHAT'S THIS? The first look at something in the way: stop, look,
+   tilt the head, blink, and glance at you. They keep their own face,
+   with just a hint of what they think of it ("wonder" in personality.js).
+   ============================================================ */
+async function wonder(me) {
+  const { face, tilt } = PERSONALITIES[me.who].wonder, dog = !SIZES[me.who].wide, way = me.a.rolls ? -1 : 1;
+  const tip = (from, to, seconds) => me.go(seconds, t => { const now = mix(from, to, smooth(t)); if (dog) me.a.tilt = now; else tipHead(elementOf(me.a), me.who, now * way); });
+  me.face(dog || me.a.rolls ? "sideR" : "smirk");       // over there. (Most of them look that way already)
+  await me.hold(.2);
+  await tip(0, tilt, .3);
+  await me.hold(.1);
+  const lids = me.part("face").querySelector(".blink");
+  if (lids) { lids.style.animation = "none"; lids.style.opacity = 1; await me.hold(.13); lids.style.opacity = 0; await me.hold(.12); }
+  me.face(face);
+  await me.hold(.45);
+  me.face("stare");                                      // any ideas?
+  await tip(tilt, 0, .3);
+}
+
+/* ============================================================
    WRONG ANSWERS. Always about the object, never about the player,
    and always friendly by the end.
    ============================================================ */
@@ -288,13 +308,14 @@ function stopActing(actor) {
   if (!elementOf(actor).querySelector(".layer-face")) return;       // already gone
   Object.assign(actor, scene.home, { wide: 1, tall: 1, flip: 0 });
   actor.draw();
+  tipHead(elementOf(actor), actor.who, 0);
   relax(actor);
 }
 
 /* Standing around: their own face, and their own little loop */
 function relax(actor) {
   const p = PERSONALITIES[actor.who], el = elementOf(actor);
-  if (actor === friend && friend.stuck) { friend.mood("worried"); friend.face("surprised"); return; }
+  if (actor === friend && friend.stuck) { friend.mood("worried"); friend.pleading(); return; }
   const face = el.querySelector(".layer-face");
   if (face) face.innerHTML = faceLayer(actor.who, looks[actor.who], p.rest.face);
   el.querySelector(".layer-glasses")?.removeAttribute("transform");
@@ -328,7 +349,7 @@ function cue(actor, more = {}) {
     hold(seconds) { return this.go(seconds, () => {}); },
     face(name) {
       if (!scene.live || mine !== run) return;
-      if (actor.rolls && actor === blob) name = name.replace(/[LR]$/, side => FLIPPED[side]);          // he is drawn facing the other way
+      if (actor.rolls) name = name.replace(/[LR]$/, side => FLIPPED[side]);          // he is drawn facing the other way
       const face = el.querySelector(".layer-face");
       if (face) face.innerHTML = faceLayer(who, looks[who], name);
       if (name in EXPRESSIONS && hidesEyes(who, looks[who])) el.querySelector(".layer-glasses").setAttribute("transform", "translate(0,34)");       // a look over the top of the glasses

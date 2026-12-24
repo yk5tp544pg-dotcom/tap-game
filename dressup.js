@@ -68,7 +68,7 @@ function wear(slot, item) {
   saveLook(character);
   markWorn();
   Sound.play(takeOff ? "pop" : "boing");
-  if (takeOff) act(["surprised", .9]); else act(["surprised", .5], ["happy", 1.3]);
+  if (takeOff) act(["eyebrow", .9]); else act(["friendly", .5], ["happy", 1.3]);
 }
 
 function openTab({ name, lists }) {
@@ -87,7 +87,7 @@ function openTab({ name, lists }) {
 }
 
 /* Tapping the blob makes a random sound, with a face to match */
-const SAYING = { heck: ["happy", 1.6], huh: ["surprised", 1.3], uhoh: ["surprised", 1.3], grunt: ["happy", 1.6], yum: ["chewing", 1.8] };
+const SAYING = { heck: ["happy", 1.6], huh: ["puzzled", 1.3], uhoh: ["kind", 1.3], grunt: ["happy", 1.6], yum: ["chewing", 1.8] };
 function doTrick() {
   const word = sayAnything(character);
   if (word === "yum") Sound.play("munch");

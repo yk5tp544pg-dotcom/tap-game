@@ -26,8 +26,6 @@ const NANA_FACES = {
   smirk: c => nanaHead(c) + bigShape(NANA_EYE_L, "#fff4dc", dot(533, 595, 40, TEAL_EYE) + dot(546, 590, 28, INK), 14) + bigShape(NANA_EYE_R, "#fff4dc", dot(792, 602, 46, TEAL_EYE) + dot(808, 596, 33, INK), 14) + nanaLids +
     `<g class="blink">${paint(NANA_EYE_L + NANA_EYE_R, c.skin, `stroke="${c.skin}" stroke-width="30"`)}${nanaShut}</g>` + nanaBrows(0) + nanaSmile + nanaDimples,
   happy: c => nanaHead(c) + nanaArcs + nanaBrows(14) + bigShape("M448,740 C560,796 710,786 815,722 C800,850 722,930 624,926 C530,918 465,830 448,740Z", INK, paint("M520,920 C560,840 690,830 740,880 L700,960 H560Z", "#d2553c") + paint("M430,730 C560,796 710,786 830,712 L795,790 C700,840 560,846 482,812Z", "#fff4dc"), 14) + nanaDimples,
-  surprised: c => nanaHead(c) + bigShape("M490,532 C540,532 568,560 568,600 C568,640 538,664 490,664 C442,664 412,640 412,600 C412,560 442,532 490,532Z", "#fff4dc", dot(490, 600, 36, TEAL_EYE) + dot(490, 600, 24, INK), 16) + bigShape("M738,530 C800,530 838,560 838,605 C838,650 800,678 738,678 C676,678 642,650 642,605 C642,560 676,530 738,530Z", "#fff4dc", dot(738, 604, 40, TEAL_EYE) + dot(738, 604, 27, INK), 16) + nanaBrows(34) +
-    bigShape("M630,762 C685,762 712,798 712,836 C712,880 680,908 630,908 C580,908 548,880 548,836 C548,798 575,762 630,762Z", INK, pupOval(630, 912, 58, 36, "#d2553c"), 14),
   sleepy: c => nanaHead(c) + nanaShut + nanaBrows(-8) + pupOval(630, 820, 40, 38, INK),
   chewing: c => nanaHead(c) + nanaArcs + nanaBrows(8) + `<g class="munchA">${pen("M490,800 C540,840 580,780 630,810 C680,840 720,780 770,795", INK, 22)}</g><g class="munchB">${bigShape("M500,800 C570,775 700,770 760,790 C730,870 550,880 500,800Z", INK, paint("M480,760 H780 V808 H480Z", "#fff4dc"), 16)}</g>`,
 };

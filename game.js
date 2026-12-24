@@ -141,7 +141,7 @@ addEventListener("resize", fitScene);
    The picture never changes. All the feeling comes from moving the
    whole image: these numbers slide, tilt, flip, and squish it. */
 
-const MOOD_FACES = { happy: "happy", worried: "smirk", wow: "surprised", silly: "happy", giggle: "happy", sleepy: "sleepy", eat: "surprised", chew: "chewing", still: "stare" };
+const MOOD_FACES = { happy: "happy", worried: "smirk", wow: "friendly", silly: "happy", giggle: "happy", sleepy: "sleepy", eat: "happy", chew: "chewing", still: "stare" };
 
 const blob = {
   el: "blob", get who() { return character; },
@@ -164,7 +164,9 @@ const blob = {
   /* The layered blob also changes his face. The pictures can't, so they skip this. */
   face(name) { if (canDressUp(this.who)) $(this.el).querySelector(".layer-face").innerHTML = faceLayer(this.who, looks[this.who], name); },
   /* A straight face, looking left (-1), right (1), or at the player (0) */
-  look(way) { this.face(["stareL", "stare", "stareR"][(this.rolls && this.el === "blob" ? -way : way) + 1]); },
+  look(way) { this.face(["stareL", "stare", "stareR"][(this.rolls ? -way : way) + 1]); },
+  /* Stuck, and looking back at whoever is coming to help */
+  pleading() { this.face(this.rolls ? "peekR" : "peekL"); },
   /* Extra room above his head, so things land on top of a hat */
   get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(looks[this.who]) + this.height - 100 : 0; },
   /* How tall this one is, and where the waist and mouth are, so ropes and food go in the right place */
@@ -888,17 +890,14 @@ async function playPart(number) {
     friend.here = friend.stuck = true;
     friend.start(OBSTACLE_X + info.friend[0], info.friend[1]);
     friend.mood("worried");
-    friend.face("surprised");
+    friend.pleading();
   }
 
   blob.start();
-  await blob.hopTo(OBSTACLE_X - info.half - 50);
-  blob.mood("worried");
-  blob.face("surprised");
+  await blob.hopTo(OBSTACLE_X - info.half - (blob.rolls ? 57 : 50));          // the wheelchair needs a little more room
   const reaction = sayFirstLook(character);       // voices.js
   if (info.friend) speak(friend.who, "uhoh", reaction + .15);             // "over here!"
-  await wait(Math.max(.5, reaction));
-  blob.face("smirk");
+  await Promise.all([wait(reaction), perform(blob, wonder)]);             // what's this? (acting.js)
 
   const names = [level.answer, ...level.wrong];
   for (let i = names.length - 1; i > 0; i--) {        // shuffle

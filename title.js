@@ -17,14 +17,16 @@ const LETTERS = {
   s: [34, "M33,-41 Q28,-49 17,-48 Q2,-47 3,-35 Q4,-27 18,-25 Q35,-22 34,-11 Q32,1 16,0 Q4,0 0,-9"],
   "'": [4, "M4,-82 L0,-64"],
 };
-const LETTER_COLORS = [BRAND.grapefruit, BRAND.shortbread, BRAND.ocean];
+/* The four main colors, one for each letter in order. The same color is never next to itself. */
+const LETTER_COLORS = { g: BRAND.grapefruit, s: BRAND.shortbread, p: BRAND.pistachio, o: BRAND.ocean };
+const TITLE_COLORS = { "The": "gso", "Legwee'ers": "opgsopgosp" };
 
 /* Lay out one word, with room between the letters */
 function lettering(word, x, y, size) {
-  let art = "", color = word.length;
+  let art = "", i = 0;
   for (const letter of word) {
     const [width, path] = LETTERS[letter];
-    art += `<g transform="translate(${x},${y}) scale(${size})"><g class="letter">${line(path, SLATE, 31)}${line(path, LETTER_COLORS[color++ % LETTER_COLORS.length], 16)}</g></g>`;
+    art += `<g transform="translate(${x},${y}) scale(${size})"><g class="letter">${line(path, SLATE, 31)}${line(path, LETTER_COLORS[TITLE_COLORS[word][i++]], 16)}</g></g>`;
     x += (width + 31) * size;
   }
   return art;
@@ -65,16 +67,16 @@ function startShow() {
     const beat = (performance.now() - begin) / 1000 / BEAT, bar = Math.floor(beat / 4);
     if (beat > SONG_BEATS + 2) return openPicker();    // the song is over: on to the game
     letters.forEach((el, i) => el.setAttribute("transform", `translate(0,${-13 * Math.max(0, Math.sin(beat * Math.PI - i * .5))})`));
-    crowd.forEach((el, i) => { el.style.transform = danceMove(beat, bar, i); });
+    if (Math.floor(beat) !== lastBeat) measure();      // the phone may have been turned
+    const poses = skitPoses(beat, crowd);              // skits.js
+    crowd.forEach((el, i) => { el.style.transform = danceMove(beat, bar, i, poses[BAND[i]]); dressSet(el, BAND[i], poses[BAND[i]]); });
     const hit = crash(beat);
     bonk.style.opacity = hit < 0 ? 0 : 1 - hit ** 3;
     bonk.style.transform = starBurst(beat, hit);
     if (hit >= 0 && bar !== bonked) { bonked = bar; Sound.play("bop"); }
-    if (Math.floor(beat) !== lastBeat) {               // new faces on every beat
+    if (Math.floor(beat) !== lastBeat) {               // singing faces, on every beat
       lastBeat = Math.floor(beat);
-      measure();                                       // the phone may have been turned
-      const dancing = bar >= 8 && bar < 12;
-      crowd.forEach((el, i) => { el.querySelector(".layer-face").innerHTML = faceLayer(BAND[i], looks[BAND[i]], feudFace(BAND[i], lastBeat) || (dancing || (lastBeat + i) % 2 ? "happy" : "surprised")); });
+      crowd.forEach((el, i) => { if (!poses[BAND[i]]?.face) showFace(el, BAND[i], feudFace(BAND[i], lastBeat) || (bar === 11 || (lastBeat + i) % 2 ? "happy" : "friendly")); });
     }
     requestAnimationFrame(frame);
   })();
@@ -108,28 +110,36 @@ function feudFace(who, beat) {
   if (!FEUD.includes(who)) return null;
   if (!feuding(beat)) return who === FEUD[0] && beat < FIGHT ? "mad" : null;       // glaring until then
   const t = beat % 4, winner = FEUD[stomping(beat) ? 1 : 0];
-  return t < (stomping(beat) ? 2 : 1) ? "mad" : who === winner ? "happy" : "surprised";
+  return t < (stomping(beat) ? 2 : 1) ? "mad" : who === winner ? "happy" : "puzzled";
 }
 
-/* Where each singer is at this moment of the song */
-function danceMove(beat, bar, i) {
+/* Where each singer is at this moment of the song: sideways, up and down, turn, size, squash.
+   Anyone in a skit follows their pose instead, and slides back into the dance at the end of it. */
+function danceMove(beat, bar, i, pose) {
+  let [x, y, turn, size = 1, squash = 1] = danceStep(beat, bar, i), wide = 1;
+  if (pose) {
+    const d = 1 - pose.on;
+    x = x * d + pose.x; y = y * d + pose.y; turn = turn * d + pose.turn; size = mix(size, pose.size, pose.on); squash = mix(squash, pose.squash, pose.on); wide = pose.flip;
+  }
+  return `translate(${x.toFixed(1)}%,${y.toFixed(1)}%) rotate(${turn.toFixed(1)}deg) scale(${(size * (2 - squash) * wide).toFixed(3)},${(size * squash).toFixed(3)})`;
+}
+function danceStep(beat, bar, i) {
   const hop = Math.abs(Math.sin(beat * Math.PI)), sway = Math.sin(beat * Math.PI / 2);
-  const at = (x, y, turn, size = 1, squash = 1) => `translate(${x.toFixed(1)}%,${y.toFixed(1)}%) rotate(${turn.toFixed(1)}deg) scale(${(size * (2 - squash)).toFixed(3)},${(size * squash).toFixed(3)})`;
-  if (beat >= 62) return at(0, -22 * Math.max(0, Math.sin((beat - 62) * Math.PI / 2)), 0, 1.08);             // ta-da!
-  if (feuding(beat) && FEUD.includes(BAND[i])) return at(...feudMove(BAND[i], beat));
+  if (beat >= 62) return [0, -22 * Math.max(0, Math.sin((beat - 62) * Math.PI / 2)), 0, 1.08];             // ta-da!
+  if (feuding(beat) && FEUD.includes(BAND[i])) return feudMove(BAND[i], beat);
   const lively = .55 + .75 * PERSONALITIES[BAND[i]].energy;                                                   // the calm ones hardly bounce
-  if (i >= MAIN_CAST.length) return at(5 * sway, -6 * hop * lively, sway * 9 * lively);                                      // the backup singers sway together
-  if (bar >= 4 && bar < 8) return i === bar - 4 ? at(0, -15 * hop, sway * 10, 1.1) : at(0, -4 * hop, sway * 5, .94);   // each main character gets a turn
-  if (bar === 11) return at(0, -12 * Math.sin((beat % 4) * Math.PI / 4), 360 * smooth(Math.min(1, (beat % 4) / 3)));     // spin!
-  if (bar >= 8 && bar < 12) return at(12 * Math.sin(beat * Math.PI / 2 + i * Math.PI), -7 * hop, 13 * Math.sin(beat * Math.PI));
-  if (bar >= 12) return at(0, -14 * Math.max(0, Math.sin(beat * Math.PI / 2 - i * .8)), sway * 6);            // the wave
-  return at(0, -8 * hop * lively, sway * 7 * lively);
+  if (i >= MAIN_CAST.length) return [5 * sway, -6 * hop * lively, sway * 9 * lively];                                      // the backup singers sway together
+  if (bar < 2) return i === Math.floor(beat / 2) ? [0, -15 * hop, sway * 10, 1.1] : [0, -4 * hop, sway * 5, .94];        // each main character gets a turn
+  if (bar < 11) return [0, -4 * hop * lively, sway * 5 * lively];                                              // quietly now: the others have the stage (skits.js)
+  if (bar === 11) return [0, -12 * Math.sin((beat % 4) * Math.PI / 4), 360 * smooth(Math.min(1, (beat % 4) / 3))];     // spin!
+  return [0, -14 * Math.max(0, Math.sin(beat * Math.PI / 2 - i * .8)), sway * 6];                              // the wave
 }
 
 function endShow() {
   if (!showing) return;
   showing = false;
   Sound.stopTheme();
+  clearSet();                                          // skits.js
 }
 
 onTap($("play"), async () => {

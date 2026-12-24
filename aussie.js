@@ -40,7 +40,6 @@ const ausGrin = pen("M168,144 C174,116 214,114 224,142 M95,132 C98,110 118,108 1
 const AUS_FACES = {
   smirk: c => ausHead(c) + ausEyes() + `<g class="blink">${dot(195, 137, 33, SMOKE)}${pupOval(110, 121, 18, 22, SMOKE)}${ausShut}</g>` + ausNose + pen("M100,190 C112,208 146,212 168,197", INK, 7),
   happy: c => ausHead(c) + ausGrin + ausNose + ausShape("M102,192 C120,206 148,206 168,194 C167,216 150,227 134,225 C116,223 104,208 102,192Z", INK, pupOval(138, 224, 20, 11, "#f07d78"), 6) + pen("M164,196 L172,192", INK, 6),
-  surprised: c => ausHead(c) + ausEyes(4) + ausNose + pupOval(128, 210, 13, 14, INK) + pupOval(129, 218, 9, 5, "#f07d78"),
   sleepy: c => ausHead(c) + ausShut + ausNose + pupOval(126, 208, 8, 7, INK),
   chewing: c => ausHead(c) + ausGrin + ausNose + `<g class="munchA">${pen("M103,202 C114,212 124,198 136,206 C148,214 156,200 168,200", INK, 7)}</g><g class="munchB">${ausShape("M106,202 C124,196 150,196 164,200 C160,222 114,224 106,202Z", INK, pupOval(136, 220, 18, 8, "#f07d78"), 5)}</g>`,
 };

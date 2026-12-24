@@ -48,7 +48,7 @@ const REACTIONS = [
       Sound.play("phone");
       await chat(.8, "listen");
       Sound.talk(character, `${character}-heck`);
-      await chat(.9, "surprised");                       // ...what the heck?!
+      await chat(.9, "puzzled");                       // ...what the heck?!
       blob.tilt = 0;
       blob.draw();
     },
@@ -87,7 +87,7 @@ const REACTIONS = [
       await Promise.all([turnToYou(blob, .7), turnToYou(friend, .7)]);      // ...and then at you
       await wait(1);
       friend.mood("worried");
-      friend.face("surprised");
+      friend.pleading();
     },
   },
   {

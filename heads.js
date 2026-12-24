@@ -16,12 +16,10 @@ function moodsFor({ head, left, right, mouthAt, brows, eyes, lids, mouth, nose =
   const both2 = draw => draw(...left) + draw(...right), [x, y, w] = mouthAt;
   const arcs = both2((a, b, r) => pen(`M${a - r},${b + 7} C${a - r * .6},${b - r * .75} ${a + r * .6},${b - r * .75} ${a + r},${b + 6}`, INK, 7.5)) + lash;
   const shut = both2((a, b, r) => pen(`M${a - r},${b - 2} C${a - r * .5},${b + r * .55} ${a + r * .5},${b + r * .55} ${a + r},${b - 3}`, INK, 7)) + lash;
-  const round = both2((a, b, r) => dot(a, b, r * .98, OFFWHITE, 6.5) + dot(a, b, r * .42, INK));
   const face = (c, art) => fit(head(c) + nose + art + over(c));
   return {
     smirk: c => face(c, eyes(c) + `<g class="blink">${paint(lids, c.skin, `stroke="${c.skin}" stroke-width="8"`)}${shut}</g>` + brows(0) + mouth(c)),
     happy: c => face(c, arcs + brows(4) + piece(`M${x - w},${y - 8} C${x - w / 3},${y + 5} ${x + w / 3},${y + 1} ${x + w},${y - 15} C${x + w},${y + 14} ${x + w / 2},${y + 32} ${x},${y + 32} C${x - w / 2},${y + 32} ${x - w},${y + 14} ${x - w},${y - 8}Z`, INK, pupOval(x, y + 34, w * .5, 15, "#d2553c") + paint(`M${x - w - 4},${y - 14} C${x - w / 3},${y + 5} ${x + w / 3},${y + 1} ${x + w + 4},${y - 20} L${x + w},${y} C${x + w / 3},${y + 14} ${x - w / 3},${y + 16} ${x - w},${y + 4}Z`, OFFWHITE), 6)),
-    surprised: c => face(c, round + lash + brows(13) + piece(`M${x},${y - 14} C${x + 15},${y - 14} ${x + 20},${y - 4} ${x + 20},${y + 6} C${x + 20},${y + 19} ${x + 12},${y + 26} ${x},${y + 26} C${x - 12},${y + 26} ${x - 20},${y + 19} ${x - 20},${y + 6} C${x - 20},${y - 4} ${x - 15},${y - 14} ${x},${y - 14}Z`, INK, pupOval(x, y + 27, 14, 9, "#d2553c"), 5)),
     mad: c => face(c, eyes(c) + tube(`M${left[0] - left[2]},${left[1] - left[2] - 15} L${left[0] + left[2]},${left[1] - left[2] + 2}`, browColor, 9, 12) + tube(`M${right[0] - right[2]},${right[1] - right[2] + 2} L${right[0] + right[2]},${right[1] - right[2] - 15}`, browColor, 9, 12) +
       piece(`M${x - 32},${y + 20} C${x - 28},${y - 12} ${x + 28},${y - 16} ${x + 33},${y + 14} C${x + 14},${y + 6} ${x - 14},${y + 8} ${x - 32},${y + 20}Z`, OFFWHITE, pen(`M${x - 14},${y - 12} V${y + 20} M${x + 2},${y - 14} V${y + 18} M${x + 18},${y - 12} V${y + 18}`, INK, 3.5), 6)),
     sleepy: c => face(c, shut + brows(-2) + pupOval(x, y + 6, 10, 9, INK)),

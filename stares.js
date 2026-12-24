@@ -30,9 +30,14 @@ const EXPRESSIONS = {
   thinking: { look: [.7, -.9],  lids: [.15, .15], brows: [.2, 1],   mouth: "small" },
   down:     { look: [.5, 1],    lids: [.45, .45], brows: [.1, .3],  mouth: "small" },
   puzzled:  { look: [.8, .5],   lids: [.25, .4], brows: [1.1, -.1], mouth: "wavy" },
-  wide:     { look: [0, 0],     lids: [0, 0],    brows: [1.1, 1.1], mouth: "oh" },
+  wide:     { look: [0, 0],     lids: [.12, .12], brows: [1, 1],    mouth: "small" },
   wink:     { look: [.2, 0],    lids: [.12, 1],  brows: [.7, -.1],  mouth: "smug" },
   content:  { look: [0, 0],     lids: [1, 1],    brows: [.2, .2],   mouth: "smile" },
+  aghastL:  { look: [-1, .2],   lids: [.1, .1],  brows: [.8, .8],   worry: 1, mouth: "wavy" },
+  aghastR:  { look: [1, .2],    lids: [.1, .1],  brows: [.8, .8],   worry: 1, mouth: "wavy" },
+  woe:      { look: [0, 0],     lids: [1, 1],    brows: [.7, .7],   worry: 1.2, mouth: "wavy" },
+  whyMe:    { look: [.2, -1],   lids: [.2, .2],  brows: [.7, .7],   worry: 1.1, mouth: "wavy" },
+  kiss:     { look: [0, 0],     lids: [1, 1],    brows: [.4, .4],   mouth: "pucker" },
   sigh:     { look: [0, .9],    lids: [.6, .6],  brows: [.2, .2],   worry: .4, mouth: "small" },
 };
 
@@ -53,7 +58,7 @@ function expressionsFor({ left, right, mouthAt: [mx, my, mw], under = () => "", 
     smile: () => pen(`M${mx - mw * .7},${my - mw * .16} Q${mx},${my + mw * .5} ${mx + mw * .7},${my - mw * .16}`, INK, thick),
     smug:  () => pen(`M${mx - mw * .6},${my + mw * .1} Q${mx + mw * .2},${my + mw * .36} ${mx + mw * .78},${my - mw * .3} M${mx + mw * .62},${my - mw * .38} L${mx + mw * .92},${my - mw * .2}`, INK, thick),
     wavy:  () => pen(`M${mx - mw * .62},${my + mw * .06} q${mw * .2},${-mw * .26} ${mw * .41},0 t${mw * .41},0 t${mw * .41},0`, INK, thick),
-    oh:    () => `<ellipse cx="${mx}" cy="${my + mw * .08}" rx="${mw * .3}" ry="${mw * .36}" fill="${INK}"/>`,
+    pucker: () => pen(`M${mx - mw * .06},${my - mw * .26} q${mw * .34},${mw * .08} 0,${mw * .24} q${mw * .34},${mw * .1} 0,${mw * .26}`, INK, thick),
     grin:  () => solid(`M${mx - mw * .8},${my - mw * .22} Q${mx},${my + mw * .12} ${mx + mw * .8},${my - mw * .22} Q${mx + mw * .5},${my + mw * .68} ${mx},${my + mw * .68} Q${mx - mw * .5},${my + mw * .68} ${mx - mw * .8},${my - mw * .22}Z`, "#fffaf0", { edge: thick }),
   };
   const faces = {};

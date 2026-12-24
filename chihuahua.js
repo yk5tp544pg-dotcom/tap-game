@@ -39,7 +39,6 @@ const pupSmile = pen("M246,700 C300,765 420,762 492,716 M478,708 L510,730", INK,
 const PUP_FACES = {
   smirk: c => pupHead(c) + pupEye() + `<g class="blink">${paint("M448,575 C440,500 490,462 550,466 C620,470 672,520 668,562 C650,640 590,660 535,652 C485,645 455,620 448,575Z M200,508 C200,470 240,455 270,460 C305,464 322,490 318,518 C300,545 215,550 200,508Z", c.skin)}${pupShut}</g>` + pupNose + pupSmile,
   happy: c => pupHead(c) + pupGrin + pupNose + pupShape("M262,704 C330,745 430,742 512,700 C512,770 450,812 382,804 C318,796 272,756 262,704Z", INK, pupOval(400, 795, 72, 42, "#e8705e"), 16) + pen("M500,690 L526,706", INK, 14),
-  surprised: c => pupHead(c) + pupEye(12) + pupNose + pupShape("M362,712 C398,712 418,730 418,756 C418,784 396,800 364,800 C332,800 312,782 312,756 C312,730 330,712 362,712Z", INK, pupOval(366, 800, 40, 24, "#e8705e"), 12),
   sleepy: c => pupHead(c) + pupShut + pupNose + pupOval(362, 752, 26, 24, INK),
   chewing: c => pupHead(c) + pupGrin + pupNose + `<g class="munchA">${pen("M262,728 C300,760 340,716 380,744 C420,770 450,724 494,728", INK, 17)}</g><g class="munchB">${pupShape("M280,728 C330,712 440,712 484,722 C470,790 310,800 280,728Z", INK, pupOval(390, 790, 60, 30, "#e8705e"), 14)}</g>`,
 };

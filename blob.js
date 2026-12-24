@@ -76,11 +76,6 @@ const FACES = {
     `<path d="M146,238 C180,250 246,250 296,232 C294,276 262,304 220,304 C178,304 150,280 146,238Z" fill="${INK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
      <path d="M178,284 C190,268 206,274 220,276 C236,270 252,268 262,280 C250,296 236,299 220,299 C202,299 188,295 178,284Z" fill="#d2553c"/><g transform="translate(0,-5)">${TEETH}</g>${DIMPLES}`,
 
-  surprised: c => pen("M126,152 C142,138 176,138 194,150 M236,148 C254,134 290,134 308,146", INK, 11) +
-    eyeball("M162,166 C188,166 200,180 200,198 C200,216 186,228 162,228 C138,228 124,216 124,198 C124,180 136,166 162,166Z", 164, 198, c, .85) +
-    eyeball("M273,164 C299,164 312,178 312,196 C312,214 298,226 273,226 C249,226 235,214 235,196 C235,178 247,164 273,164Z", 273, 196, c, .85) +
-    `<path d="M219,240 C240,240 250,252 250,269 C250,287 238,298 219,298 C200,298 188,287 188,269 C188,252 198,240 219,240Z" fill="${INK}" stroke="${INK}" stroke-width="5"/>
-     <path d="M199,284 C206,274 232,274 239,284 C234,294 204,294 199,284Z" fill="#d2553c"/><g transform="translate(74,99) scale(.665 .6)">${TEETH}</g>`,
 
   sleepy: c => pen("M128,190 C140,212 182,212 196,190 M238,188 C252,210 296,208 310,186", INK, 11) + `<ellipse cx="219" cy="264" rx="15" ry="17" fill="${INK}"/>`,
 
@@ -129,7 +124,13 @@ function buildOf(who, look = {}) {
     return { head: size, onHead: all, onBody: all };
   }
   const size = height * head / (chin - top), up = height * (1 - head) / (ground - chin), across = wide / 100 * STANDARD_WIDE / (right - left), x = (left + right) / 2;
-  return { head: size, onHead: place(x, chin, size, size, GROUND - height * (1 - head)), onBody: place(x, ground, across, up, GROUND), onChair: place(x, ground, (across + up) / 2, up, GROUND) };
+  const neck = GROUND - height * (1 - head), headAt = place(x, chin, size, size, neck);
+  return { head: size, neck, onHead: art => `<g class="tip">${headAt(art)}</g>`, onBody: place(x, ground, across, up, GROUND), onChair: place(x, ground, (across + up) / 2, up, GROUND) };
+}
+/* Tilts just the head, with the hair, hat, and glasses, from the neck. The dogs tilt all over instead. */
+function tipHead(el, who, degrees) {
+  const { neck } = buildOf(who);
+  for (const part of el.querySelectorAll(".tip")) if (degrees) part.setAttribute("transform", `rotate(${degrees.toFixed(2)} ${MIDDLE} ${neck})`); else part.removeAttribute("transform");
 }
 /* Keeps every black outline the same thickness, however big the drawing under it gets */
 const inkLine = new RegExp(`stroke="${INK}" stroke-width="([\\d.]+)"`, "g");
@@ -163,7 +164,7 @@ function blobArt(character, look, face = "smirk") {
   const FACE = "<!--face-->", faceArt = layer("face", FACE), clothes = onBody(layer("outfit", drawItem(outfit, c.skin))), hairArt = layer("hair", hair);
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
   const art = onBody(layer("shoes", !shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
-    `<g class="layer-body">${up(back)}${c.behind ? onChair(c.behind()) : ""}${c.head ? onBody(solid(TORSO, c.skin)) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>` +
+    `<g class="layer-body">${up(back)}${c.behind ? onChair(c.behind()) : ""}${c.head ? onBody(solid(TORSO, c.skin)) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>${c.rolls ? `<g class="underneath"></g>` : ""}` +
     (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(FACE_PAINT[outfit.shape] ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
      c.hairBehindClothes ? up(hairArt + faceArt) + clothes : clothes + up(faceArt + hairArt)) +
     up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
