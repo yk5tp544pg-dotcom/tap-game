@@ -1,6 +1,6 @@
 /* ============================================================
    THE TITLE SCREEN. "The Legwee'ers" in bouncy letters, with the
-   main characters up front and the extras singing backup behind them.
+   two stars up front, two more behind them, and the extras singing backup.
    Phones only allow sound after a tap, so the first tap on Play
    starts the show. Tap the arrow to skip ahead at any time.
    ============================================================ */
@@ -68,28 +68,13 @@ function startShow() {
       lastBeat = Math.floor(beat);
       measure();                                       // the phone may have been turned
       const dancing = bar >= 8 && bar < 12;
-      crowd.forEach((el, i) => { el.querySelector(".layer-face").innerHTML = faceLayer(BAND[i], looks[BAND[i]], feudFace(BAND[i], lastBeat) || rivalFace(BAND[i], lastBeat) || (dancing || (lastBeat + i) % 2 ? "happy" : "surprised")); });
+      crowd.forEach((el, i) => { el.querySelector(".layer-face").innerHTML = faceLayer(BAND[i], looks[BAND[i]], feudFace(BAND[i], lastBeat) || (dancing || (lastBeat + i) % 2 ? "happy" : "surprised")); });
     }
     requestAnimationFrame(frame);
   })();
 }
 
-/* The two rivals have to sing side by side. They lean away from each other, and every four beats
-   one of them bumps the other. They take turns. */
-const bumping = (who, beat) => RIVALS[Math.floor(beat / 4) % 2] === who;
-function rivalMove(who, beat, hop) {
-  const toward = who === RIVALS[0] ? 1 : -1, moment = beat % 4;
-  if (moment < 2) return [-7 * toward, -4 * hop, -9 * toward];                                             // leaning away
-  if (bumping(who, beat)) { const push = Math.sin((moment - 2) * Math.PI / 2); return [toward * (30 * push - 7), -6 * push, toward * (22 * push - 9)]; }
-  const shove = Math.max(0, Math.sin((moment - 2.5) * Math.PI / 1.5));
-  return [-toward * (7 + 20 * shove), -14 * shove, -toward * (9 + 20 * shove)];                            // bumped!
-}
-function rivalFace(who, beat) {
-  if (!rivalOf(who) || beat >= 62) return null;
-  return beat % 4 < 2 ? "smirk" : bumping(who, beat) ? "happy" : "surprised";
-}
-
-/* The other two can't stand each other at all. They stand one below the other, or side by side when the phone is sideways. They have one fight, near the start of the song:
+/* These two can't stand each other at all. They stand one below the other, or side by side when the phone is sideways. They have one fight, near the start of the song:
    first the one in back jumps on the front one's head, then the front one pops up and sends him flying. After that they sing like everyone else. */
 let apart = { x: 0, y: 88 };
 const FIGHT = 8;                                                         // the beat it starts on. It lasts 8 beats
@@ -126,8 +111,6 @@ function danceMove(beat, bar, i) {
   const at = (x, y, turn, size = 1, squash = 1) => `translate(${x.toFixed(1)}%,${y.toFixed(1)}%) rotate(${turn.toFixed(1)}deg) scale(${(size * (2 - squash)).toFixed(3)},${(size * squash).toFixed(3)})`;
   if (beat >= 62) return at(0, -22 * Math.max(0, Math.sin((beat - 62) * Math.PI / 2)), 0, 1.08);             // ta-da!
   if (feuding(beat) && FEUD.includes(BAND[i])) return at(...feudMove(BAND[i], beat));
-  if (feuding(beat) && rivalOf(BAND[i])) return at(5 * sway, -6 * hop, sway * 9);                          // their break
-  if (rivalOf(BAND[i])) return at(...rivalMove(BAND[i], beat, hop));
   if (i >= MAIN_CAST.length) return at(5 * sway, -6 * hop, sway * 9);                                      // the backup singers sway together
   if (bar >= 4 && bar < 8) return i === bar - 4 ? at(0, -15 * hop, sway * 10, 1.1) : at(0, -4 * hop, sway * 5, .94);   // each main character gets a turn
   if (bar === 11) return at(0, -12 * Math.sin((beat % 4) * Math.PI / 4), 360 * smooth(Math.min(1, (beat % 4) / 3)));     // spin!

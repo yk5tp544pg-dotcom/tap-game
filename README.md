@@ -26,7 +26,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `specs.js` | Draws the blob with clear glasses, and the clothes only he has |
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
 | `dressup.js`, `dressup.css` | The dress-up screen |
-| `progress.js` | The levels and puzzles screens, what is unlocked, and the presents |
+| `progress.js` | The levels and puzzles screens, what is unlocked, and the presents. For now every level is open for testing: change `ALL_LEVELS_OPEN` to `false` here to lock them again |
 | `treats.js` | The ways to eat a treat, and the dances |
 | `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |

@@ -10,7 +10,7 @@
    size    = 1 is normal, smaller is shorter
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
-  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, head: c => solid(LEAFY_HEAD, c.skin), size: .895, hatRoom: look => look.hat ? 15 : -7 },
+  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, head: c => solid(LEAFY_HEAD, c.skin), size: .96, hatRoom: look => look.hat ? 15 : -7 },
 };
 
 /* ---------- Flat cartoon drawing tools ---------- */
@@ -134,15 +134,16 @@ function blobArt(character, look, face = "smirk") {
   }
   const layer = (name, art) => `<g class="layer-${name}">${art}</g>`;
   const hairdo = item("hair"), tuckedBehind = hairdo && DRAWN_BEHIND.has(hairdo.shape);
+  const plump = art => c.plump ? `<g transform="translate(${224 * (1 - c.plump)},0) scale(${c.plump},1)">${art}</g>` : art;      // a wider body, with the same head
   const back = (hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : "") + (tuckedBehind ? drawItem(hairdo) : "");
   /* "head" is a round head with a jaw. It sits a little higher than the body, with everything on it. */
   const up = art => c.head ? `<g transform="translate(0,${-(c.headLift ?? HEAD_LIFT)})">${art}</g>` : art;
-  const clothes = layer("outfit", drawItem(outfit, c.skin)), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
+  const clothes = layer("outfit", plump(drawItem(outfit, c.skin))), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
   const size = c.size || 1;                                   // grows from the feet up
   return `<g transform="translate(${224 * (1 - size)},${505 * (1 - size)}) scale(${size}) translate(0,${shoes && !c.feet ? 0 : 29})">` +
-    layer("shoes", !shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin)) +
-    layer("body", up(back) + (c.head ? solid(TORSO, c.skin) : (c.body || bodyArt)(c))) +
+    layer("shoes", plump(!shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
+    layer("body", up(back) + (c.head ? solid(TORSO, c.skin) : plump((c.body || bodyArt)(c)))) +
     (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(FACE_PAINT[outfit.shape] ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
      c.hairBehindClothes ? hairArt + faceArt + clothes : clothes + faceArt + hairArt) +
     up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +

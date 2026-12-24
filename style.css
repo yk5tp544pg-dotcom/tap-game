@@ -34,16 +34,19 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 #start {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh;
   padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 14px);
-  --singer: min(38vw, 17.5vh, 250px); --backup: min(17.6vw, 11vh, 150px);
+  --singer: min(48vw, 23vh, 330px); --backup: min(17.6vw, 11vh, 150px);
 }
 #title { width: min(94vw, 78vh, 760px); }
 #title svg { width: 100%; height: auto; overflow: visible; }
 #title svg > g { animation: letterin .5s cubic-bezier(.3,1.6,.6,1) backwards; }
 #title svg > g > .letter { animation: none; }
-/* The main characters stand two by two. The extras are smaller, behind them, in a left group and a right group. */
+/* The two stars stand in front. Two more peek out from behind them, and the extras are the smallest, in the back, in a left group and a right group. */
 #band { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; column-gap: 5vw; }
 #band .group { display: flex; flex-wrap: wrap; justify-content: center; }
-#band .main { grid-column: 1 / 3; grid-row: 2; z-index: 1; width: calc(var(--singer) * 2 + 4vw); gap: 1vh 1.5vw; }
+#band .stars, #band .second { grid-column: 1 / 3; grid-row: 2; flex-wrap: nowrap; }
+#band .stars { z-index: 2; margin-top: calc(var(--singer) * .47); gap: 1vw; }
+#band .second { z-index: 1; }
+#band .second .singer { width: calc(var(--singer) * .76); height: calc(var(--singer) * .76); }
 #band .left { width: calc(var(--backup) * 2.55); }
 /* Two on top and three below. The first one starts half a space in. */
 #band .right { display: grid; grid-template-columns: repeat(6, calc(var(--backup) * .42)); justify-items: center; }
@@ -66,13 +69,14 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(4vh, 34px);
   padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);
 }
-/* The main characters are big. The extras are on two cards below them, one for each group. */
+/* The two stars are the biggest, then the next two. The extras are on two cards below them, one for each group. */
 #options {
   display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 18px 8px;
-  --mini: min(calc((100vw - 92px) / 4), 8.4vh, 128px); --opt: min(43vw, calc((100vh - 286px - var(--mini) * 3) / 2), 260px);
+  --mini: min(calc((100vw - 92px) / 4), 8.4vh, 128px); --opt: min(43vw, calc((100vh - 286px - var(--mini) * 3) / 1.72), 280px);
 }
 #options .group { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-#options .main { grid-column: 1 / 3; width: calc(var(--opt) * 2 + 16px); gap: 14px; }
+#options .stars, #options .second { grid-column: 1 / 3; flex-wrap: nowrap; gap: 14px; }
+#options .second button { width: calc(var(--opt) * .72); height: calc(var(--opt) * .72); }
 #options .left, #options .right { padding: 7px 6px 11px; border: 4px solid var(--ink); border-radius: 24px; background: #6fbba6; box-sizing: content-box; }
 #options .right { background: #f3a65a; }
 #options .left, #options .right { width: calc(var(--mini) * 2 + 6px); }
@@ -161,10 +165,11 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 
 /* Turned sideways: characters in one row */
 @media (orientation: landscape) {
-  #start { gap: 4vh; --singer: min(18vw, 34vh, 270px); --backup: min(8vw, 25vh, 150px); padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
+  #start { gap: 4vh; --singer: min(21vw, 41vh, 310px); --backup: min(8vw, 25vh, 150px); padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
   #title { width: min(74vw, 108vh, 900px); }
   #band { margin-right: min(20vw, 26vh, 150px); column-gap: 3.5vw; }
-  #band .main { width: auto; flex-wrap: nowrap; gap: .6vw; }
+  #band .stars { margin-top: 0; gap: 0; }
+  #band .second { align-self: end; gap: calc(var(--singer) * 1.6); margin-bottom: calc(var(--singer) * .1); }           /* one on each side of the stars */
   #band .left, #band .right { display: flex; width: auto; flex-wrap: nowrap; margin-bottom: calc(var(--backup) * -.2); }                    /* they peek out between the others */
   #band .right .singer:nth-child(3), #band .right .singer:nth-child(4) { order: 1; }                    /* so the two enemies are still next to each other */
   #start #play { position: absolute; right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 22px); margin: 0; }
@@ -173,9 +178,11 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
   #pick { flex-direction: row; gap: 20px; }
   #options {
     gap: 10px 16px;
-    --mini: min(calc((100vh - 118px) / 4), calc((86vw - 150px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 7), 150px); --opt: calc(var(--mini) * 1.9 + 18px);
+    --mini: min(calc((100vh - 118px) / 4), calc((86vw - 150px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 7.6), 150px); --opt: calc(var(--mini) * 2.05 + 18px);
   }
-  #options .main { grid-column: 1; grid-row: 1 / 3; }
+  #options .stars, #options .second { grid-column: 1; align-self: center; }
+  #options .stars { grid-row: 1; }
+  #options .second { grid-row: 2; }
   #options .left, #options .right { grid-column: 2; }
   #options .left, #options .right { width: calc(var(--mini) * 3 + 12px); }
   #options .right { display: grid; grid-template-columns: repeat(6, calc(var(--mini) / 2 - 3px)); }

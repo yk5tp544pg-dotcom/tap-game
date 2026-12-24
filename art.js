@@ -12,11 +12,12 @@
            (left, top, right, bottom), so its feet touch the ground */
 
 const CHARACTERS = {
-  shaggy:     { file: "blob-shaggy.png",     size: [441, 462], edges: [14, 14, 427, 447] },
+  shaggy:     { star: true, file: "blob-shaggy.png",     size: [441, 462], edges: [14, 14, 427, 447] },
+  chihuahua:  { star: true },                  // drawn in layers only, so there is no picture file
   sunglasses: { file: "blob-sunglasses.png", size: [500, 524], edges: [14, 14, 486, 510] },
   mustache:   { file: "blob-mustache.png",   size: [503, 532], edges: [14, 14, 489, 518] },
-  chihuahua:  {},                              // drawn in layers only, so there is no picture file
-  /* "extra" characters are smaller on the title and picking screens. They can still do everything.
+  /* The "star" characters are the biggest and stand in front. The two after them stand behind the stars.
+     "extra" characters are the smallest, in the back. Everyone can still do everything.
      They stand in two groups, "left" and "right", in the order listed here. */
   curly:      { extra: "left", file: "blob-curly.png", size: [562, 530], edges: [14, 14, 548, 516] },
   beard:      { extra: "left" },
@@ -25,21 +26,21 @@ const CHARACTERS = {
   stubble:    { extra: "left" },
   redhead:    { extra: "left" },
   catglasses: { extra: "right" },
-  jolly:      { extra: "right" },
+  specs:      { extra: "right" },
   goatee:     { extra: "right" },
   aussie:     { extra: "right" },
-  specs:      { extra: "right" },               // stands below or beside "jolly" for the title gag
+  jolly:      { extra: "right" },               // stands below or beside "specs" for the title gag
 };
 const EVERYONE = Object.keys(CHARACTERS), MAIN_CAST = EVERYONE.filter(who => !CHARACTERS[who].extra), EXTRAS = EVERYONE.filter(who => CHARACTERS[who].extra);
 
-/* These two are always side by side, and always annoyed about it */
+/* These two are always annoyed with each other */
 const RIVALS = ["catglasses", "jolly"];
 /* And these two really can't stand each other. The first one stands below or beside the second (see title.js). */
-const FEUD = ["specs", "jolly"];
+const FEUD = ["jolly", "specs"];
 const rivalOf = who => RIVALS.includes(who) ? RIVALS.find(other => other !== who) : null;
 
-/* The cast in its groups: the main characters, then the extras on the left and on the right */
-const groupedCast = draw => [["main", MAIN_CAST], ...["left", "right"].map(side => [side, EXTRAS.filter(who => CHARACTERS[who].extra === side)])]
+/* The cast in its groups: the stars, the two behind them, then the extras on the left and on the right */
+const groupedCast = draw => [["stars", MAIN_CAST.filter(who => CHARACTERS[who].star)], ["second", MAIN_CAST.filter(who => !CHARACTERS[who].star)], ...["left", "right"].map(side => [side, EXTRAS.filter(who => CHARACTERS[who].extra === side)])]
   .map(([group, cast]) => `<div class="group ${group}">${cast.map(draw).join("")}</div>`).join("");
 const TALL = 92;                               // character height in the puzzle scene
 

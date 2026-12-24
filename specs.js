@@ -17,7 +17,7 @@ const specsHair = () => onBell(
   pen("M279,100 C284,108 284,114 283,119 M281,123 C277,130 279,134 281,137 M281,138 C273,144 274,154 279,160", INK, 5) + pen("M285,94 L296,104 M291,118 L297,125 M294,130 L297,135 M291,142 L296,147 M270,72 L282,78", "#b9b4ae", 3));
 
 addBell("specs", {
-  skin: "#a9aadb", size: 1, hatRoom: 4, hair: specsHair,
+  skin: "#a9aadb", size: 1.02, hatRoom: 4, hair: specsHair,
   faces: {
     left: [138, 167, 22], right: [204, 167, 22], mouthAt: [184, 214, 36], nose: smallNose(172, 199, .72, "#5f5fa3"), lids: SPECS_L + SPECS_R, browColor: COTTON,
     head: c => piece("M100,154 C84,148 69,158 68,175 C68,193 82,204 98,199Z", c.skin, "", 8) + pen("M133,70 C112,92 102,120 101,150 C100,165 96,180 95,195 C94,236 130,267 196,267 C268,267 298,232 295,192", INK, 17) +

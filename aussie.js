@@ -51,7 +51,7 @@ const ausTufts = () => onAus(
   paint("M145,40 C154,30 170,30 183,38 L178,22 C192,14 212,26 222,40 L236,48 L224,58 H158Z", FLUFF) + pen("M145,39 C154,30 170,30 183,37 C183,31 180,27 178,21 C194,14 212,26 223,40 L237,45", INK, 9));
 
 CHARACTER_LAYERS.aussie = {
-  skin: FLUFF, hair: (color, hat) => hat ? "" : ausTufts(),
+  skin: FLUFF, size: 1.05, hair: (color, hat) => hat ? "" : ausTufts(),
   body: c => onAus(ausBody(c)),
   feet: () => onAus(AUS_PAWS.map(d => ausShape(d, FLUFF)).join("")),
   faces: AUS_FACES, fitFace: onAus,

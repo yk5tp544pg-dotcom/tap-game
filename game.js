@@ -54,7 +54,7 @@ function openPicker() {
   show("pick");
   $("options").innerHTML = groupedCast(() => "");
   for (const name of EVERYONE) {
-    addButton($("options").querySelector("." + (CHARACTERS[name].extra || "main")), name, characterPicture(name), () => {
+    addButton($("options").querySelector("." + (CHARACTERS[name].extra || (CHARACTERS[name].star ? "stars" : "second"))), name, characterPicture(name), () => {
       character = name;
       saveCharacter();
       Sound.play("boing");
@@ -670,28 +670,36 @@ const SOLVE = {
   },
 
   async mud(prop) {
-    const pull = () => { rope.innerHTML = tube(`M${blob.x + 26},-34 Q${(blob.x + friend.x) / 2},${-20 - slack} ${friend.x - 20},${friend.y - 44}`, TAN, 5, 6); };
-    let slack = -30;
-    await prop.move({ x: OBSTACLE_X, y: -24, size: .8, turn: 360 }, .8, 90);
-    const rope = addEffect("");
+    /* The rope comes down from the sky and splits in two behind the friend, like a swing, and the loop goes around their middle */
+    const drawRope = (up = 0) => {
+      const x = friend.x, y = friend.y - 34 - up, twists = 'stroke-dasharray="2 9"';
+      const down = `M${x - 35},${y - 3} L${x},${y - 118} V${y - 900} M${x},${y - 118} L${x + 35},${y - 3}`, loop = `M${x - 35},${y - 3} Q${x},${y + 13} ${x + 35},${y - 3}`;
+      behind.innerHTML = tube(down, TAN, 4, 5) + pen(down, BROWN, 4, twists) + tube(`M${x - 35},${y - 3} Q${x},${y - 14} ${x + 35},${y - 3}`, TAN, 4, 5) + dot(x, y - 118, 6, TAN, 3);
+      around.innerHTML = up ? "" : `<g transform="rotate(${friend.tilt} ${x} ${friend.y})">${tube(loop, TAN, 4, 5)}${pen(loop, BROWN, 4, twists)}</g>`;
+    };
+    await prop.move({ x: OBSTACLE_X - 70, y: -130, size: .8, turn: 180 }, .5, 30);
+    await prop.move({ x: OBSTACLE_X, y: -560, turn: 540 }, .5);                       // up, up, and away
     prop.el.remove();
-    pull();
-    const home = blob.x;
+    const behind = addEffect(""), around = addEffect("");
+    $("friend").before(behind);
+    await animate(.45, t => drawRope(420 * (1 - smooth(t)) + .01));                   // and down comes the loop
+    drawRope();
+    Sound.play("pop");
     for (let i = 0; i < 3; i++) {                      // heave... ho!
       Sound.play("creak");
-      await animate(.5, t => { slack = -30 + 36 * smooth(t); blob.x = home - 12 * arc(t); blob.tilt = -14 * arc(t); friend.y = 26 - i * 6 - 9 * arc(t); friend.tilt = Math.sin(t * 30) * 5; blob.draw(); friend.draw(); pull(); });
+      await animate(.5, t => { blob.y = -16 * arc(t); friend.y = 26 - i * 6 - 6 * smooth(t) - 5 * arc(t); friend.tilt = Math.sin(t * 30) * 4 * (1 - t); blob.draw(); friend.draw(); drawRope(); });
     }
-    rope.remove();
-    Object.assign(blob, { x: home, tilt: 0 });
+    blob.y = 0;
     blob.draw();
     Sound.play("pop");
     burst(OBSTACLE_X, 0, 16, ["#7a4a2a", "#a87a50"], { fast: 110, fall: 320, seconds: .8 });
     friend.mood("wow");
     $("front").innerHTML = "";                         // out in front of the mud now
-    await animate(.7, t => {
-      friend.x = mix(OBSTACLE_X, OBSTACLE_X - 34, t); friend.y = 14 * (1 - t) - 90 * arc(t); friend.tilt = -360 * smooth(t); friend.draw();
+    await animate(1.1, t => {                          // up out of the mud, over, and down
+      friend.x = mix(OBSTACLE_X, OBSTACLE_X - 34, smooth(t)); friend.y = 8 * (1 - t) - 80 * arc(t); friend.tilt = 9 * Math.sin(t * Math.PI * 2); friend.draw(); drawRope();
       part$("pool").setAttribute("transform", `scale(${1 - smooth(t)})`);
     });
+    animate(.4, t => drawRope(500 * t + .01)).then(() => { behind.remove(); around.remove(); });      // the rope goes home
     Object.assign(friend, { y: 0, tilt: 0 });
     Sound.play("boing");
     await friend.squish();

@@ -49,7 +49,9 @@ function saveProgress() {
 /* ---------- Rules ---------- */
 
 const owns = (who, slot, name) => slot === "mustache" || progress.own[who].includes(slot + ":" + name);
-const isOpen = puzzle => puzzle <= progress.solved;
+/* While the game is being built, every puzzle is open for testing. Change true to false to lock them again. */
+const ALL_LEVELS_OPEN = true;
+const isOpen = puzzle => ALL_LEVELS_OPEN || puzzle <= progress.solved;
 const levelOf = puzzle => Math.floor(puzzle / PUZZLES_PER_LEVEL);
 const levelCount = Math.ceil(LEVELS.length / PUZZLES_PER_LEVEL);
 const puzzlesIn = level => LEVELS.map((_, i) => i).filter(i => levelOf(i) === level);
@@ -59,7 +61,7 @@ const presentReady = level => starsIn(level) >= puzzlesIn(level).length;
 function markSolved(puzzle) {
   const stars = progress.stars[levelOf(puzzle)] ||= [];
   if (!stars.includes(puzzle)) stars.push(puzzle);
-  progress.solved = Math.max(progress.solved, puzzle + 1);
+  if (puzzle === progress.solved) progress.solved++;           // only in order, so jumping ahead to test does not unlock anything for good
   saveProgress();
 }
 
