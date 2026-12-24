@@ -2,14 +2,24 @@
 
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
 Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
-the one object (of three) that solves the problem. Solving puzzles opens more of them, and finishing
-a level wins a new outfit. There are 11 levels. Each character has 9 outfits to win, and after that the presents hold outfits for the other characters. Many puzzles have two, three, or four parts, and each level ends by rescuing a friend.
+the one object that solves the problem. Solving puzzles opens more of them, and finishing
+a level wins a new outfit. There are 9 levels, and each character has 9 outfits to win.
+
+Every level has a theme (outdoors, house, beach, farm, carnival, snow, treasure, spooky, space) and the same five puzzles:
+
+| Puzzle | What is in the way | Choices |
+| --- | --- | --- |
+| 1 | One thing | 3 objects |
+| 2 | Two things | 3 objects, then 3 objects and a character to call over |
+| 3 | Two things | 3 objects each |
+| 4 | Three things | 3 objects, then 3 objects and a character, then 4 objects |
+| 5 | One thing, then a friend to rescue | 4 objects, then 3 objects |
 
 Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 
 | File | What it does |
 | --- | --- |
-| `levels.js` | The list of puzzles. **Edit this one to add puzzles. Every 5 make a level.** |
+| `levels.js` | The plan every level follows, the nine themes, and their puzzles. **Edit this one to change what is in a level, its backgrounds, its treats, or its outfits.** |
 | `wardrobe.js` | The list of outfits, hats, and shoes. **Edit this one to add clothes.** |
 | `index.html` | The page itself: the six screens and their buttons |
 | `style.css` | Sizes, colors, and layout of the screens |
@@ -36,7 +46,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
 | `skits.js` | The little moments during the title song: the kiss, the flower, the cool guys, and so on, with the beat each one starts on |
 | `cameos.js` | The little surprises on the pick-a-character screen, who does which one, and how long the quiet lasts in between |
-| `helpers.js` | The fourth choice: **who helps and who doesn't**, how many puzzles have one, what each character does, and where the choices go in the tray |
+| `helpers.js` | The fourth choice: **who helps and who doesn't**, what each character does, and where the choices go in the tray |
 | `theme.js` | **Every main color**: the six brand colors, the four skin colors and who has which, everyone's height and width, the paint box, and the sky, hills, and ground of each place |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |

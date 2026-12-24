@@ -1,6 +1,6 @@
 /* ============================================================
-   HELPERS. Now and then there is a fourth choice: a character who
-   can be called over to help. Some of them really do help. The
+   HELPERS. Twice in every level there is one more choice: a character who
+   can be called over to help (LEVEL_PLAN in levels.js says where). Some of them really do help. The
    others make a big fuss, and then you just try again.
 
    The same few steps work for every obstacle:
@@ -11,9 +11,6 @@
         They never change the obstacle, so there is nothing to put back
    This file also decides where every choice goes in the tray.
    ============================================================ */
-
-/* How many puzzles have a fourth choice: 2 out of every 9 is about 22% */
-const FOURTH_CHOICE = { puzzles: 2, outOf: 9 };
 
 /* What each character does when they are called over. They always do the same thing, whatever is in the way.
      acts    helpful: moves from acting.js and cameos.js, one after another
@@ -56,21 +53,23 @@ function dealFrom(name, full, { fits = () => true, most = 1 } = {}) {
   const card = pick(ready().length ? ready() : left.filter(fits));
   left.splice(left.indexOf(card), 1);
   packs[name] = { left, last: [...last, card].slice(-most) };
-  try { localStorage.setItem(PACKS_SAVE, JSON.stringify(packs)); } catch (e) { /* private browsing */ }
+  savePacks();
   return card;
+}
+function savePacks() {
+  try { localStorage.setItem(PACKS_SAVE, JSON.stringify(packs)); } catch (e) { /* private browsing */ }
 }
 
 /* ---------- The tray ---------- */
 
-/* Which part of this puzzle has a fourth choice? Most puzzles have none (-1). */
-function helpComesIn(parts) {
-  const { puzzles, outOf } = FOURTH_CHOICE;
-  return dealFrom("fourth", [...Array(outOf)].map((_, i) => i < puzzles ? "yes" : "no"), { most: outOf }) === "yes" ? Math.floor(Math.random() * parts) : -1;
-}
-
-/* Everyone gets a turn, but never whoever is playing, or a friend who is stuck */
-function whoCanHelp(stuck) {
-  return dealFrom("helper", Object.keys(HELPERS), { fits: who => who !== character && who !== stuck });
+/* Everyone gets a turn, but never whoever is playing, and never the same one twice in a level */
+function whoCanHelp(puzzle) {
+  const called = packs.called && typeof packs.called === "object" ? packs.called : {};       // who was there in each puzzle last time
+  const already = puzzlesIn(levelOf(puzzle)).filter(i => i !== puzzle).map(i => called[i]);
+  const who = dealFrom("helper", Object.keys(HELPERS), { fits: name => name !== character && !already.includes(name) });
+  packs.called = { ...called, [puzzle]: who };
+  savePacks();
+  return who;
 }
 
 /* The right answer visits every spot equally often, and never the same one more than twice in a row. The rest are shuffled into the other spots.

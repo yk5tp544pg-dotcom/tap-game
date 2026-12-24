@@ -879,17 +879,19 @@ const SILLY = {
 
 /* ---------- Playing a level ---------- */
 
-let levelNumber = 0, partNow = "", misses = 0, busy = true, helpIn = -1;
+let levelNumber = 0, partNow = "", misses = 0, busy = true;
 
-const playLevel = number => { levelNumber = number; helpIn = helpComesIn(partsOf(LEVELS[number]).length); return playPart(0); };      // helpers.js
+const playLevel = number => { levelNumber = number; return playPart(0); };
 
-/* Some puzzles have one part. Longer ones have signs pointing on to the treat. */
+/* Every level's first puzzle has one part. Longer ones have signs pointing on to the treat. */
 async function playPart(number) {
   misses = 0;
   busy = true;
   const parts = partsOf(LEVELS[levelNumber]), level = { ...parts[number], more: number + 1 < parts.length ? number + 1 : 0 };
   const info = obstacleInfo(level.obstacle);
-  setScene(level.place, number === helpIn ? 4 : 3);
+  level.helper = level.canCall && !info.friend ? whoCanHelp(levelNumber) : null;       // helpers.js. Never when a friend is stuck
+  const others = level.helper ? [...level.wrong, level.helper] : level.wrong;
+  setScene(level.place, others.length + 1);
   partNow = level.obstacle;
   $("obstacle").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.art()}</g>`;
   $("front").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.front()}</g>`;
@@ -902,7 +904,6 @@ async function playPart(number) {
     friend.mood("worried");
     friend.pleading();
   }
-  level.helper = number === helpIn ? whoCanHelp(info.friend && friend.who) : null;
 
   blob.start();
   await blob.hopTo(OBSTACLE_X - info.half - (blob.rolls ? 57 : 50));          // the wheelchair needs a little more room
@@ -911,7 +912,7 @@ async function playPart(number) {
   await Promise.all([wait(reaction), perform(blob, wonder)]);             // what's this? (acting.js)
 
   /* They stay where they are until the puzzle is solved */
-  for (const name of arrange(level.answer, level.helper ? [...level.wrong, level.helper] : level.wrong)) {
+  for (const name of arrange(level.answer, others)) {
     const b = addButton($("tray"), name, name === level.helper ? homePicture(name) : itemPicture(name), () => choose(level, name, b));
   }
   busy = false;

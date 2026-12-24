@@ -17,6 +17,9 @@ const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sun
    stars   the puzzles solved in each level since its last present
    own     each character's clothes, such as "hat:helmet" */
 
+const levelOf = puzzle => Math.floor(puzzle / PUZZLES_PER_LEVEL);
+const levelCount = Math.ceil(LEVELS.length / PUZZLES_PER_LEVEL);
+
 const PROGRESS_SAVE = "snack-blob-progress";
 const progress = { solved: 0, stars: {}, own: {} };
 
@@ -32,7 +35,15 @@ const wearing = look => Object.keys(look).filter(slot => look[slot]).map(slot =>
   try { saved = JSON.parse(localStorage.getItem(PROGRESS_SAVE)); } catch (e) { /* nothing saved yet */ }
   if (saved && typeof saved === "object") {
     progress.solved = Math.max(0, Math.min(LEVELS.length, Math.floor(saved.solved) || 0));
-    for (const i in saved.stars) if (Array.isArray(saved.stars[i])) progress.stars[i] = saved.stars[i].filter(n => n >= 0 && n < LEVELS.length);
+    const extra = [];                                // there used to be more levels. Their stars move to the first puzzles without one
+    for (const i in saved.stars) if (Array.isArray(saved.stars[i])) {
+      if (i < levelCount) progress.stars[i] = saved.stars[i].filter(n => levelOf(n) === +i);
+      else extra.push(...saved.stars[i]);
+    }
+    for (let i = 0; i < LEVELS.length && extra.length; i++) {
+      const stars = progress.stars[levelOf(i)] ||= [];
+      if (!stars.includes(i)) { stars.push(i); extra.pop(); }
+    }
   }
   for (const who in WARDROBE) {
     const start = piecesOf(who, findItem(who, "outfit", START_OUTFIT[who]));
@@ -52,8 +63,6 @@ const owns = (who, slot, name) => slot === "mustache" || progress.own[who].inclu
 /* While the game is being built, every puzzle is open for testing. Change true to false to lock them again. */
 const ALL_LEVELS_OPEN = true;
 const isOpen = puzzle => ALL_LEVELS_OPEN || puzzle <= progress.solved;
-const levelOf = puzzle => Math.floor(puzzle / PUZZLES_PER_LEVEL);
-const levelCount = Math.ceil(LEVELS.length / PUZZLES_PER_LEVEL);
 const puzzlesIn = level => LEVELS.map((_, i) => i).filter(i => levelOf(i) === level);
 const starsIn = level => (progress.stars[level] || []).length;
 const presentReady = level => starsIn(level) >= puzzlesIn(level).length;
@@ -75,14 +84,13 @@ function friendFor(puzzle) {
   const level = Math.max(0, levelOf(puzzle)), rival = rivalOf(character), start = EVERYONE.indexOf(character) * 2 % EXTRAS.length;
   const friends = [...MAIN_CAST, ...EXTRAS.slice(start), ...EXTRAS.slice(0, start)].filter(who => who !== character && who !== rival);
   if (rival) friends.splice(levelCount - 1, 0, rival);
-  const early = puzzlesIn(level).at(-1) !== puzzle ? 3 : 0;                      // a level with two rescues has two different friends
-  const friend = friends[(level + early) % friends.length];
+  const friend = friends[level % friends.length];
   const upTree = CHARACTER_LAYERS[friend].rolls && partsOf(LEVELS[puzzle]).some(part => part.obstacle === "tree");      // no wheelchairs up trees
   return upTree ? friends[(level + 2) % friends.length] : friend;
 }
 
-/* Every level has its own outfit for each character: level 1 has the first one to win, and so on */
-const outfitFor = level => WARDROBE[character].outfit.filter(o => o.name !== START_OUTFIT[character])[level];
+/* Every level has its own outfit for each character: the one its theme asks for (levels.js), or level 1 has the first one to win, and so on */
+const outfitFor = level => findItem(character, "outfit", THEMES[level]?.outfits?.[character]) || WARDROBE[character].outfit.filter(o => o.name !== START_OUTFIT[character])[level];
 
 /* What a level's present holds. Won that one already? Then the next one for whoever is playing, then for the others. */
 function nextPrize(level) {
