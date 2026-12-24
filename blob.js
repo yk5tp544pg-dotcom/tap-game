@@ -6,7 +6,7 @@
    ============================================================ */
 
 /* A character = colors + hair. The others are added in mustache.js, sunglasses.js,
-   curly.js, chihuahua.js, goatee.js, catglasses.js, and heads.js.
+   curly.js, chihuahua.js, goatee.js, catglasses.js, heads.js, and specs.js.
    size    = 1 is normal, smaller is shorter
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {

@@ -1,8 +1,8 @@
 /* ============================================================
-   THE BELL-SHAPED BLOBS. Six characters share this one body, so
+   THE BELL-SHAPED BLOBS. Seven characters share this one body, so
    they share a clothes kit too: shirts, suits, jackets, and tees
    that change color, pattern, and picture. Their heads are in
-   heads.js, and their clothes are listed in wardrobe.js.
+   heads.js and specs.js, and their clothes are listed in wardrobe.js.
    Uses the drawing tools from blob.js and goatee.js.
    ============================================================ */
 
@@ -126,7 +126,7 @@ Object.assign(SHAPES, {
     const plain = collarColor !== main;
     return onBell(piece(BELL, main, pattern, 8) + neckGap(item.under || skin) + (item.polo ? piece("M181,300 H215 V372 H181Z", item.placketColor || main, "", 6) : item.pattern && item.collarPattern !== false ? pen("M182,312 V404 M214,312 V404", INK, 6) : placket(main)) +
       (edge && !item.polo ? pen("M187,318 V402", edge, 5) : "") + buttonsDown(item.polo ? [322, 350] : buttons, button) +
-      (pockets === "flaps" ? chestPocket(74, 318, main, { stud: button }) + chestPocket(256, 318, main, { stud: button }) : pockets === "big" ? chestPocket(74, 312, main, { stud: button, tall: 70 }) + chestPocket(256, 312, main, { stud: button, tall: 70 }) :
+      (pockets === "flaps" ? chestPocket(74, 318, main, { stud: button }) + chestPocket(256, 318, main, { stud: button }) : pockets === "big" ? [74, 256].map(x => chestPocket(x, 312, main, { stud: button, tall: item.tall || 70 })).join("") :
         pockets === "one" ? piece("M246,316 H306 V350 Q304,374 276,375 Q248,374 246,350Z", main, pattern + (edge ? pen("M246,316 H306 V350 Q304,374 276,375 Q248,374 246,350Z", edge, 17) : pen("M246,336 H306", INK, 5)), 6) + (edge ? "" : dot(276, 334, 5, button, 4)) : "") +
       collarOf(collar, collarColor, edge, plain ? "" : pattern) + (item.studs ? dot(130, 284, 4.5, OFFWHITE, 3.5) + dot(264, 284, 4.5, OFFWHITE, 3.5) : "") +
       (badge ? pen("M256,316 L306,352 M314,316 L264,352", OFFWHITE, 5) + pen("M258,350 Q262,360 274,354 M312,350 Q308,360 296,354", OFFWHITE, 9) + dot(285, 320, 13, OFFWHITE, 5) : "") +
@@ -155,11 +155,12 @@ Object.assign(SHAPES, {
   },
 
   /* Zip-up jackets */
-  bellzip: ({ main, trim, edge, under = OFFWHITE, stripe, arms, slits, hood, lining, zip = OFFWHITE }, skin) => onBell(
-    piece(BELL, main, (stripe ? [330, 348].map(y => pen(`M10,${y - 18} C80,${y - 26} 120,${y + 4} 197,${y + 4} C274,${y + 4} 314,${y - 26} 384,${y - 18}`, stripe, 6)).join("") : "") + (arms ? twoSided(pen("M96,292 C66,322 54,350 62,398", arms, 9)) : ""), 8) + neckGap(under === "skin" ? skin : under) +
+  bellzip: ({ main, trim, edge, under = OFFWHITE, stripe, arms, slits, hood, lining, zip = OFFWHITE, yoke, collar = main, puffy, half, logo }, skin) => onBell(
+    piece(BELL, main, (stripe ? [330, 348].map(y => pen(`M10,${y - 18} C80,${y - 26} 120,${y + 4} 197,${y + 4} C274,${y + 4} 314,${y - 26} 384,${y - 18}`, stripe, 6)).join("") : "") + (arms ? twoSided(pen("M96,292 C66,322 54,350 62,398", arms, 9)) : "") + (yoke ? piece("M0,200 H394 V302 Q197,322 0,302Z", yoke, "", 6) : ""), 8) + neckGap(under === "skin" ? skin : under) +
     (slits ? twoSided(tube("M96,328 L78,372", slits, 6, 10)) : "") +
     (hood ? twoSided(piece("M84,356 C82,372 72,380 66,386 V396 L170,404 V360Z", main, "", 6)) + twoSided(piece("M96,232 C70,242 58,262 68,276 C96,300 150,296 192,326 C186,300 160,276 118,252Z", main, "", 7) + piece("M100,238 C92,250 96,258 110,264 C140,276 170,290 194,316 C186,290 160,266 126,246Z", lining, "", 6) + tube("M124,296 V340", OFFWHITE, 7, 11)) :
-      twoSided(edged("M97,232 C94,250 96,268 102,284 C136,280 172,290 193,324 C186,290 168,264 146,250Z", main, edge, "", 17))) + zipper(318, zip)),
+      twoSided(edged(puffy ? "M100,232 C84,240 80,256 90,266 C112,280 168,284 193,326 C186,292 168,264 146,250Z" : "M97,232 C94,250 96,268 102,284 C136,280 172,290 193,324 C186,290 168,264 146,250Z", collar, edge, "", 17))) +
+    (half ? piece("M190,318 H204 L208,352 H186Z", OFFWHITE, dot(197, 341, 4.5, INK), 6) : zipper(318, zip)) + (logo ? pen("M246,344 L262,326 L268,332 L280,314 L292,332 L298,326 L314,344Z", OFFWHITE, 4) : "")),
 
   /* Motorcycle jackets */
   bellbiker: ({ main, trim }, skin) => onBell(

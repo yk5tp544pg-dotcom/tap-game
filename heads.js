@@ -12,7 +12,7 @@
 
 /* ---------- Faces: each head lists its own parts, and this makes all five moods ----------
    left, right = the middle and width of each eye.  mouthAt = the middle and width of the mouth. */
-function moodsFor({ head, left, right, mouthAt, brows, eyes, lids, mouth, nose = "", over = () => "", fit = onBell, lash = "" }) {
+function moodsFor({ head, left, right, mouthAt, brows, eyes, lids, mouth, nose = "", over = () => "", browColor = INK, fit = onBell, lash = "" }) {
   const both2 = draw => draw(...left) + draw(...right), [x, y, w] = mouthAt;
   const arcs = both2((a, b, r) => pen(`M${a - r},${b + 7} C${a - r * .6},${b - r * .75} ${a + r * .6},${b - r * .75} ${a + r},${b + 6}`, INK, 7.5)) + lash;
   const shut = both2((a, b, r) => pen(`M${a - r},${b - 2} C${a - r * .5},${b + r * .55} ${a + r * .5},${b + r * .55} ${a + r},${b - 3}`, INK, 7)) + lash;
@@ -22,6 +22,8 @@ function moodsFor({ head, left, right, mouthAt, brows, eyes, lids, mouth, nose =
     smirk: c => face(c, eyes(c) + `<g class="blink">${paint(lids, c.skin, `stroke="${c.skin}" stroke-width="8"`)}${shut}</g>` + brows(0) + mouth(c)),
     happy: c => face(c, arcs + brows(4) + piece(`M${x - w},${y - 8} C${x - w / 3},${y + 5} ${x + w / 3},${y + 1} ${x + w},${y - 15} C${x + w},${y + 14} ${x + w / 2},${y + 32} ${x},${y + 32} C${x - w / 2},${y + 32} ${x - w},${y + 14} ${x - w},${y - 8}Z`, INK, pupOval(x, y + 34, w * .5, 15, "#d2553c") + paint(`M${x - w - 4},${y - 14} C${x - w / 3},${y + 5} ${x + w / 3},${y + 1} ${x + w + 4},${y - 20} L${x + w},${y} C${x + w / 3},${y + 14} ${x - w / 3},${y + 16} ${x - w},${y + 4}Z`, OFFWHITE), 6)),
     surprised: c => face(c, round + lash + brows(13) + piece(`M${x},${y - 14} C${x + 15},${y - 14} ${x + 20},${y - 4} ${x + 20},${y + 6} C${x + 20},${y + 19} ${x + 12},${y + 26} ${x},${y + 26} C${x - 12},${y + 26} ${x - 20},${y + 19} ${x - 20},${y + 6} C${x - 20},${y - 4} ${x - 15},${y - 14} ${x},${y - 14}Z`, INK, pupOval(x, y + 27, 14, 9, "#d2553c"), 5)),
+    mad: c => face(c, eyes(c) + tube(`M${left[0] - left[2]},${left[1] - left[2] - 15} L${left[0] + left[2]},${left[1] - left[2] + 2}`, browColor, 9, 12) + tube(`M${right[0] - right[2]},${right[1] - right[2] + 2} L${right[0] + right[2]},${right[1] - right[2] - 15}`, browColor, 9, 12) +
+      piece(`M${x - 32},${y + 20} C${x - 28},${y - 12} ${x + 28},${y - 16} ${x + 33},${y + 14} C${x + 14},${y + 6} ${x - 14},${y + 8} ${x - 32},${y + 20}Z`, OFFWHITE, pen(`M${x - 14},${y - 12} V${y + 20} M${x + 2},${y - 14} V${y + 18} M${x + 18},${y - 12} V${y + 18}`, INK, 3.5), 6)),
     sleepy: c => face(c, shut + brows(-2) + pupOval(x, y + 6, 10, 9, INK)),
     chewing: c => face(c, arcs + brows(3) + `<g class="munchA">${pen(`M${x - 34},${y + 4} C${x - 20},${y + 16} ${x - 10},${y - 4} ${x + 2},${y + 6} C${x + 14},${y + 16} ${x + 24},${y - 2} ${x + 36},${y + 2}`, INK, 7)}</g><g class="munchB">${piece(`M${x - 30},${y + 2} C${x - 12},${y - 7} ${x + 14},${y - 8} ${x + 32},${y} C${x + 22},${y + 24} ${x - 20},${y + 25} ${x - 30},${y + 2}Z`, INK, paint(`M${x - 40},${y - 12} H${x + 40} V${y + 4} H${x - 40}Z`, OFFWHITE), 5)}</g>`),
   };
@@ -100,7 +102,7 @@ addBell("jolly", {
   skin: "#5ab4fb", size: 1, sole: OFFWHITE, hatRoom: 6,
   hair: () => onJolly(piece(JOLLY_HAIR, SAND, "", 6.5)),
   faces: {
-    fit: onJolly, left: [134, 166, 23], right: [208, 170, 29], mouthAt: [186, 246, 46], lids: JOLLY_L + JOLLY_R,
+    fit: onJolly, left: [134, 166, 23], right: [208, 170, 29], mouthAt: [186, 246, 46], browColor: SAND, lids: JOLLY_L + JOLLY_R,
     head: c => piece("M108,160 C102,88 142,51 202,51 C258,51 280,84 284,120 L288,180 C290,160 304,150 318,150 C341,156 342,186 328,206 C320,219 308,222 304,220 L312,242 C296,270 240,297 196,299 C150,297 108,276 94,250 L96,238 C74,226 69,200 84,188 C92,180 100,178 106,176Z", c.skin, "", 9) + pen("M136,95 Q150,85 164,91 T184,89 M148,95 Q176,103 196,93 Q226,89 244,103", INK, 3),
     eyes: () => eyeWhite(JOLLY_L, 146, 163, 9.5, "#3f6199") + eyeWhite(JOLLY_R, 225, 165, 10, "#3f6199"),
     brows: lift => lifted(piece("M111,134 C115,104 153,100 154,126 C138,124 124,126 111,134Z", SAND, "", 6) + piece("M180,128 C190,102 238,98 243,140 C224,122 200,122 180,128Z", SAND, "", 6), lift),

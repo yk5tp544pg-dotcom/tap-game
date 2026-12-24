@@ -389,6 +389,38 @@ const WARDROBE = {
       { name: "sunnies", shape: "bigshades", main: "#232123" },
     ],
   },
+
+  /* ---------- the blob with clear glasses ---------- */
+  specs: {
+    outfit: [
+      { name: "palms",     shape: "bellshirt",  main: "#262425", trim: "#ecc98a", collar: "camp", pattern: "palms", buttons: [334, 372], glasses: "clear", shoes: "black" },
+      { name: "chambray",  shape: "overjeans", over: "bellshirt", main: "#3b69b0", trim: "#ecd9b4", pattern: "crossthread", pockets: "big", tall: 52, buttons: [328, 362], under: "#fdf0d6", hat: "palmcap", glasses: "clear", shoes: "tan" },
+      { name: "redfleece", shape: "overjeans", over: "bellzip", main: "#d5302a", trim: "#262425", yoke: "#2f2d2e", puffy: true, slits: "#d5302a", glasses: "clear", shoes: "blue" },
+      { name: "quarterzip", shape: "overjeans", over: "bellzip", main: "#2a2829", trim: "#fdf0d6", edge: "#fdf0d6", half: true, logo: true, glasses: "clear", shoes: "gray" },
+      { name: "tweed",     shape: "bellsuit",   main: "#dcbf94", trim: "#262425", shirt: "#b9c4b0", pattern: "tweed", button: "#8a7a68", glasses: "clear", shoes: "black" },
+      { name: "pinkcoat",  shape: "overjeans", over: "belljacket", main: "#d77a80", trim: "#a34a55", under: "#3c6fae", underPattern: "plain", stud: "#fdf0d6", wide: true, hat: "palmcap", glasses: "clear", shoes: "tan" },
+      { name: "limezip",   shape: "overjeans", over: "bellzip", main: "#3b3839", trim: "#fdf0d6", collar: "#b5cf3f", puffy: true, slits: "#b5cf3f", zip: "#b5cf3f", hat: "greencap", glasses: "clear", shoes: "tan" },
+      { name: "booksweater", shape: "bellvneck", main: "#274170", trim: "#f0dcb4", glasses: "clear", shoes: "brown" },
+      { name: "fishing",   shape: "bellfishing", main: "#a59a5c", trim: "#f0b070", under: "#a8592c", hat: "treecap", glasses: "clear", shoes: "tan" },
+      { name: "cozy",      shape: "bellzip",    main: "#403d3e", trim: "#fdf0d6", puffy: true, half: true, logo: true, glasses: "clear", shoes: "socks" },
+    ],
+    hat: [
+      { name: "palmcap",  shape: "picturecap", main: "#65503f", trim: "#fdeccb", picture: "palm" },
+      { name: "greencap", shape: "picturecap", main: "#65763f", trim: "#a9c04a" },
+      { name: "treecap",  shape: "picturecap", main: "#46582f", trim: "#8fa845", picture: "trees" },
+    ],
+    glasses: [
+      { name: "clear", shape: "clearframes", main: "#efe6d6" },
+    ],
+    shoes: [
+      { name: "black", shape: "workshoes", main: "#3a3738" },
+      { name: "tan",   shape: "workshoes", main: "#c9a678" },
+      { name: "blue",  shape: "workshoes", main: "#3c6fae" },
+      { name: "gray",  shape: "workshoes", main: "#c9c8c6" },
+      { name: "brown", shape: "workshoes", main: "#84512f" },
+      { name: "socks", shape: "toesocks",  main: "#f3e8d2", trim: "#d9574a" },
+    ],
+  },
 };
 
 /* What each one wears the very first time, and when an outfit is taken off */
@@ -406,6 +438,7 @@ const FIRST_LOOK = {
   stubble: { outfit: "flannel", glasses: "sunnies", shoes: null },
   redhead: { outfit: "sundress", hat: null, hair: null, glasses: "greenshades", shoes: null },
   jolly:   { outfit: "stripes", hat: null, glasses: null },
+  specs:   { outfit: "palms", hat: null, glasses: "clear", shoes: "black" },
 };
 
 /* The shirt for when no outfit is picked */
@@ -423,6 +456,7 @@ const PLAIN_OUTFIT = {
   stubble: WARDROBE.stubble.outfit[0],
   redhead: WARDROBE.redhead.outfit[0],
   jolly: WARDROBE.jolly.outfit[0],
+  specs: WARDROBE.specs.outfit[0],
 };
 
 /* The tabs. "picture" is the item shown on the tab, "lists" is what is inside. */
@@ -488,6 +522,11 @@ const TABS = {
   jolly: [
     { name: "outfit", picture: "redzip", lists: ["outfit"] },
     { name: "hat", picture: "trailhat", lists: ["hat", "glasses"] },
+  ],
+  specs: [
+    { name: "outfit", picture: "palms", lists: ["outfit"] },
+    { name: "hat", picture: "palmcap", lists: ["hat"] },
+    { name: "glasses", picture: "clear", lists: ["glasses", "shoes"] },
   ],
 };
 
