@@ -54,17 +54,25 @@ $("map").innerHTML = SYMBOLS.map;
 function openPicker() {
   show("pick");
   $("options").innerHTML = groupedCast(() => "");
-  for (const name of EVERYONE) {
-    addButton($("options").querySelector("." + (CHARACTERS[name].extra || (CHARACTERS[name].star ? "stars" : "second"))), name, characterPicture(name), () => {
+  cards = {};
+  greeted = null;
+  for (const name of PICK_ORDER) {
+    const b = addButton($("options").querySelector("." + (CHARACTERS[name].extra || (CHARACTERS[name].star ? "stars" : "second"))), name, characterPicture(name), () => {
       character = name;
       saveCharacter();
       Sound.play("boing");
       sayAnything(name, .15);
       markPicked();
-      $("options").querySelector(`[data-name=${name}] .layer-face`).innerHTML = faceLayer(name, looks[name], PERSONALITIES[name].rest.hello);
+      const before = cards[greeted];
+      greeted = name;
+      startCameos(CALM.least);                             // hush, everyone: someone was picked (cameos.js)
+      before?.rest();
+      cards[name].rest();
     });
+    cards[name] = cardFor(name, b);
   }
   markPicked();
+  startCameos();
 }
 
 /* The chosen one gets a bright card and dances. If that one has a rival, the rival turns away in a huff. */

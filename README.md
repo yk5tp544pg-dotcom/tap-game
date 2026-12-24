@@ -35,6 +35,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `treats.js` | The ways to eat a treat, and the dances |
 | `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
 | `skits.js` | The little moments during the title song: the kiss, the flower, the cool guys, and so on, with the beat each one starts on |
+| `cameos.js` | The little surprises on the pick-a-character screen, who does which one, and how long the quiet lasts in between |
 | `theme.js` | **Every main color**: the six brand colors, the four skin colors and who has which, everyone's height and width, the paint box, and the sky, hills, and ground of each place |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |

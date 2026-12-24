@@ -39,6 +39,9 @@ const RIVALS = ["catglasses", "jolly"];
 const FEUD = ["jolly", "specs"];
 const rivalOf = who => RIVALS.includes(who) ? RIVALS.find(other => other !== who) : null;
 
+/* The order of the cards on the pick screen. The first one on the right stands alone on top, with the others two by two below. */
+const PICK_ORDER = [...EVERYONE.filter(who => CHARACTERS[who].extra !== "right"), "jolly", "catglasses", "specs", "goatee", "aussie"];
+
 /* The cast in its groups: the stars, the two behind them, then the extras on the left and on the right */
 const groupedCast = draw => [["stars", MAIN_CAST.filter(who => CHARACTERS[who].star)], ["second", MAIN_CAST.filter(who => !CHARACTERS[who].star)], ...["left", "right"].map(side => [side, EXTRAS.filter(who => CHARACTERS[who].extra === side)])]
   .map(([group, cast]) => `<div class="group ${group}">${cast.map(draw).join("")}</div>`).join("");

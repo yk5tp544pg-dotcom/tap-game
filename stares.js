@@ -37,6 +37,10 @@ const EXPRESSIONS = {
   aghastR:  { look: [1, .2],    lids: [.1, .1],  brows: [.8, .8],   worry: 1, mouth: "wavy" },
   woe:      { look: [0, 0],     lids: [1, 1],    brows: [.7, .7],   worry: 1.2, mouth: "wavy" },
   whyMe:    { look: [.2, -1],   lids: [.2, .2],  brows: [.7, .7],   worry: 1.1, mouth: "wavy" },
+  downR:    { look: [.9, .8],   lids: [.5, .5],  brows: [0, .5],    mouth: "flat" },
+  glareUp:  { look: [-.8, -.8], lids: [.3, .3],  brows: [0, 0],     worry: -.7, mouth: "flat" },
+  glareDown: { look: [.9, .8],  lids: [.42, .42], brows: [0, 0],    worry: -.7, mouth: "flat" },
+  away:     { look: [0, 0],     lids: [1, 1],    brows: [.6, .6],   mouth: "flat" },
   kiss:     { look: [0, 0],     lids: [1, 1],    brows: [.4, .4],   mouth: "pucker" },
   sigh:     { look: [0, .9],    lids: [.6, .6],  brows: [.2, .2],   worry: .4, mouth: "small" },
 };

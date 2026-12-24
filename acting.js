@@ -295,7 +295,7 @@ const doll = {
   get who() { return character; }, x: 0, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0, get height() { return SIZES[character].tall; },
   draw() { $("doll").querySelector("svg > g")?.setAttribute("transform", `translate(${MIDDLE + this.x / .205},${GROUND + this.y / .41}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-this.height / .41}) scale(${this.wide},${this.tall}) translate(${-MIDDLE},${-GROUND})`); },
 };
-const elementOf = actor => $(actor === doll ? "doll" : actor.el);
+const elementOf = actor => actor.node || $(actor === doll ? "doll" : actor.el);
 const playing = new Map();                               // who is in the middle of a move
 
 /* Everything goes back the way it was */
@@ -314,6 +314,7 @@ function stopActing(actor) {
 
 /* Standing around: their own face, and their own little loop */
 function relax(actor) {
+  if (actor.rest) return actor.rest();                   // a card on the pick screen (cameos.js)
   const p = PERSONALITIES[actor.who], el = elementOf(actor);
   if (actor === friend && friend.stuck) { friend.mood("worried"); friend.pleading(); return; }
   const face = el.querySelector(".layer-face");
