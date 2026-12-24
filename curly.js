@@ -17,24 +17,23 @@ const curlyEye = (d, x, y, size) => solid(d, "#fffaf0", { edge: 5, inside: dot(x
 const curlyLashes = paint("M142,159 C134,157 129,152 129,146 C133,150 136,151 139,151 C136,149 135,146 137,142 C141,148 146,152 150,153Z M235,157 C240,155 241,153 242,149 C245,152 246,155 244,157 C247,156 249,155 251,152 C253,158 250,161 247,163 C250,163 252,162 255,160 C253,168 246,170 240,169Z", INK);
 const curlyLids = pen("M140,162 C145,151 165,148 176,161", INK, 7) + pen("M193,167 C202,152 230,150 242,164", INK, 7.5);
 const curlyBrows = lift => pen(`M143,${138 - lift} C149,${131 - lift} 164,${131 - lift} 173,${140 - lift}`, INK, 5) + pen(`M204,${140 - lift} C214,${134 - lift} 231,${136 - lift} 240,${146 - lift}`, INK, 5);
-const curlyNose = pen("M164,185 C157,196 162,204 176,203 Q182,202 185,198", skinOf("curly").skinLine, 4);
 const dimples = pen("M134,212 Q136,204 142,202 M219,201 Q228,203 231,211", INK, 4.5);
 const curlyGrinEyes = pen("M141,170 C146,153 170,153 176,170 M194,176 C202,157 232,155 241,172", INK, 7) + curlyLashes;
 
 const CURLY_FACES = {
   smirk: c => curlyEye(ROUND_EYE_L, 167, 169, 9) + curlyEye(ROUND_EYE_R, 228, 171, 10) +
-    `<g class="blink">${paint(ROUND_EYE_L + ROUND_EYE_R, c.skin, `stroke="${c.skin}" stroke-width="6"`)}${pen("M141,167 C148,178 170,178 176,166 M194,172 C204,184 232,184 241,170", INK, 5)}</g>` + curlyLids + curlyLashes + curlyBrows(0) + curlyNose +
+    `<g class="blink">${paint(ROUND_EYE_L + ROUND_EYE_R, c.skin, `stroke="${c.skin}" stroke-width="6"`)}${pen("M141,167 C148,178 170,178 176,166 M194,172 C204,184 232,184 241,170", INK, 5)}</g>` + curlyLids + curlyLashes + curlyBrows(0) +
     solid("M152,218 C172,224 200,220 221,207 C215,228 200,242 183,242 C168,242 158,230 152,218Z", "#fffaf0", { edge: THIN }) + pen("M137,205 C150,222 196,222 224,204", INK, 6) + dimples + pen("M168,250 Q181,257 194,252", c.skinLine, 2.5),
 
-  happy: c => curlyGrinEyes + curlyBrows(3) + curlyNose +
+  happy: c => curlyGrinEyes + curlyBrows(3) +
     solid("M145,210 C170,222 200,218 225,204 C222,232 204,250 184,250 C164,250 148,232 145,210Z", INK, { edge: THIN, inside: paint("M156,240 C170,226 198,226 212,236 L200,262 H168Z", "#d2453c") + paint("M138,200 C170,222 206,216 232,196 L222,220 C200,232 166,232 149,223Z", "#fffaf0") }) + dimples,
 
-  surprised: c => curlyEye("M158,150 C172,150 180,159 180,170 C180,182 172,189 158,189 C144,189 137,182 137,170 C137,159 144,150 158,150Z", 159, 171, 9) + curlyEye("M217,152 C234,152 244,161 244,172 C244,185 234,193 217,193 C200,193 191,185 191,172 C191,161 200,152 217,152Z", 217, 173, 10) + curlyLashes + curlyBrows(4) + curlyNose +
+  surprised: c => curlyEye("M158,150 C172,150 180,159 180,170 C180,182 172,189 158,189 C144,189 137,182 137,170 C137,159 144,150 158,150Z", 159, 171, 9) + curlyEye("M217,152 C234,152 244,161 244,172 C244,185 234,193 217,193 C200,193 191,185 191,172 C191,161 200,152 217,152Z", 217, 173, 10) + curlyLashes + curlyBrows(4) +
     solid("M184,212 C197,212 204,219 204,229 C204,241 197,248 184,248 C171,248 164,241 164,229 C164,219 171,212 184,212Z", INK, { edge: 5, inside: `<ellipse cx="184" cy="248" rx="16" ry="10" fill="#d2453c"/>` }),
 
-  sleepy: c => pen("M140,167 C148,180 170,180 177,166 M193,172 C203,186 233,186 242,170", INK, 7) + curlyLashes + curlyBrows(-2) + curlyNose + `<ellipse cx="184" cy="226" rx="10" ry="11" fill="${INK}"/>`,
+  sleepy: c => pen("M140,167 C148,180 170,180 177,166 M193,172 C203,186 233,186 242,170", INK, 7) + curlyLashes + curlyBrows(-2) + `<ellipse cx="184" cy="226" rx="10" ry="11" fill="${INK}"/>`,
 
-  chewing: c => curlyGrinEyes + curlyBrows(2) + curlyNose +
+  chewing: c => curlyGrinEyes + curlyBrows(2) +
     `<g class="munchA">${pen("M152,224 C164,232 174,218 186,224 C198,230 208,218 220,222", INK, 6.5)}</g>
      <g class="munchB">${solid("M158,224 C170,216 202,214 212,220 C206,238 166,240 158,224Z", INK, { edge: 6, inside: paint("M150,210 H220 V224 H150Z", "#fffaf0") })}</g>`,
 };

@@ -224,7 +224,7 @@ const SHOWERS = [
 ];
 
 async function dance(seconds = 2.7) {
-  const x = blob.x, { song, step } = deal("dance", DANCES), rest = { x, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0 };
+  const liked = PERSONALITIES[character].dances, x = blob.x, { song, step } = Math.random() < PACING.favorite ? deal("dance-" + character, DANCES.filter(d => liked.includes(d.song))) : deal("dance", DANCES), rest = { x, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0 };
   blob.mood("giggle");
   Sound.play(song);
   deal("shower", SHOWERS)();

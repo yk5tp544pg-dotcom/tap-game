@@ -117,12 +117,13 @@ function danceMove(beat, bar, i) {
   const at = (x, y, turn, size = 1, squash = 1) => `translate(${x.toFixed(1)}%,${y.toFixed(1)}%) rotate(${turn.toFixed(1)}deg) scale(${(size * (2 - squash)).toFixed(3)},${(size * squash).toFixed(3)})`;
   if (beat >= 62) return at(0, -22 * Math.max(0, Math.sin((beat - 62) * Math.PI / 2)), 0, 1.08);             // ta-da!
   if (feuding(beat) && FEUD.includes(BAND[i])) return at(...feudMove(BAND[i], beat));
-  if (i >= MAIN_CAST.length) return at(5 * sway, -6 * hop, sway * 9);                                      // the backup singers sway together
+  const lively = .55 + .75 * PERSONALITIES[BAND[i]].energy;                                                   // the calm ones hardly bounce
+  if (i >= MAIN_CAST.length) return at(5 * sway, -6 * hop * lively, sway * 9 * lively);                                      // the backup singers sway together
   if (bar >= 4 && bar < 8) return i === bar - 4 ? at(0, -15 * hop, sway * 10, 1.1) : at(0, -4 * hop, sway * 5, .94);   // each main character gets a turn
   if (bar === 11) return at(0, -12 * Math.sin((beat % 4) * Math.PI / 4), 360 * smooth(Math.min(1, (beat % 4) / 3)));     // spin!
   if (bar >= 8 && bar < 12) return at(12 * Math.sin(beat * Math.PI / 2 + i * Math.PI), -7 * hop, 13 * Math.sin(beat * Math.PI));
   if (bar >= 12) return at(0, -14 * Math.max(0, Math.sin(beat * Math.PI / 2 - i * .8)), sway * 6);            // the wave
-  return at(0, -8 * hop, sway * 7);
+  return at(0, -8 * hop * lively, sway * 7 * lively);
 }
 
 function endShow() {

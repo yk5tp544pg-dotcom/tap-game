@@ -102,7 +102,7 @@ addBell("jolly", {
   drawn: [17, 291, 28, 423], sole: OFFWHITE, hatRoom: 6,
   hair: () => onJolly(piece(JOLLY_HAIR, SAND, "", 6.5)),
   faces: {
-    fit: onJolly, left: [134, 166, 23], right: [208, 170, 29], mouthAt: [186, 246, 46], browColor: SAND, lids: JOLLY_L + JOLLY_R,
+    fit: onJolly, iris: "#3f6199", left: [134, 166, 23], right: [208, 170, 29], mouthAt: [186, 246, 46], browColor: SAND, lids: JOLLY_L + JOLLY_R,
     head: c => piece("M108,160 C102,88 142,51 202,51 C258,51 280,84 284,120 L288,180 C290,160 304,150 318,150 C341,156 342,186 328,206 C320,219 308,222 304,220 L312,242 C296,270 240,297 196,299 C150,297 108,276 94,250 L96,238 C74,226 69,200 84,188 C92,180 100,178 106,176Z", c.skin, "", 9) + pen("M136,95 Q150,85 164,91 T184,89 M148,95 Q176,103 196,93 Q226,89 244,103", INK, 3),
     eyes: () => eyeWhite(JOLLY_L, 146, 163, 9.5, "#3f6199") + eyeWhite(JOLLY_R, 225, 165, 10, "#3f6199"),
     brows: lift => lifted(piece("M111,134 C115,104 153,100 154,126 C138,124 124,126 111,134Z", SAND, "", 6) + piece("M180,128 C190,102 238,98 243,140 C224,122 200,122 180,128Z", SAND, "", 6), lift),
@@ -145,7 +145,7 @@ addBell("redhead", {
   drawn: [9, 291, 28, 423], hatRoom: 8,
   hair: (color, hat, hairdo) => hairdo ? "" : onRed(redHair()),
   faces: {
-    fit: onRed, left: [143, 164, 21], right: [207, 163, 25], mouthAt: [185, 208, 40], nose: smallNose(174, 186, .74, skinOf("redhead").skinLine), lids: RED_L + RED_R, lash: lashes3,
+    fit: onRed, left: [143, 164, 21], right: [207, 163, 25], mouthAt: [185, 208, 40], lids: RED_L + RED_R, lash: lashes3,
     head: c => piece("M112,150 C130,70 236,66 254,120 C262,150 272,180 272,206 C264,240 232,268 190,270 C146,266 108,244 98,212 C96,190 106,172 112,150Z", c.skin, "", 8.5),
     eyes: () => eyeWhite(RED_L, 155, 163, 10.5) + eyeWhite(RED_R, 221, 162, 11.5) + lashes3,
     brows: lift => lifted(paint("M138,122 C150,106 166,114 166,130 C156,122 148,122 138,128Z M183,130 C192,104 224,104 235,131 C220,118 200,118 183,130Z", INK), lift),

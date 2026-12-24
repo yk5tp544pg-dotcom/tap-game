@@ -221,6 +221,20 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 .sleepy  { animation: droop 1.1s ease-in-out infinite alternate; }
 .eat     { animation: lean .3s ease-out forwards; }
 .chew    { animation: chomp .2s ease-in-out infinite alternate; }
+/* How each character stands around while waiting (personality.js). --rest is how long one loop takes. */
+.rest-sway    { animation: rest-sway calc(var(--rest) * 1.3) ease-in-out infinite; }
+.rest-steady  { animation: breathe calc(var(--rest) * 1.2) ease-in-out infinite; }
+.rest-bob     { animation: rest-bob calc(var(--rest) * .55) ease-in-out infinite; }
+.rest-bounce  { animation: rest-bounce calc(var(--rest) * .5) ease-in-out infinite; }
+.rest-swagger { animation: rest-swagger calc(var(--rest) * 1.2) ease-in-out infinite; }
+.rest-fidget  { animation: rest-fidget calc(var(--rest) * 1.1) ease-in-out infinite; }
+.rest-tremble { animation: rest-tremble .22s ease-in-out infinite; }
+@keyframes rest-sway    { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg) scale(1.02, .98); } }
+@keyframes rest-bob     { 50% { transform: scale(1.04, .945); } }
+@keyframes rest-bounce  { 0%, 100% { transform: scale(1.05, .94); } 50% { transform: translateY(-5px) scale(.98, 1.03); } }
+@keyframes rest-swagger { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(3deg) scale(1.02, .97); } }
+@keyframes rest-fidget  { 0%, 50%, 100% { transform: none; } 10%, 30% { transform: rotate(2.5deg) scale(1.02, .97); } 20%, 40% { transform: rotate(-1.5deg); } }
+@keyframes rest-tremble { 0%, 100% { transform: translateX(-.7px); } 50% { transform: translateX(.7px) scale(1.01, .985); } }
 @keyframes breathe { 50% { transform: scale(1.04, .95); } }
 @keyframes shiver  { 0%, 100% { transform: rotate(-6deg) translateX(-1.2px); } 50% { transform: rotate(-4deg) translateX(1.2px); } }
 @keyframes stretch { from { transform: scale(1.03, .98); } to { transform: scale(.93, 1.1); } }

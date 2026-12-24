@@ -36,9 +36,11 @@ function drawDoll(face) {
 let timer = 0;
 function act(...steps) {
   clearTimeout(timer);
+  stopIdling();
   const [face, seconds] = steps.shift() || ["smirk", 0];
   drawDoll(face);
   if (seconds) timer = setTimeout(() => act(...steps), seconds * 1000);
+  else startIdling(doll);                              // nothing going on, so they do as they like (acting.js)
 }
 
 /* ---------- Tabs and cards ---------- */

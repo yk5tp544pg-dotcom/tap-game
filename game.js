@@ -35,6 +35,7 @@ function saveCharacter() {
 /* ---------- Screens ---------- */
 
 function show(screen) {
+  stopIdling();                            // acting.js
   run++;                                   // cancels anything still moving
   clearTimeout(timer);                     // and any dress-up face
   if (screen !== "start") endShow();       // and the theme song (title.js)
@@ -60,6 +61,7 @@ function openPicker() {
       Sound.play("boing");
       sayAnything(name, .15);
       markPicked();
+      $("options").querySelector(`[data-name=${name}] .layer-face`).innerHTML = faceLayer(name, looks[name], PERSONALITIES[name].rest.hello);
     });
   }
   markPicked();
@@ -170,16 +172,18 @@ const blob = {
   get waist() { return -this.height * (1 - (SIZES[this.who]?.head ?? .55)) * .72; },
   get mouth() { return -2 - this.height * (1 - (SIZES[this.who]?.head ?? .55)); },
 
-  /* Bounces along, wobbling side to side. A "big" hop is one leap. */
+  /* Bounces along. Everyone has their own way of getting around ("walk" in personality.js). A "big" hop is one leap. */
   async hopTo(x, big = false) {
-    const from = this.x, distance = Math.abs(x - from), hops = big ? 1 : Math.max(1, Math.round(distance / 42));
+    const { walk } = PERSONALITIES[this.who], pace = big ? t => t : PACES[walk.pace], finish = big ? null : FINISHES[walk.finish];
+    const from = this.x, distance = Math.abs(x - from), hops = big ? 1 : Math.max(1, Math.round(distance / walk.stride));
+    const heights = [...Array(hops + 1)].map(() => 1 + (walk.wild || 0) * (Math.random() - .5) * 1.4);
     let landed = 0;
     const rolling = this.rolls && !big;               // a wheelchair rolls along with just a little bump
-    await animate(big ? .8 : hops * .27, t => {
-      const h = t * hops, up = Math.sin(h % 1 * Math.PI), side = Math.floor(h) % 2 ? 1 : -1;
-      this.x = mix(from, x, t);
-      this.y = -(big ? 85 : rolling ? 4 : 17) * up;
-      this.tilt = (big ? 14 * Math.sin(t * Math.PI * 2) : (rolling ? 2 : 9) * up * side) * (t < 1);
+    await animate(big ? .8 : hops * walk.beat, t => {
+      const far = pace(t), h = far * hops, up = Math.sin(h % 1 * Math.PI), side = Math.floor(h) % 2 ? 1 : -1;
+      this.x = mix(from, x, far);
+      this.y = -(big ? 85 : rolling ? 4 : walk.up * heights[Math.floor(h)]) * up;
+      this.tilt = (big ? 14 * Math.sin(t * Math.PI * 2) : (rolling ? 2 : walk.lean) * up * side) * (t < 1);
       this.wide = 1.1 - .16 * up; this.tall = .9 + .18 * up;      // squash on landing, stretch in the air
       if (rolling) this.wide = this.tall = 1;
       if (h >= landed + 1) { landed++; Sound.play("bop"); }
@@ -187,6 +191,8 @@ const blob = {
     });
     Object.assign(this, { x, y: 0, tilt: 0 });
     await this.squish();
+    if (finish) await animate(.35, t => { finish(this, t); this.draw(); });
+    Object.assign(this, { tilt: 0, wide: 1, tall: 1 });
   },
   squish(seconds = .3) {
     return animate(seconds, t => {
@@ -861,7 +867,7 @@ const SILLY = {
 
 /* ---------- Playing a level ---------- */
 
-let levelNumber = 0, misses = 0, busy = true;
+let levelNumber = 0, partNow = "", misses = 0, busy = true;
 
 const playLevel = number => { levelNumber = number; return playPart(0); };
 
@@ -872,13 +878,14 @@ async function playPart(number) {
   const parts = partsOf(LEVELS[levelNumber]), level = { ...parts[number], more: number + 1 < parts.length ? number + 1 : 0 };
   const info = obstacleInfo(level.obstacle);
   setScene(level.place);
+  partNow = level.obstacle;
   $("obstacle").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.art()}</g>`;
   $("front").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.front()}</g>`;
   $("snack").innerHTML = `<g transform="translate(${SNACK_X},0)">${level.more ? signArt(level.snack) : snackArt(level.snack)}</g>`;
   if (parts.length > 1) $("steps").innerHTML = parts.map((_, i) => `<i class="${i < number ? "done" : i === number ? "now" : ""}"></i>`).join("") + picture(snackArt(level.snack), "-38 -73 76 76");
   if (info.friend) {
     friend.who = friendFor(levelNumber);
-    friend.here = true;
+    friend.here = friend.stuck = true;
     friend.start(OBSTACLE_X + info.friend[0], info.friend[1]);
     friend.mood("worried");
     friend.face("surprised");
@@ -902,6 +909,7 @@ async function playPart(number) {
     const b = addButton($("tray"), name, itemPicture(name), () => choose(level, name, b));
   }
   busy = false;
+  startIdling();                                      // acting.js
 }
 
 /* Clear everything and paint a fresh background */
@@ -919,6 +927,7 @@ function setScene(place) {
 async function choose(level, name, button) {
   if (busy) return;                                   // one thing at a time
   busy = true;
+  stopIdling();
   Sound.play("tap");
   button.classList.add("used");
   const prop = makeProp(name, button);
@@ -928,8 +937,10 @@ async function choose(level, name, button) {
     if (!level.more) markSolved(levelNumber);
     blob.mood("wow");
     await (SOLVE[level.obstacle] || SOLVE.other)(prop);
+    friend.stuck = false;
     blob.mood("happy");
     await wait(.2);
+    await celebrateRight();
     if (level.obstacle === "campfire") await blob.hopTo(OBSTACLE_X + 74, true);   // hops over the logs
     if (!level.more) return celebrate(level);
     await blob.hopTo(view.right + 60);                // follow the sign to the next part
@@ -943,11 +954,11 @@ async function choose(level, name, button) {
   if (reaction.after === "both") speak(character, deal("oops", OOPS));
   if (prop.el.isConnected) prop.vanish();
   await wait(.6);
-  blob.mood("worried");
   button.classList.remove("used");
   misses++;
   if (misses >= 2) for (const b of $("tray").children) b.classList.toggle("hint", b.dataset.name === level.answer);
   busy = false;
+  startIdling();
 }
 
 /* Roll through, eat the snack, and dance (treats.js) */
@@ -968,6 +979,7 @@ async function celebrate(level) {
     else openPuzzles(here);
   });
   b.className = "round go";
+  startIdling();
 }
 
 /* The end of a level: every treat, a present to open, and new clothes to wear */
@@ -1035,6 +1047,7 @@ function afterParty() {
   b.className = "round go";
   b = addButton($("after"), "Dress up", homePicture(character), sayAndChange);
   b.className = "round who";
+  startIdling();
 }
 
 onTap($("home"), sayAndChange);

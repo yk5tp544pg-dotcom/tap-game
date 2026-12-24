@@ -4,6 +4,9 @@
    are in SILLY, in game.js. One is picked each time, and never the
    same one twice in a row. Nothing is ever lost.
 
+   Everyone also has some of their own (WRONG_MOVES in acting.js), and
+   personality.js says how much each character likes each one.
+
    To add your own, copy one and change it:
      name    any word
      chance  how likely it is. An object's own silly ending is 3.
@@ -64,6 +67,8 @@ const REACTIONS = [
       await Promise.all([wait(Math.max(1.1, sayReally(character))), animate(.5, t => { blob.wide = blob.tall = 1 + .08 * smooth(t); blob.draw(); })]);
       blob.wide = blob.tall = 1;
       blob.draw();
+      blob.face("friendly");                             // just kidding
+      await wait(.6);
     },
   },
   {
@@ -112,14 +117,17 @@ const REACTIONS = [
   },
 ];
 
-let lastReaction = null;
+const lastReactions = [];
 
-/* Pick one that fits. An object's own silly ending is always in the mix. */
+/* Pick one that fits, but not either of the last two. An object's own silly ending is always in the mix. */
 function pickReaction(object) {
-  const own = object === "boat" ? "sock" : SILLY[object] ? object : "other";       // the boat lands on a head, like the sock
-  const fitting = [{ name: own, chance: OWN_CHANCE, after: "both", play: SILLY[own] }, ...REACTIONS.filter(r => r.fits({ object, together: friend.here }))].filter(r => r.name !== lastReaction);
-  let spin = Math.random() * fitting.reduce((sum, r) => sum + r.chance, 0);
-  const picked = fitting.find(r => (spin -= r.chance) < 0) || fitting[0];
-  lastReaction = picked.name;
+  const { wrong } = PERSONALITIES[character], own = object === "boat" ? "sock" : SILLY[object] ? object : "other";       // the boat lands on a head, like the sock
+  const fitting = [{ name: own, chance: wrong.silly ?? OWN_CHANCE, after: "both", play: SILLY[own] },
+    ...REACTIONS.filter(r => r.fits({ object, together: friend.here })).map(r => ({ ...r, chance: wrong[r.name] ?? r.chance * .5 }))].filter(r => r.chance > 0);
+  const fresh = fitting.filter(r => !lastReactions.includes(r.name));
+  let spin = Math.random() * fresh.reduce((sum, r) => sum + r.chance, 0);
+  const picked = fresh.find(r => (spin -= r.chance) < 0) || fresh[0];
+  lastReactions.push(picked.name);
+  if (lastReactions.length > 2) lastReactions.shift();
   return picked;
 }

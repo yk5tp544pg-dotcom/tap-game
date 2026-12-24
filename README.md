@@ -27,7 +27,9 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
 | `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
-| `stares.js` | A straight face for every character, looking left, right, or at you |
+| `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |
+| `acting.js` | The moves themselves, and what decides who does which one, and when |
+| `stares.js` | The shared faces: raised eyebrow, side-eye, wink, and so on, for every character |
 | `dressup.js`, `dressup.css` | The dress-up screen |
 | `progress.js` | The levels and puzzles screens, what is unlocked, and the presents. For now every level is open for testing: change `ALL_LEVELS_OPEN` to `false` here to lock them again |
 | `treats.js` | The ways to eat a treat, and the dances |

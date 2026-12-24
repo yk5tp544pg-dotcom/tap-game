@@ -47,9 +47,8 @@ const bodyArt = c => solid(BODY, c.skin);
 
 /* ---------- Layer: face ---------- */
 
-/* A small, simple nose in a darker shade of the skin */
+/* A small, simple nose in a darker shade of the skin. Only the men have one, and the dogs have their own. */
 const smallNose = (x, y, size, color) => move(pen("M-1,-10 C-10,0 -9,10 2,10 Q9,10 13,4", color, 6), x, y, 0, size);
-const leafyNose = c => c.lids ? "" : smallNose(214, 222, 1, c.skinLine);                          // face paint has its own nose
 
 const EYE_L = "M124,180 C124,206 140,221 163,221 C186,221 201,207 201,182 C180,172 145,172 124,180Z";
 const EYE_R = "M233,182 C234,207 249,220 272,220 C297,219 314,206 312,172 C290,166 255,170 233,182Z";
@@ -69,24 +68,24 @@ const smileEyes = pen("M128,204 C140,172 182,172 196,204 M238,202 C252,170 296,1
 
 const FACES = {
   /* the original smirk */
-  smirk: c => openEyes(c) + blink(c) + leafyNose(c) +
+  smirk: c => openEyes(c) + blink(c) +
     `<path d="M150,238 C180,250 240,256 292,231 L297,236 C281,268 252,290 217,290 C186,289 172,262 156,251 L146,244Z" fill="${INK}"/>${TEETH}
      <path d="M203,280 C211,279 213,274 218,274 C223,274 226,279 234,279 C226,283 212,283 203,280Z" fill="#c94a30"/><path d="M250,265 L266,261 L248,273Z" fill="#8a3a22"/>${DIMPLES}`,
 
-  happy: c => smileEyes + leafyNose(c) +
+  happy: c => smileEyes +
     `<path d="M146,238 C180,250 246,250 296,232 C294,276 262,304 220,304 C178,304 150,280 146,238Z" fill="${INK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
      <path d="M178,284 C190,268 206,274 220,276 C236,270 252,268 262,280 C250,296 236,299 220,299 C202,299 188,295 178,284Z" fill="#d2553c"/><g transform="translate(0,-5)">${TEETH}</g>${DIMPLES}`,
 
-  surprised: c => leafyNose(c) + pen("M126,152 C142,138 176,138 194,150 M236,148 C254,134 290,134 308,146", INK, 11) +
+  surprised: c => pen("M126,152 C142,138 176,138 194,150 M236,148 C254,134 290,134 308,146", INK, 11) +
     eyeball("M162,166 C188,166 200,180 200,198 C200,216 186,228 162,228 C138,228 124,216 124,198 C124,180 136,166 162,166Z", 164, 198, c, .85) +
     eyeball("M273,164 C299,164 312,178 312,196 C312,214 298,226 273,226 C249,226 235,214 235,196 C235,178 247,164 273,164Z", 273, 196, c, .85) +
     `<path d="M219,240 C240,240 250,252 250,269 C250,287 238,298 219,298 C200,298 188,287 188,269 C188,252 198,240 219,240Z" fill="${INK}" stroke="${INK}" stroke-width="5"/>
      <path d="M199,284 C206,274 232,274 239,284 C234,294 204,294 199,284Z" fill="#d2553c"/><g transform="translate(74,99) scale(.665 .6)">${TEETH}</g>`,
 
-  sleepy: c => leafyNose(c) + pen("M128,190 C140,212 182,212 196,190 M238,188 C252,210 296,208 310,186", INK, 11) + `<ellipse cx="219" cy="264" rx="15" ry="17" fill="${INK}"/>`,
+  sleepy: c => pen("M128,190 C140,212 182,212 196,190 M238,188 C252,210 296,208 310,186", INK, 11) + `<ellipse cx="219" cy="264" rx="15" ry="17" fill="${INK}"/>`,
 
   /* two mouths that swap back and forth */
-  chewing: c => smileEyes + leafyNose(c) +
+  chewing: c => smileEyes +
     `<g class="munchA">${pen("M172,262 C188,274 204,252 220,262 C236,272 250,252 266,260", INK, 9)}${pen("M128,240 C120,254 124,268 134,274 M312,236 C320,250 316,264 306,270", INK, 5.5)}</g>
      <g class="munchB"><path d="M190,262 C200,250 238,250 250,262 C242,280 200,280 190,262Z" fill="${INK}" stroke="${INK}" stroke-width="6"/><path d="M205,259 h12 v8 q-6,5 -12,0Z M222,259 h12 v8 q-6,5 -12,0Z" fill="#fffdf6"/>${pen("M134,244 C128,254 130,264 138,268 M306,240 C312,250 310,260 302,264", INK, 5.5)}</g>`,
 };
