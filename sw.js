@@ -3,12 +3,12 @@
 
 const COPY = "snack-blob";
 const FILES = ["./", "index.html", "style.css", "levels.js", "art.js", "sounds.js", "voices.js", "game.js",
-               "wardrobe.js", "blob.js", "mustache.js", "sunglasses.js", "curly.js", "chihuahua.js", "goatee.js", "catglasses.js", "bells.js", "heads.js", "specs.js", "dressup.js", "dressup.css", "progress.js", "treats.js", "title.js",
+               "wardrobe.js", "blob.js", "mustache.js", "sunglasses.js", "curly.js", "chihuahua.js", "goatee.js", "catglasses.js", "bells.js", "heads.js", "specs.js", "aussie.js", "dressup.js", "dressup.css", "progress.js", "treats.js", "title.js",
                "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 /* The recordings in the "voices" folder */
 const VOICED = ["shaggy", "sunglasses", "mustache", "chihuahua", "curly", "goatee", "catglasses",
-                "beard", "golfer", "wavy", "stubble", "redhead", "jolly", "specs"];
+                "beard", "golfer", "wavy", "stubble", "redhead", "jolly", "specs", "aussie"];
 for (const who of VOICED) for (const word of ["heck", "huh", "uhoh", "yum"]) FILES.push(`voices/${who}-${word}.mp3`);
 FILES.push("voices/mustache-grunt.mp3", "voices/goatee-grunt.mp3");
 

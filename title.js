@@ -89,11 +89,11 @@ function rivalFace(who, beat) {
   return beat % 4 < 2 ? "smirk" : bumping(who, beat) ? "happy" : "surprised";
 }
 
-/* The other two can't stand each other at all. They stand one below the other, or side by side when the phone is sideways. Of every four bars, the last two are theirs:
-   first the one in back jumps on the front one's head, then the front one pops up and sends him flying.
-   Even at the big finish, when everyone else is happy, they are still mad. */
+/* The other two can't stand each other at all. They stand one below the other, or side by side when the phone is sideways. They have one fight, near the start of the song:
+   first the one in back jumps on the front one's head, then the front one pops up and sends him flying. After that they sing like everyone else. */
 let apart = { x: 0, y: 88 };
-const feuding = beat => beat < 62 && Math.floor(beat / 4) % 4 >= 2, stomping = beat => Math.floor(beat / 4) % 4 === 2;
+const FIGHT = 8;                                                         // the beat it starts on. It lasts 8 beats
+const feuding = beat => beat >= FIGHT && beat < FIGHT + 8, stomping = beat => beat >= FIGHT && beat < FIGHT + 4;
 const arch = t => t > 0 && t < 1 ? Math.sin(t * Math.PI) : 0;            // up and back down, as t goes from 0 to 1
 function crash(beat) {                                                   // 0 to 1 while the stars fly, or -1
   const t = beat % 4 - (stomping(beat) ? 2 : 1.3);
@@ -115,8 +115,7 @@ function feudMove(who, beat) {                                           // side
 }
 function feudFace(who, beat) {
   if (!FEUD.includes(who)) return null;
-  if (beat >= 62) return "mad";
-  if (!feuding(beat)) return who === FEUD[0] ? "mad" : null;             // glaring while the back one bumps his other rival
+  if (!feuding(beat)) return who === FEUD[0] && beat < FIGHT ? "mad" : null;       // glaring until then
   const t = beat % 4, winner = FEUD[stomping(beat) ? 1 : 0];
   return t < (stomping(beat) ? 2 : 1) ? "mad" : who === winner ? "happy" : "surprised";
 }
@@ -125,7 +124,6 @@ function feudFace(who, beat) {
 function danceMove(beat, bar, i) {
   const hop = Math.abs(Math.sin(beat * Math.PI)), sway = Math.sin(beat * Math.PI / 2);
   const at = (x, y, turn, size = 1, squash = 1) => `translate(${x.toFixed(1)}%,${y.toFixed(1)}%) rotate(${turn.toFixed(1)}deg) scale(${(size * (2 - squash)).toFixed(3)},${(size * squash).toFixed(3)})`;
-  if (beat >= 62 && FEUD.includes(BAND[i])) return at(3 * Math.sin(beat * 30), 0, 0);                      // shaking with rage
   if (beat >= 62) return at(0, -22 * Math.max(0, Math.sin((beat - 62) * Math.PI / 2)), 0, 1.08);             // ta-da!
   if (feuding(beat) && FEUD.includes(BAND[i])) return at(...feudMove(BAND[i], beat));
   if (feuding(beat) && rivalOf(BAND[i])) return at(5 * sway, -6 * hop, sway * 9);                          // their break

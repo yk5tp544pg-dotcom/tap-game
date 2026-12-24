@@ -1,7 +1,7 @@
 # The Legwee'ers
 
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
-Pick one of the 14 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
+Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
 the one object (of three) that solves the problem. Solving puzzles opens more of them, and finishing
 a level wins a new outfit. There are 9 levels, one for each outfit a character can win. Many puzzles have two, three, or four parts, and each level ends by rescuing a friend.
 
@@ -18,12 +18,13 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `mustache.js` | Draws the mustache blob, his faces, and his clothes |
 | `sunglasses.js` | Draws the sunglasses blob, her faces, and her clothes |
 | `curly.js` | Draws the curly blob, her faces, and her clothes |
-| `chihuahua.js` | Draws the dog, with faces and clothes |
+| `chihuahua.js` | Draws the little dog with the big ears, with faces and clothes |
 | `goatee.js` | Draws the blob with the goatee and the wheelchair |
 | `catglasses.js` | Draws the blob with the cat-eye glasses |
 | `heads.js` | Draws the heads, hats, and glasses of six bell-shaped blobs |
 | `bells.js` | Draws the body and clothes those six and the specs blob share |
 | `specs.js` | Draws the blob with clear glasses, and the clothes only he has |
+| `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
 | `dressup.js`, `dressup.css` | The dress-up screen |
 | `progress.js` | The levels and puzzles screens, what is unlocked, and the presents |
 | `treats.js` | The ways to eat a treat, and the dances |

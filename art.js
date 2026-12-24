@@ -2,7 +2,7 @@
    THE PICTURES.
    The characters are drawn in blob.js, mustache.js,
    sunglasses.js, curly.js, chihuahua.js, goatee.js, and
-   catglasses.js, heads.js, and specs.js. Everything else is drawn here from simple shapes
+   catglasses.js, heads.js, specs.js, and aussie.js. Everything else is drawn here from simple shapes
    (SVG) in the same style: thick black outlines and flat, warm colors.
    ============================================================ */
 
@@ -27,7 +27,8 @@ const CHARACTERS = {
   catglasses: { extra: "right" },
   jolly:      { extra: "right" },
   goatee:     { extra: "right" },
-  specs:      { extra: "right" },               // stands right below or beside "jolly" for the title gag
+  aussie:     { extra: "right" },
+  specs:      { extra: "right" },               // stands below or beside "jolly" for the title gag
 };
 const EVERYONE = Object.keys(CHARACTERS), MAIN_CAST = EVERYONE.filter(who => !CHARACTERS[who].extra), EXTRAS = EVERYONE.filter(who => CHARACTERS[who].extra);
 
@@ -43,7 +44,7 @@ const groupedCast = draw => [["main", MAIN_CAST], ...["left", "right"].map(side 
 const TALL = 92;                               // character height in the puzzle scene
 
 /* Blobs drawn in layers can be dressed up (blob.js, mustache.js,
-   sunglasses.js, curly.js, chihuahua.js, goatee.js, catglasses.js, heads.js, specs.js, wardrobe.js). A character without a wardrobe
+   sunglasses.js, curly.js, chihuahua.js, goatee.js, catglasses.js, heads.js, specs.js, aussie.js, wardrobe.js). A character without a wardrobe
    would show as its picture file instead. */
 const canDressUp = name => name in CHARACTER_LAYERS;
 

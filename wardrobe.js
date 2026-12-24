@@ -421,6 +421,28 @@ const WARDROBE = {
       { name: "socks", shape: "toesocks",  main: "#f3e8d2", trim: "#d9574a" },
     ],
   },
+
+  /* ---------- the fluffy dog ---------- */
+  aussie: {
+    outfit: [
+      { name: "collar",    shape: "auscollar",    main: "#5fa8a6", trim: "#f2617f" },
+      { name: "puffer",    shape: "auspuffer",    main: "#fa5c8c", trim: "#a7a3a0" },
+      { name: "harness",   shape: "ausharness",   main: "#2f5a8f", trim: "#b9b7b4" },
+      { name: "ribbon",    shape: "ausribbon",    main: "#8a2440", trim: "#de3a24" },
+      { name: "raincoat",  shape: "ausraincoat",  main: "#fbcb22", trim: "#8d9296" },
+      { name: "princess",  shape: "ausprincess",  main: "#f98bb0", trim: "#fdeed3", hat: "tiara" },
+      { name: "snowy",     shape: "aussnowy",     main: "#7fa5bd", trim: "#fdeed3", hat: "beanie" },
+      { name: "bandana",   shape: "ausbandana",   main: "#cc2a1f", trim: "#fdeed3", hat: "ranchhat" },
+      { name: "butterfly", shape: "ausbutterfly", main: "#b184cf", trim: "#fdd9ad", hat: "feelers" },
+      { name: "pajamas",   shape: "auspajamas",   main: "#26346f", trim: "#f3c46a" },
+    ],
+    hat: [
+      { name: "tiara",    shape: "austiara",   main: "#fdeed3", trim: "#f2617f" },
+      { name: "beanie",   shape: "ausbeanie",  main: "#c987a6", trim: "#d8a3a6" },
+      { name: "ranchhat", shape: "ausranchhat", main: "#c98a44", trim: "#6d4122" },
+      { name: "feelers",  shape: "ausfeelers", main: "#b184cf" },
+    ],
+  },
 };
 
 /* What each one wears the very first time, and when an outfit is taken off */
@@ -439,6 +461,7 @@ const FIRST_LOOK = {
   redhead: { outfit: "sundress", hat: null, hair: null, glasses: "greenshades", shoes: null },
   jolly:   { outfit: "stripes", hat: null, glasses: null },
   specs:   { outfit: "palms", hat: null, glasses: "clear", shoes: "black" },
+  aussie:  { outfit: "collar", hat: null },
 };
 
 /* The shirt for when no outfit is picked */
@@ -457,6 +480,7 @@ const PLAIN_OUTFIT = {
   redhead: WARDROBE.redhead.outfit[0],
   jolly: WARDROBE.jolly.outfit[0],
   specs: WARDROBE.specs.outfit[0],
+  aussie: WARDROBE.aussie.outfit[0],
 };
 
 /* The tabs. "picture" is the item shown on the tab, "lists" is what is inside. */
@@ -527,6 +551,10 @@ const TABS = {
     { name: "outfit", picture: "palms", lists: ["outfit"] },
     { name: "hat", picture: "palmcap", lists: ["hat"] },
     { name: "glasses", picture: "clear", lists: ["glasses", "shoes"] },
+  ],
+  aussie: [
+    { name: "outfit", picture: "collar", lists: ["outfit"] },
+    { name: "hat", picture: "ranchhat", lists: ["hat"] },
   ],
 };
 
