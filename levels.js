@@ -61,7 +61,8 @@
 
    // { obstacle: "🐵", answer: "🥥", wrong: ["🧦", "duck"], snack: "🍎", place: "meadow" },
 
-   The buttons are shuffled each time, so order doesn't matter.
+   The game decides where each button goes, so order doesn't matter.
+   Now and then a character joins them as a fourth choice (helpers.js).
    ============================================================ */
 
 const PUZZLES_PER_LEVEL = 5;

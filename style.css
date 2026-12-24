@@ -168,6 +168,13 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 }
 #tray button:nth-child(2) { animation-delay: .12s; }
 #tray button:nth-child(3) { animation-delay: .24s; }
+#tray button:nth-child(4) { animation-delay: .36s; }
+/* Four choices: two rows of two, and just as big (a little smaller only if the screen is very short) */
+#tray.four {
+  display: grid; grid-template-columns: repeat(2, var(--card)); gap: 14px 5vw;
+  --card: min(29vw, max(30vh, 92px), 170px, max(23vh, 80px));
+  min-height: calc(var(--card) * 2 + 36px + env(safe-area-inset-bottom));
+}
 #tray button svg { transition: opacity .15s; }
 #tray button.used svg { opacity: 0; }
 #tray button.hint { background: var(--shortbread); box-shadow: 0 0 0 5px var(--ring), 0 0 0 10px var(--ink); animation: hint .8s ease-in-out infinite; }
@@ -215,6 +222,11 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
     --card: min(calc((100vh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 3), 170px);
     min-width: calc(var(--card) + 30px + env(safe-area-inset-right));
     padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) 14px;
+  }
+  #tray.four {
+    grid-template-columns: repeat(2, var(--card)); align-content: center; gap: 18px 14px;
+    --card: min(calc((100vh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 3), 170px);
+    min-height: 0; min-width: calc(var(--card) * 2 + 44px + env(safe-area-inset-right));
   }
   #map { right: auto; left: calc(env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 82px); }
 }
