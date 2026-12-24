@@ -1,9 +1,9 @@
 # The Legwee'ers
 
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
-Pick one of the 7 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
+Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
 the one object (of three) that solves the problem. Solving puzzles opens more of them, and finishing
-a level wins a new outfit. There are 9 levels, one for each outfit a character can win. Many puzzles have two, three, or four parts, and each level ends by rescuing a friend.
+a level wins a new outfit. There are 11 levels. Each character has 9 outfits to win, and after that the presents hold outfits for the other characters. Many puzzles have two, three, or four parts, and each level ends by rescuing a friend.
 
 Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 
@@ -18,16 +18,28 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `mustache.js` | Draws the mustache blob, his faces, and his clothes |
 | `sunglasses.js` | Draws the sunglasses blob, her faces, and her clothes |
 | `curly.js` | Draws the curly blob, her faces, and her clothes |
-| `chihuahua.js` | Draws the dog, with faces and clothes |
+| `chihuahua.js` | Draws the little dog with the big ears, with faces and clothes |
 | `goatee.js` | Draws the blob with the goatee and the wheelchair |
 | `catglasses.js` | Draws the blob with the cat-eye glasses |
+| `heads.js` | Draws the heads, hats, and glasses of six bell-shaped blobs |
+| `bells.js` | Draws the body and clothes those six and the specs blob share |
+| `specs.js` | Draws the blob with clear glasses, and the clothes only he has |
+| `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
+| `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
+| `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
+| `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |
+| `acting.js` | The moves themselves, and what decides who does which one, and when |
+| `stares.js` | The shared faces: raised eyebrow, side-eye, wink, and so on, for every character |
 | `dressup.js`, `dressup.css` | The dress-up screen |
-| `progress.js` | The levels and puzzles screens, what is unlocked, and the presents |
+| `progress.js` | The levels and puzzles screens, what is unlocked, and the presents. For now every level is open for testing: change `ALL_LEVELS_OPEN` to `false` here to lock them again |
 | `treats.js` | The ways to eat a treat, and the dances |
 | `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
+| `skits.js` | The little moments during the title song: the kiss, the flower, the cool guys, and so on, with the beat each one starts on |
+| `cameos.js` | The little surprises on the pick-a-character screen, who does which one, and how long the quiet lasts in between |
+| `theme.js` | **Every main color**: the six brand colors, the four skin colors and who has which, everyone's height and width, the paint box, and the sky, hills, and ground of each place |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
-| `voices.js` | Who has recorded sounds, and what they say at each obstacle |
+| `voices.js` | Who has recorded sounds, and when they say them |
 | `voices/` | The recordings, named like `mustache-heck.mp3` |
 | `game.js` | The rules: tapping, bouncing, right and wrong answers |
 | `manifest.webmanifest`, `icon-180.png`, `icon-512.png` | Home Screen name and icon |

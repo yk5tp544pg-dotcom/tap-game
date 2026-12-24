@@ -17,18 +17,22 @@
                baby  bee  leaves  pig  rock
                robot  vines  car  elephant  mountain
                monkey  mamaduck  lion  bunny  penguin
-     rescues   tree  mud  ice  cage   (a friend is stuck there)
+               clown  alien  pirate  monster  toilet  hen  sink
+     rescues   tree  mud  ice  cage  balloons  ocean  ufo
+               (a friend is stuck there)
      answer / wrong
                bucket  bridge  key  flashlight  clock
                sock  banana  duck  trumpet  balloon  pillow
                sun  umbrella  bone  boat  ladder
                bottle  flower  broom  soap  digger
                battery  scissors  wheel  tissue  rocket  rope  carrot
+               nose  saucer  chest  teddy  plunger  nest
+               pizzabox  lifering  remote
      snack     cookie  strawberry  cupcake  watermelon  donut
                popsicle  apple  pizza  icecream  grapes
                pancakes  cheese  lollipop  hotdog  corn
                taco  cake  orange  carrot  pretzel
-     place     meadow  canyon  garden  dusk  night  snow
+     place     meadow  canyon  garden  dusk  night  snow  beach
 
    To make a puzzle with two parts, add a "then" with its own
    obstacle, answer, wrong, and place. The treat comes at the end:
@@ -44,8 +48,9 @@
        { obstacle: ... },
      ] },
 
-   Each level wins one outfit for whoever is playing. There are 9 levels
-   because everyone has 9 outfits to win.
+   Each level wins one outfit for whoever is playing. Everyone has 9
+   outfits to win, so after that the presents hold outfits for the
+   other characters.
 
    Each obstacle above has its own ending made for its own answer
    (the river needs the boat), so keep those pairs together.
@@ -213,5 +218,26 @@ const LEVELS = [
       { obstacle: "rock", answer: "digger", wrong: ["bone", "sock"], place: "canyon" },
       { obstacle: "wall", answer: "ladder", wrong: ["soap", "pillow"], place: "dusk" },
       { obstacle: "mud", answer: "rope", wrong: ["banana", "trumpet"], place: "meadow" },
+    ] },
+
+  /* ---------- Level 10 ---------- */
+  { obstacle: "clown", answer: "nose", wrong: ["banana", "ladder"], snack: "lollipop", place: "meadow" },
+  { obstacle: "toilet", answer: "plunger", wrong: ["trumpet", "teddy"], snack: "donut", place: "garden",
+    then: { obstacle: "penguin", answer: "sock", wrong: ["nest", "banana"], place: "snow" } },
+  { obstacle: "hen", answer: "nest", wrong: ["remote", "umbrella"], snack: "corn", place: "canyon" },
+  { obstacle: "monster", answer: "teddy", wrong: ["trumpet", "plunger"], snack: "cookie", place: "night" },
+  { obstacle: "clown", answer: "nose", wrong: ["boat", "broom"], snack: "cake", place: "dusk",
+    then: { obstacle: "balloons", answer: "scissors", wrong: ["banana", "pillow"], place: "meadow" } },
+
+  /* ---------- Level 11 ---------- */
+  { obstacle: "alien", answer: "saucer", wrong: ["banana", "soap"], snack: "popsicle", place: "night" },
+  { obstacle: "pirate", answer: "chest", wrong: ["duck", "flower"], snack: "pretzel", place: "beach" },
+  { obstacle: "hen", answer: "nest", wrong: ["wheel", "trumpet"], snack: "hotdog", place: "garden",
+    then: { obstacle: "ocean", answer: "lifering", wrong: ["clock", "banana"], place: "beach" } },
+  { obstacle: "sink", answer: "pizzabox", wrong: ["sock", "key"], snack: "pizza", place: "dusk" },
+  { obstacle: "alien", answer: "saucer", wrong: ["carrot", "bucket"], snack: "icecream", place: "canyon",
+    then: [
+      { obstacle: "monster", answer: "teddy", wrong: ["digger", "soap"], place: "dusk" },
+      { obstacle: "ufo", answer: "remote", wrong: ["banana", "umbrella"], place: "night" },
     ] },
 ];

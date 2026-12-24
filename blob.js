@@ -1,16 +1,17 @@
 /* ============================================================
    THE BLOB, built from separate layers. Back to front:
-     shoes, body, outfit, face, hair, hat, glasses, mustache
+     shoes, body, outfit, head, face, hair, hat, glasses, mustache
    The body is shared, so every item fits every character.
    (INK and tube come from art.js.)
    ============================================================ */
 
 /* A character = colors + hair. The others are added in mustache.js, sunglasses.js,
-   curly.js, chihuahua.js, goatee.js, and catglasses.js.
-   size    = 1 is normal, smaller is shorter
+   curly.js, chihuahua.js, goatee.js, catglasses.js, heads.js, specs.js, and aussie.js.
+   drawn   = the drawing before it is sized: the top of the first look, the chin, and the left and right edges of the body.
+             The real size comes from SIZES in theme.js
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
-  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, size: .92, hatRoom: look => look.hat ? 15 : -7 },
+  shaggy: { ...skinOf("shaggy"), eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, head: c => solid(LEAFY_HEAD, c.skin), drawn: [-2, 318, 14, 432], hatRoom: look => look.hat ? 18 : 0 },
 };
 
 /* ---------- Flat cartoon drawing tools ---------- */
@@ -36,12 +37,18 @@ function badgeStar(x, y, r, color, edge = 5) {
 /* ---------- Layer: body (shared by everyone) ---------- */
 
 const BODY = "M224,48 C135,48 104,120 97,200 C90,222 79,240 76,274 C60,305 46,350 40,390 Q34,424 64,429 C150,438 300,438 384,429 Q414,424 408,390 C402,350 388,305 372,274 C369,240 358,222 351,200 C344,120 313,48 224,48Z";
+/* Some characters have a round head with a jaw, sitting in front of their clothes. This is what is under the clothes. */
+const TORSO = "M132,250 H316 L352,292 L376,296 C390,320 402,350 408,390 Q414,424 384,429 C300,438 150,438 64,429 Q34,424 40,390 C46,350 58,320 72,296 L96,292Z";
+const LEAFY_HEAD = "M224,48 C135,48 104,120 97,200 C93,222 80,236 78,258 C78,302 150,326 222,326 C296,326 370,302 370,258 C368,236 355,222 351,200 C344,120 313,48 224,48Z";
 const FOOT = "M106,420 C108,456 124,470 145,470 C166,470 180,456 182,420Z";
 
 const feetArt = c => both(solid(FOOT, c.skin));
 const bodyArt = c => solid(BODY, c.skin);
 
 /* ---------- Layer: face ---------- */
+
+/* A small, simple nose in a darker shade of the skin. Only the men have one, and the dogs have their own. */
+const smallNose = (x, y, size, color) => move(pen("M-1,-10 C-10,0 -9,10 2,10 Q9,10 13,4", color, 6), x, y, 0, size);
 
 const EYE_L = "M124,180 C124,206 140,221 163,221 C186,221 201,207 201,182 C180,172 145,172 124,180Z";
 const EYE_R = "M233,182 C234,207 249,220 272,220 C297,219 314,206 312,172 C290,166 255,170 233,182Z";
@@ -69,11 +76,6 @@ const FACES = {
     `<path d="M146,238 C180,250 246,250 296,232 C294,276 262,304 220,304 C178,304 150,280 146,238Z" fill="${INK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
      <path d="M178,284 C190,268 206,274 220,276 C236,270 252,268 262,280 C250,296 236,299 220,299 C202,299 188,295 178,284Z" fill="#d2553c"/><g transform="translate(0,-5)">${TEETH}</g>${DIMPLES}`,
 
-  surprised: c => pen("M126,152 C142,138 176,138 194,150 M236,148 C254,134 290,134 308,146", INK, 11) +
-    eyeball("M162,166 C188,166 200,180 200,198 C200,216 186,228 162,228 C138,228 124,216 124,198 C124,180 136,166 162,166Z", 164, 198, c, .85) +
-    eyeball("M273,164 C299,164 312,178 312,196 C312,214 298,226 273,226 C249,226 235,214 235,196 C235,178 247,164 273,164Z", 273, 196, c, .85) +
-    `<path d="M219,240 C240,240 250,252 250,269 C250,287 238,298 219,298 C200,298 188,287 188,269 C188,252 198,240 219,240Z" fill="${INK}" stroke="${INK}" stroke-width="5"/>
-     <path d="M199,284 C206,274 232,274 239,284 C234,294 204,294 199,284Z" fill="#d2553c"/><g transform="translate(74,99) scale(.665 .6)">${TEETH}</g>`,
 
   sleepy: c => pen("M128,190 C140,212 182,212 196,190 M238,188 C252,210 296,208 310,186", INK, 11) + `<ellipse cx="219" cy="264" rx="15" ry="17" fill="${INK}"/>`,
 
@@ -106,34 +108,77 @@ function faceLayer(character, look, face) {
   const c = { ...CHARACTER_LAYERS[character] };
   if (mask) c.lids = "#fffaf0";
   const art = (mask ? mask(face) : "") + (c.faces || FACES)[face](c);
-  return c.fitFace ? c.fitFace(art) : art;
+  return evenLines(c.fitFace ? c.fitFace(art) : art, buildOf(character).head);
+}
+
+/* ---------- Sizes: the head, the body, and the wheelchair each get their own ----------
+   The feet are always on the same ground line. The chin is where the head and the body meet. */
+const GROUND = 505, MIDDLE = 224;
+const DRAWN_GROUND = 481, BARE_GROUND = 476;                // where the feet end in the drawings, with shoes on and without
+function buildOf(who, look = {}) {
+  const c = CHARACTER_LAYERS[who], { tall, wide, head } = SIZES[who], [top, chin, left, right] = c.drawn;
+  const ground = c.ground || (c.feet ? DRAWN_GROUND : look.shoes ? GROUND : BARE_GROUND), height = tall / 100 * STANDARD_TALL;
+  const place = (x, y, across, up, toY) => art => `<g transform="translate(${(MIDDLE - x * across).toFixed(2)},${(toY - y * up).toFixed(2)}) scale(${across.toFixed(4)},${up.toFixed(4)})">${evenLines(art, Math.sqrt(across * up))}</g>`;
+  if (!wide) {                                              // a dog: all of it, evenly
+    const size = height / (ground - top), all = place(MIDDLE, ground, size, size, GROUND);
+    return { head: size, onHead: all, onBody: all };
+  }
+  const size = height * head / (chin - top), up = height * (1 - head) / (ground - chin), across = wide / 100 * STANDARD_WIDE / (right - left), x = (left + right) / 2;
+  const neck = GROUND - height * (1 - head), headAt = place(x, chin, size, size, neck);
+  return { head: size, neck, onHead: art => `<g class="tip">${headAt(art)}</g>`, onBody: place(x, ground, across, up, GROUND), onChair: place(x, ground, (across + up) / 2, up, GROUND) };
+}
+/* Tilts just the head, with the hair, hat, and glasses, from the neck. The dogs tilt all over instead. */
+function tipHead(el, who, degrees) {
+  const { neck } = buildOf(who);
+  for (const part of el.querySelectorAll(".tip")) if (part.closest(".underneath")) continue; else if (degrees) part.setAttribute("transform", `rotate(${degrees.toFixed(2)} ${MIDDLE} ${neck})`); else part.removeAttribute("transform");
+}
+/* Keeps every black outline the same thickness, however big the drawing under it gets */
+const inkLine = new RegExp(`stroke="${INK}" stroke-width="([\\d.]+)"`, "g");
+const evenLines = (art, size) => art.replace(inkLine, (_, width) => `stroke="${INK}" stroke-width="${+(width / size).toFixed(2)}"`);
+
+/* Long hair hangs behind the clothes but in front of the cheeks, so its top part is drawn again over the head */
+const HEAD_LIFT = 14;
+function hairAbove(y, art) {
+  const id = "clip" + ++clipCount;
+  return `<clipPath id="${id}"><path d="M-200,-200 H700 V${y} H-200Z"/></clipPath><g clip-path="url(#${id})">${art}</g>`;
 }
 
 /* look = { outfit, hat, shoes, ... }, each the name of an item or null for none */
 function blobArt(character, look, face = "smirk") {
   const c = CHARACTER_LAYERS[character], item = slot => findItem(character, slot, look[slot]);
   const outfit = item("outfit") || PLAIN_OUTFIT[character], hat = item("hat"), shoes = item("shoes");
-  let hair = c.hair(c.hairColor, hat);
+  let hair = c.hair(c.hairColor, hat, item("hair"));
   if (hat && TUCKS_HAIR[hat.shape]) {
     const id = "clip" + ++clipCount;
     hair = `<clipPath id="${id}"><path d="${TUCKS_HAIR[hat.shape]}"/></clipPath><g clip-path="url(#${id})">${hair}</g>`;
   }
   const layer = (name, art) => `<g class="layer-${name}">${art}</g>`;
   const hairdo = item("hair"), tuckedBehind = hairdo && DRAWN_BEHIND.has(hairdo.shape);
+  const build = buildOf(character, look), { onBody, onChair } = build;
   const back = (hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : "") + (tuckedBehind ? drawItem(hairdo) : "");
-  const clothes = layer("outfit", drawItem(outfit)), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
-  const size = c.size || 1;                                   // grows from the feet up
-  return `<g transform="translate(${224 * (1 - size)},${505 * (1 - size)}) scale(${size}) translate(0,${shoes && !c.feet ? 0 : 29})">` +
-    layer("shoes", shoes ? drawItem(shoes, c.skin) : (c.feet || feetArt)(c)) +
-    layer("body", back + (c.body || bodyArt)(c)) +
-    (c.hairBehindClothes ? hairArt + faceArt + clothes : clothes + faceArt + hairArt) +
-    layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
-    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache"))) + (c.front ? layer("front", c.front()) : "") + "</g>";
+  /* "head" is a round head with a jaw. It sits a little higher than the body, with everything on it. */
+  /* "headSize" makes a head wider or taller in the drawing itself, with everything on it. It grows from the chin. */
+  const grown = art => c.headSize ? `<g transform="translate(${224 * (1 - c.headSize[0])},${290 * (1 - c.headSize[1])}) scale(${c.headSize})">${art}</g>` : art;
+  const up = art => build.onHead(c.headSize ? grown(art) : c.head ? `<g transform="translate(0,${-(c.headLift ?? HEAD_LIFT)})">${art}</g>` : art);
+  /* The face changes on its own later, so faceLayer has already evened out its lines. It goes in last. */
+  const FACE = "<!--face-->", faceArt = layer("face", FACE), clothes = onBody(layer("outfit", drawItem(outfit, c.skin))), hairArt = layer("hair", hair);
+  const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
+  const art = onBody(layer("shoes", !shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
+    `<g class="layer-body">${up(back)}${c.behind ? onChair(c.behind()) : ""}${c.head ? onBody(solid(TORSO, c.skin)) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>${c.rolls ? `<g class="underneath"></g>` : ""}` +
+    (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(FACE_PAINT[outfit.shape] ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
+     c.hairBehindClothes ? up(hairArt + faceArt) + clothes : clothes + up(faceArt + hairArt)) +
+    up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
+    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? onChair(layer("front", c.front())) : "") + (slippers ? onBody(layer("shoes", drawItem(shoes))) : "");
+  return `<g>${art.replace(FACE, () => faceLayer(character, look, face))}</g>`;
 }
 
-/* The whole blob. Everyone uses the same zoom, so their sizes match. */
-function blobPicture(character, look, face) {
-  return `<svg viewBox="-36 -38 520 548" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
+/* The whole blob. Everyone uses the same zoom, so their sizes match when they are together. */
+function blobPicture(character, look, face, zoom = 1) {
+  const w = 520 * zoom, h = 548 * zoom;
+  return `<svg viewBox="${(MIDDLE - w / 2).toFixed(1)} ${(510 - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
 }
 const snugPicture = (character, look) => blobPicture(character, look, "smirk");
+/* On their own, the small ones come closer, so their clothes are easy to see. A hat needs a little more room. */
+const closerPicture = (character, look) => blobPicture(character, look, "smirk", Math.min(1, (SIZES[character].tall + CHARACTER_LAYERS[character].hatRoom(look)) / 104));
+const dollZoom = character => Math.min(1, (SIZES[character].tall + 8) / 100);           // the same with or without a hat, so trying one on doesn't make the doll jump
 const wearPicture = (character, item) => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${BEHIND_HAIR[item.shape] ? BEHIND_HAIR[item.shape](item) : ""}${drawItem(item, CHARACTER_LAYERS[character].skin)}</svg>`;

@@ -30,13 +30,12 @@ const biteSound = snack => Object.keys(BITES).find(kind => BITES[kind].includes(
    treat.place(x, y, size, turn) moves the treat. It starts on the
    ground at SNACK_X, with the blob just to the left. */
 
-const MOUTH = -34;                                     // how high the blob's mouth is
 const crumbs = (x, y = -25) => burst(x, y, 8, [TAN, CREAM, CORAL], { fast: 70, seconds: .6, size: 3 });
 
 async function chewUp(bite) {
   blob.mood("chew");
   Sound.play(bite);
-  speak(character, "yum", .4);
+  say(character, "yum", .3);
   crumbs(blob.x);
   await blob.squish(.75);
 }
@@ -54,7 +53,7 @@ const EATS = {
   async toss(treat, bite) {
     blob.mood("wow");
     Sound.play("whee");
-    await animate(1.05, t => treat.place(mix(SNACK_X, blob.x, smooth(t)), mix(0, MOUTH - 30, t) - 105 * arc(t), 1 - .6 * t * t * t, 540 * t));
+    await animate(1.05, t => treat.place(mix(SNACK_X, blob.x, smooth(t)), mix(0, blob.mouth - 30, t) - 105 * arc(t), 1 - .6 * t * t * t, 540 * t));
     treat.gone();
     Sound.play("pop");
     await chewUp(bite);
@@ -76,7 +75,7 @@ const EATS = {
     }
     treat.gone();
     Sound.play(bite);
-    speak(character, "yum", .1);
+    say(character, "yum", .1);
     await blob.squish(.4);
   },
 
@@ -91,7 +90,7 @@ const EATS = {
     }
     blob.tall = 1;
     blob.mood("eat");
-    await animate(.3, t => treat.place(blob.x + 40 * arc(t), mix(top, MOUTH, t), .7 - .5 * t));
+    await animate(.3, t => treat.place(blob.x + 40 * arc(t), mix(top, blob.mouth, t), .7 - .5 * t));
     treat.gone();
     await chewUp(bite);
   },
@@ -102,7 +101,7 @@ const EATS = {
     Sound.play("twinkle");
     await animate(1.4, t => {
       const a = -t * Math.PI * 4, wide = mix(SNACK_X - blob.x, 0, t * t);
-      treat.place(blob.x + wide * Math.cos(a), MOUTH * smooth(Math.min(1, t * 3)) + 24 * Math.sin(a) * (1 - t), 1 - .8 * t * t, 360 * t);
+      treat.place(blob.x + wide * Math.cos(a), blob.mouth * smooth(Math.min(1, t * 3)) + 24 * Math.sin(a) * (1 - t), 1 - .8 * t * t, 360 * t);
     });
     treat.gone();
     await chewUp(bite);
@@ -127,7 +126,8 @@ const EATS = {
     treat.gone();
     blob.mood("chew");
     Sound.play(bite);
-    await animate(.9, t => { blob.wide = 1 + .3 * smooth(t); blob.tall = 1 + .08 * smooth(t); blob.draw(); });
+    say(character, "yum", .1);
+    await animate(1.1, t => { blob.wide = 1 + .3 * smooth(t); blob.tall = 1 + .08 * smooth(t); blob.draw(); });
     blob.mood("wow");
     Sound.play("burp");
     burst(blob.x + 30, -48, 6, [MINT, WHITE], { fast: 60, fall: -90, seconds: 1, size: 8 });
@@ -152,11 +152,11 @@ async function shareTreat(name) {
   const bite = addEffect(snackArt(name)), from = blob.x;
   friend.mood("eat");
   Sound.play("bop");
-  await animate(.55, t => bite.setAttribute("transform", `translate(${mix(from, friend.x, smooth(t))},${MOUTH + 12 - 60 * arc(t)}) scale(${.65 - .35 * t})`));
+  await animate(.55, t => bite.setAttribute("transform", `translate(${mix(from, friend.x, smooth(t))},${friend.mouth + 12 - 60 * arc(t)}) scale(${.65 - .35 * t})`));
   bite.remove();
   friend.mood("chew");
   Sound.play(biteSound(name));
-  speak(friend.who, "yum", .3);
+  say(friend.who, "yum", .3);
   crumbs(friend.x);
   await friend.squish(.7);
 }
@@ -224,7 +224,7 @@ const SHOWERS = [
 ];
 
 async function dance(seconds = 2.7) {
-  const x = blob.x, { song, step } = deal("dance", DANCES), rest = { x, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0 };
+  const liked = PERSONALITIES[character].dances, x = blob.x, { song, step } = Math.random() < PACING.favorite ? deal("dance-" + character, DANCES.filter(d => liked.includes(d.song))) : deal("dance", DANCES), rest = { x, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0 };
   blob.mood("giggle");
   Sound.play(song);
   deal("shower", SHOWERS)();

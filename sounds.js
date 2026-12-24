@@ -70,9 +70,10 @@ const Sound = (() => {
   function record(name, file) {
     clips[name] = { file: fetch(file).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) };
   }
-  async function prepare(clip) {
-    try { clip.sound = await audio.decodeAudioData(await clip.file); } catch (e) { /* missing file: stay quiet */ }
+  function prepare(clip) {
+    clip.ready = clip.file.then(data => audio.decodeAudioData(data)).then(sound => { clip.sound = sound; }).catch(() => { /* missing file: stay quiet */ });
   }
+  const voicesReady = () => Promise.all(Object.values(clips).map(clip => clip.ready));
 
   /* Say something. A character who is already talking stops first. Returns how long it takes. */
   function talk(who, name, speed = 1, delay = 0) {
@@ -173,6 +174,14 @@ const Sound = (() => {
     sweep:  () => [0, .3, .6].forEach(d => puff(2600, d, .22, .4)),
     snip:   () => { puff(4200, 0, .05, .6); note(1300, 900, .02, .06, "square", .1); },
     rumble: () => { note(70, 95, 0, 1.1, "sawtooth", .25); puff(220, 0, 1, .4); },
+    squeak: () => [0, .3].forEach(d => { note(420, 980, d, .11, "square", .12); note(980, 520, d + .11, .13, "square", .12); }),      // a clown's nose
+    saucer: () => [0, 1, 2, 3, 4, 5].forEach(i => note(i % 2 ? 900 : 520, i % 2 ? 520 : 900, i * .14, .15, "sine", .28)),
+    squelch: () => { note(130, 420, 0, .16, "sine", .7); puff(600, 0, .14, .6); note(460, 90, .18, .16, "triangle", .6); },
+    gurgle: () => { for (let i = 0; i < 11; i++) note(150 + i % 3 * 70 + i * 14, 320 + i % 4 * 60, i * .11, .1, "sine", .5); note(700, 90, 1.15, .3, "sawtooth", .16); },
+    cluck:  () => [[0, 480], [.13, 440], [.26, 470], [.42, 760]].forEach(([d, f]) => note(f, f * .72, d, d > .4 ? .22 : .07, "sawtooth", .17)),
+    peep:   () => [0, .16].forEach(d => note(1700, 2300, d, .09, "sine", .28)),
+    snore:  () => { note(62, 92, 0, .5, "sawtooth", .34); puff(260, 0, .5, .5); note(900, 1300, .6, .38, "sine", .14); puff(3200, .6, .36, .12); },
+    phone:  () => [0, .13, .3, .4, .55].forEach((d, i) => note([310, 260, 340, 280, 230][i], [250, 330, 270, 220, 260][i], d, .11, "square", .06)),      // someone is chatting on the other end
     beep:   () => [660, 880, 1320].forEach((f, i) => note(f, f, i * .12, .1, "square", .1)),
     honk:   () => [0, .22].forEach(d => { note(370, 370, d, .15, "square", .13); note(466, 466, d, .15, "square", .1); }),
     achoo:  () => { note(400, 800, 0, .3, "triangle", .35); puff(1800, .32, .35, .8); },
@@ -207,5 +216,5 @@ const Sound = (() => {
   ["touchend", "pointerup", "click"].forEach(e => addEventListener(e, () => { if (audio) unlock(); }, true));
   document.addEventListener("visibilitychange", () => { if (audio && document.hidden) audio.suspend(); });
 
-  return { unlock, play, talk, record, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
+  return { unlock, play, talk, record, voicesReady, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
 })();

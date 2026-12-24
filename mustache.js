@@ -8,7 +8,7 @@
 /* His head is drawn at the size of his original picture, then fitted to the shared body */
 const onHead = art => `<g transform="translate(-1,-21) scale(.9)">${art}</g>`;
 
-const HEAD = "M130,190 C116,212 102,232 97,250 C90,272 88,300 87,336 L130,425 H370 L412,332 L405,284 C420,262 422,232 400,216 L352,196 L352,100 C300,56 180,56 140,110Z";
+const HEAD = "M130,190 C116,212 102,232 97,250 C88,275 84,295 84,312 C88,362 160,390 245,390 C330,390 408,360 412,310 L405,284 C420,262 422,232 400,216 L352,196 L352,100 C300,56 180,56 140,110Z";
 
 /* ---------- Faces ---------- */
 
@@ -30,9 +30,6 @@ const MUSTACHE_FACES = {
   happy: c => pen("M142,212 C152,186 186,184 204,204 M236,214 C250,180 300,178 316,210", INK, 12) + brows(-14) + nose(c) +
     solid("M146,304 C190,318 252,304 314,274 C316,334 268,364 224,364 C184,364 154,342 146,304Z", INK, { edge: 12, inside: paint("M170,350 C196,326 250,326 280,346 L260,380 H190Z", "#d2553c") + paint("M140,296 C190,310 252,300 320,266 L316,304 C262,332 200,336 158,330Z", "#fff1d8") + pen("M236,300 L242,326", INK, 5) }),
 
-  surprised: c => solid("M176,178 C200,178 210,192 210,208 C190,212 166,222 156,234 C142,228 138,216 138,206 C138,190 154,178 176,178Z", "#fff1d8", { inside: dot(178, 204, 11, INK) }) +
-    solid("M276,172 C304,172 320,186 320,206 C320,226 302,240 276,240 C250,240 232,226 232,206 C232,186 248,172 276,172Z", "#fff1d8", { inside: dot(276, 206, 14, INK) }) + brows(-24) + nose(c) +
-    solid("M224,312 C244,312 254,322 254,336 C254,350 242,358 224,358 C206,358 194,350 194,336 C194,322 204,312 224,312Z", INK, { inside: `<ellipse cx="224" cy="360" rx="22" ry="13" fill="#d2553c"/>` }),
 
   sleepy: c => pen("M142,202 C154,218 186,216 204,204 M236,206 C254,226 298,224 316,202", INK, 12) + brows(4) + nose(c) + `<ellipse cx="224" cy="334" rx="16" ry="14" fill="${INK}"/>`,
 
@@ -56,15 +53,15 @@ function mustacheHair(color, hat) {
 }
 
 CHARACTER_LAYERS.mustache = {
-  skin: "#80cdb6", hairColor: "#7a4520", hair: mustacheHair,
-  body: c => onHead(solid(HEAD, c.skin, { edge: 12 })),
+  ...skinOf("mustache"), hairColor: "#7a4520", hair: mustacheHair,
+  head: c => onHead(solid(HEAD, c.skin, { edge: 12 })), drawn: [-28, 322, 15, 433],
   faces: MUSTACHE_FACES, fitFace: onHead,
   hatRoom: () => 6,
 };
 
 /* ---------- His clothes ---------- */
 
-const DAD_HEM = "L412,344 Q420,358 403,367 C414,382 424,396 427,408 Q430,430 404,435 C350,442 290,447 224,447 C158,447 98,442 44,435 Q18,430 21,408 C24,396 34,382 45,367 Q28,358 36,344 L77,278Z";
+const DAD_HEM = "C392,304 408,322 413,338 Q419,356 407,364 C424,376 433,390 430,406 C425,432 398,440 360,442 C316,446 268,447 224,447 C180,447 132,446 88,442 C50,440 23,432 18,406 C15,390 24,376 41,364 Q29,356 35,338 C40,322 56,304 77,278Z";
 const DAD_ROUND = ROUND_LINE + " " + DAD_HEM, DAD_V = V_LINE + " " + DAD_HEM;
 const LAPEL_L = "M78,279 C120,296 180,314 222,342 L196,364 L158,332 L148,342 Q96,318 78,279Z";
 const LAPEL_R = "M370,281 C330,296 264,314 222,342 L250,364 L288,332 L298,342 Q350,318 370,281Z";

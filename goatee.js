@@ -22,7 +22,7 @@ const chairBack = tube("M1130,1040 V850 Q1130,792 1190,790 H1262", RUBBER, 48, 3
 const SPOKES = ["#f36a22", "#ec4a8c", "#b557c4", "#a98ae0", "#4a9fe6", "#5fc05a", "#3f7a3a", "#f7d32c", "#f36a22", "#f58a2a"];
 const bigWheel = `<g transform="translate(1088,1332) scale(.75,1)">${dot(0, 0, 272, RUBBER, 32) + pen("M-262,-40 A265,265 0 0 1 40,-262", "#8a807a", 14)}${dot(0, 0, 214, "#241f1d", 16)}
   <g class="rim">${SPOKES.map((color, i) => `<path d="M-13,-62 L-24,-205 H24 L13,-62Z" transform="rotate(${i * 36})" fill="${color}" stroke="${INK}" stroke-width="9"/>`).join("")}</g>${dot(0, 0, 40, RUBBER, 16)}</g>`;
-const caster = (x, y, r) => dot(x, y, r, RUBBER, 30) + dot(x, y, r * .3, "#8a807a");
+const caster = (x, y, r) => `<g transform="translate(${x},${y}) scale(.88,1)">${dot(0, 0, r, RUBBER, 30) + dot(0, 0, r * .3, "#8a807a")}</g>`;        // the chair is sized wider than it is tall
 const chairFront = tube("M285,1420 V1530 Q285,1570 330,1570 H650 M285,1470 Q285,1410 340,1410 H660", STEEL, 32, 30) +
   caster(145, 1512, 72) + tube("M165,1500 V1420 Q170,1350 240,1330", STEEL, 38, 30) +
   caster(685, 1562, 72) + tube("M665,1545 V1470 Q680,1330 830,1322 H900", STEEL, 44, 30) + bigWheel;
@@ -45,8 +45,6 @@ const ROLL_FACES = {
   smirk: c => bigShape(ROLL_EYE_L, "#fff4dc", gaze(dot(512, 530, 32, "#14525a") + dot(518, 526, 22, INK)), 22) + bigShape(ROLL_EYE_R, "#fff4dc", gaze(dot(757, 520, 44, "#14525a") + dot(765, 514, 31, INK)), 22) +
     `<g class="blink">${paint(ROLL_EYE_L + ROLL_EYE_R, c.skin, `stroke="${c.skin}" stroke-width="28"`)}${rollShut}</g>` + rollBrows() + bigShape("M462,772 C560,776 680,735 778,722 C748,802 662,848 590,842 C530,832 488,812 462,772Z", "#fff4dc", rollTeeth, 22) + stacheAnd(c),
   happy: c => rollArcs + rollBrows(34) + bigShape("M448,768 C560,776 680,735 790,716 C780,830 690,890 600,888 C520,880 460,840 448,768Z", INK, paint("M500,880 C560,810 680,800 740,840 L700,920 H520Z", "#d2553c") + paint("M440,760 C560,776 690,735 800,706 L770,785 C680,820 560,835 480,815Z", "#fff4dc"), 22) + stacheAnd(c),
-  surprised: c => bigShape("M465,450 C515,450 535,490 535,535 C520,560 480,570 440,592 C405,580 392,550 392,518 C392,475 425,450 465,450Z", "#fff4dc", dot(470, 520, 30, INK), 22) + bigShape("M690,430 C755,430 795,470 795,525 C795,580 750,615 690,615 C630,615 588,580 588,525 C588,470 630,430 690,430Z", "#fff4dc", dot(690, 525, 36, INK), 22) + rollBrows(62) +
-    bigShape("M590,752 C635,752 655,780 655,806 C655,838 630,858 590,858 C550,858 525,838 525,806 C525,780 548,752 590,752Z", INK, pupOval(590, 858, 44, 26, "#d2553c"), 16) + stacheAnd(c),
   sleepy: c => rollShut + rollBrows(-6) + pupOval(600, 800, 34, 28, INK) + stacheAnd(c),
   chewing: c => rollArcs + rollBrows(24) + `<g class="munchA">${pen("M485,800 C530,830 570,785 610,808 C650,830 690,780 740,790", INK, 22)}</g><g class="munchB">${bigShape("M500,796 C560,776 680,768 725,782 C705,845 530,852 500,796Z", INK, paint("M480,760 H740 V802 H480Z", "#fff4dc"), 18)}</g>` + stacheAnd(c),
 };
@@ -61,8 +59,8 @@ const rollHair = (color, hat) => onRoller(
   bigShape("M690,196 C660,130 600,92 540,96 C450,106 452,202 392,246 C340,262 300,240 304,204 C262,228 254,290 282,330 C268,362 290,412 360,420 C440,425 492,362 497,290 C470,230 500,160 580,152 C630,152 662,172 690,196Z", BLONDE, pen("M430,285 C410,330 350,352 285,335", INK, 14) + pen("M470,200 Q440,260 400,285", "#c9922e", 9), 24) + "</g>");
 
 CHARACTER_LAYERS.goatee = {
-  skin: "#f7902c", hair: rollHair, rolls: true, size: .98,
-  body: c => onRoller(chairBack + bigShape(ROLL_HEAD, c.skin)),
+  ...skinOf("goatee"), hair: rollHair, rolls: true, ground: 475, drawn: [-21, 267, 28, 414],
+  behind: () => onRoller(chairBack), body: c => onRoller(bigShape(ROLL_HEAD, c.skin)), bodyIsHead: true,
   feet: () => "", front: () => onRoller(chairFront),
   faces: ROLL_FACES, fitFace: onRoller,
   hatRoom: look => look.hat ? 12 : 4,

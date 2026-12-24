@@ -2,13 +2,17 @@
    When there is internet, it always gets the newest version first. */
 
 const COPY = "snack-blob";
-const FILES = ["./", "index.html", "style.css", "levels.js", "art.js", "sounds.js", "voices.js", "game.js",
-               "wardrobe.js", "blob.js", "mustache.js", "sunglasses.js", "curly.js", "chihuahua.js", "goatee.js", "catglasses.js", "dressup.js", "dressup.css", "progress.js", "treats.js", "title.js",
+const FILES = ["./", "index.html", "theme.js", "style.css", "levels.js", "art.js", "sounds.js", "voices.js", "game.js",
+               "wardrobe.js", "blob.js", "mustache.js", "sunglasses.js", "curly.js", "chihuahua.js", "goatee.js", "catglasses.js", "bells.js", "heads.js", "specs.js", "aussie.js", "dressup.js", "dressup.css", "progress.js", "treats.js", "stares.js", "scenes.js", "reactions.js", "personality.js", "acting.js", "skits.js", "cameos.js", "title.js",
                "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 /* The recordings in the "voices" folder */
-const VOICED = ["shaggy", "sunglasses", "mustache", "chihuahua", "curly", "goatee", "catglasses"];
-for (const who of VOICED) for (const word of ["heck", "huh", "grunt", "uhoh", "yum"]) FILES.push(`voices/${who}-${word}.mp3`);
+const VOICED = ["shaggy", "sunglasses", "mustache", "chihuahua", "curly", "goatee", "catglasses",
+                "beard", "golfer", "wavy", "stubble", "redhead", "jolly", "specs", "aussie"];
+for (const who of VOICED) for (const word of ["heck", "huh", "uhoh", "yum"]) FILES.push(`voices/${who}-${word}.mp3`);
+const REALLY = [];                                         // the same list as in voices.js
+for (const who of REALLY) FILES.push(`voices/${who}-really.mp3`);
+FILES.push("voices/mustache-grunt.mp3", "voices/goatee-grunt.mp3");
 
 self.addEventListener("install", e => {
   self.skipWaiting();

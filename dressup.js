@@ -4,13 +4,14 @@
    other tabs swap them. Tap something again to take it off.
    The mustache stays however it was left when outfits change.
    Clothes with a lock are won by playing (progress.js).
-   Tap the blob to see his faces. The arrow goes to the levels.
+   Tap the blob to hear a random sound. The arrow goes to the levels.
    ============================================================ */
 
 /* ---------- Remember what each blob is wearing on this device ---------- */
 
 const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses", curly: "snack-blob-dressup-curly", chihuahua: "snack-blob-dressup-chihuahua",
-                    goatee: "snack-blob-dressup-goatee", catglasses: "snack-blob-dressup-catglasses" };
+                    goatee: "snack-blob-dressup-goatee", catglasses: "snack-blob-dressup-catglasses",
+                    beard: "snack-blob-dressup-beard", golfer: "snack-blob-dressup-golfer", wavy: "snack-blob-dressup-wavy", stubble: "snack-blob-dressup-stubble", redhead: "snack-blob-dressup-redhead", jolly: "snack-blob-dressup-jolly", specs: "snack-blob-dressup-specs", aussie: "snack-blob-dressup-aussie" };
 const looks = {};
 for (const who in WARDROBE) {
   looks[who] = { ...FIRST_LOOK[who] };
@@ -27,7 +28,7 @@ function saveLook(who) {
 /* ---------- Drawing ---------- */
 
 function drawDoll(face) {
-  $("doll").innerHTML = blobPicture(character, looks[character], face);
+  $("doll").innerHTML = blobPicture(character, looks[character], face, dollZoom(character));
   $("doll").className = "is-" + face;
 }
 
@@ -35,9 +36,11 @@ function drawDoll(face) {
 let timer = 0;
 function act(...steps) {
   clearTimeout(timer);
+  stopIdling();
   const [face, seconds] = steps.shift() || ["smirk", 0];
   drawDoll(face);
   if (seconds) timer = setTimeout(() => act(...steps), seconds * 1000);
+  else startIdling(doll);                              // nothing going on, so they do as they like (acting.js)
 }
 
 /* ---------- Tabs and cards ---------- */
@@ -65,7 +68,7 @@ function wear(slot, item) {
   saveLook(character);
   markWorn();
   Sound.play(takeOff ? "pop" : "boing");
-  if (takeOff) act(["surprised", .9]); else act(["surprised", .5], ["happy", 1.3]);
+  if (takeOff) act(["eyebrow", .9]); else act(["friendly", .5], ["happy", 1.3]);
 }
 
 function openTab({ name, lists }) {
@@ -74,7 +77,7 @@ function openTab({ name, lists }) {
   $("closet").className = name === "outfit" ? "outfit" : count === 2 || count === 4 ? "two" : "three";   // cards in each row
   $("closet").innerHTML = "";
   for (const slot of lists) for (const item of WARDROBE[character][slot]) {
-    const art = slot === "outfit" ? snugPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);
+    const art = slot === "outfit" ? closerPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);
     const open = owns(character, slot, item.name);
     const b = addButton($("closet"), item.name, art + (open ? "" : LOCK), () => open ? wear(slot, item) : sayLocked(b));
     b.dataset.slot = slot;
@@ -83,14 +86,12 @@ function openTab({ name, lists }) {
   markWorn();
 }
 
-/* Tapping the blob shows each face in turn */
-const TRICKS = [["happy", "heck", 1.6], ["surprised", "huh", 1.3], ["chewing", "yum", 1.8]];
-let trick = 0;
+/* Tapping the blob makes a random sound, with a face to match */
+const SAYING = { heck: ["happy", 1.6], huh: ["puzzled", 1.3], uhoh: ["kind", 1.3], grunt: ["happy", 1.6], yum: ["chewing", 1.8] };
 function doTrick() {
-  const [face, word, seconds] = TRICKS[trick++ % TRICKS.length];
-  if (face === "chewing") Sound.play("munch");
-  speak(character, word, face === "chewing" ? .4 : 0);
-  act([face, seconds]);
+  const word = sayAnything(character);
+  if (word === "yum") Sound.play("munch");
+  act(SAYING[word]);
 }
 
 function openDressUp() {

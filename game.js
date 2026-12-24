@@ -35,6 +35,7 @@ function saveCharacter() {
 /* ---------- Screens ---------- */
 
 function show(screen) {
+  stopIdling();                            // acting.js
   run++;                                   // cancels anything still moving
   clearTimeout(timer);                     // and any dress-up face
   if (screen !== "start") endShow();       // and the theme song (title.js)
@@ -52,23 +53,34 @@ $("map").innerHTML = SYMBOLS.map;
 
 function openPicker() {
   show("pick");
-  $("options").innerHTML = "";
-  for (const name of [...MAIN_CAST, ...EXTRAS]) {
-    const b = addButton($("options"), name, characterPicture(name), () => {
+  $("options").innerHTML = groupedCast(() => "");
+  cards = {};
+  greeted = null;
+  for (const name of PICK_ORDER) {
+    const b = addButton($("options").querySelector("." + (CHARACTERS[name].extra || (CHARACTERS[name].star ? "stars" : "second"))), name, characterPicture(name), () => {
       character = name;
       saveCharacter();
       Sound.play("boing");
-      speak(name, pick(["heck", "huh", "grunt"]), .2);
+      sayAnything(name, .15);
       markPicked();
+      const before = cards[greeted];
+      greeted = name;
+      startCameos(CALM.least);                             // hush, everyone: someone was picked (cameos.js)
+      before?.rest();
+      cards[name].rest();
     });
-    b.classList.toggle("extra", EXTRAS.includes(name));
+    cards[name] = cardFor(name, b);
   }
   markPicked();
+  startCameos();
 }
 
-/* The chosen one gets a bright card and dances */
+/* The chosen one gets a bright card and dances. If that one has a rival, the rival turns away in a huff. */
 function markPicked() {
-  for (const b of $("options").children) b.classList.toggle("on", b.dataset.name === character);
+  for (const b of $("options").querySelectorAll("button")) {
+    b.classList.toggle("on", b.dataset.name === character);
+    b.classList.toggle("huff", b.dataset.name === rivalOf(character));
+  }
 }
 
 function addButton(parent, name, art, action) {
@@ -87,6 +99,8 @@ onTap($("wear"), () => { Sound.play("tap"); openLevels(); });
 onTap($("back"), () => { Sound.play("tap"); openPicker(); });
 onTap($("doll"), doTrick);
 const changeLook = () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else openPicker(); };
+let justWon = false;                                       // a new outfit is on show: tapping whoever is playing stays quiet
+const sayAndChange = () => { if (!justWon) sayAnything(character, .1); changeLook(); };      // for buttons with the character on them
 
 onTap($("levelsBack"), changeLook);
 onTap($("puzzlesBack"), () => { Sound.play("tap"); openLevels(); });
@@ -135,7 +149,7 @@ addEventListener("resize", fitScene);
    The picture never changes. All the feeling comes from moving the
    whole image: these numbers slide, tilt, flip, and squish it. */
 
-const MOOD_FACES = { happy: "happy", worried: "smirk", wow: "surprised", silly: "happy", giggle: "happy", sleepy: "sleepy", eat: "surprised", chew: "chewing" };
+const MOOD_FACES = { happy: "happy", worried: "smirk", wow: "friendly", silly: "happy", giggle: "happy", sleepy: "sleepy", eat: "happy", chew: "chewing", still: "stare" };
 
 const blob = {
   el: "blob", get who() { return character; },
@@ -146,7 +160,7 @@ const blob = {
     this.draw();
   },
   draw() {
-    $(this.el).firstChild.setAttribute("transform", `translate(${this.x},${this.y}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-TALL / 2}) scale(${this.wide},${this.tall})`);
+    $(this.el).firstChild.setAttribute("transform", `translate(${this.x},${this.y}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-this.height / 2}) scale(${this.wide},${this.tall})`);
     if (this.rolls) $(this.el).querySelector(".rim").setAttribute("transform", `rotate(${this.x * -3.4})`);      // his wheels turn as he goes
   },
   get rolls() { return CHARACTER_LAYERS[this.who].rolls; },
@@ -157,19 +171,29 @@ const blob = {
   },
   /* The layered blob also changes his face. The pictures can't, so they skip this. */
   face(name) { if (canDressUp(this.who)) $(this.el).querySelector(".layer-face").innerHTML = faceLayer(this.who, looks[this.who], name); },
+  /* A straight face, looking left (-1), right (1), or at the player (0) */
+  look(way) { this.face(["stareL", "stare", "stareR"][(this.rolls ? -way : way) + 1]); },
+  /* Stuck, and looking back at whoever is coming to help */
+  pleading() { this.face(this.rolls ? "peekR" : "peekL"); },
   /* Extra room above his head, so things land on top of a hat */
-  get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(looks[this.who]) : 0; },
+  get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(looks[this.who]) + this.height - 100 : 0; },
+  /* How tall this one is, and where the waist and mouth are, so ropes and food go in the right place */
+  get height() { return SIZES[this.who]?.tall ?? TALL; },
+  get waist() { return -this.height * (1 - (SIZES[this.who]?.head ?? .55)) * .72; },
+  get mouth() { return -2 - this.height * (1 - (SIZES[this.who]?.head ?? .55)); },
 
-  /* Bounces along, wobbling side to side. A "big" hop is one leap. */
+  /* Bounces along. Everyone has their own way of getting around ("walk" in personality.js). A "big" hop is one leap. */
   async hopTo(x, big = false) {
-    const from = this.x, distance = Math.abs(x - from), hops = big ? 1 : Math.max(1, Math.round(distance / 42));
+    const { walk } = PERSONALITIES[this.who], pace = big ? t => t : PACES[walk.pace], finish = big ? null : FINISHES[walk.finish];
+    const from = this.x, distance = Math.abs(x - from), hops = big ? 1 : Math.max(1, Math.round(distance / walk.stride));
+    const heights = [...Array(hops + 1)].map(() => 1 + (walk.wild || 0) * (Math.random() - .5) * 1.4);
     let landed = 0;
     const rolling = this.rolls && !big;               // a wheelchair rolls along with just a little bump
-    await animate(big ? .8 : hops * .27, t => {
-      const h = t * hops, up = Math.sin(h % 1 * Math.PI), side = Math.floor(h) % 2 ? 1 : -1;
-      this.x = mix(from, x, t);
-      this.y = -(big ? 85 : rolling ? 4 : 17) * up;
-      this.tilt = (big ? 14 * Math.sin(t * Math.PI * 2) : (rolling ? 2 : 9) * up * side) * (t < 1);
+    await animate(big ? .8 : hops * walk.beat, t => {
+      const far = pace(t), h = far * hops, up = Math.sin(h % 1 * Math.PI), side = Math.floor(h) % 2 ? 1 : -1;
+      this.x = mix(from, x, far);
+      this.y = -(big ? 85 : rolling ? 4 : walk.up * heights[Math.floor(h)]) * up;
+      this.tilt = (big ? 14 * Math.sin(t * Math.PI * 2) : (rolling ? 2 : walk.lean) * up * side) * (t < 1);
       this.wide = 1.1 - .16 * up; this.tall = .9 + .18 * up;      // squash on landing, stretch in the air
       if (rolling) this.wide = this.tall = 1;
       if (h >= landed + 1) { landed++; Sound.play("bop"); }
@@ -177,6 +201,8 @@ const blob = {
     });
     Object.assign(this, { x, y: 0, tilt: 0 });
     await this.squish();
+    if (finish) await animate(.35, t => { finish(this, t); this.draw(); });
+    Object.assign(this, { tilt: 0, wide: 1, tall: 1 });
   },
   squish(seconds = .3) {
     return animate(seconds, t => {
@@ -291,7 +317,7 @@ const SOLVE = {
     await prop.move({ x: OBSTACLE_X - 34, y: -135, size: .8 }, .6);
     await prop.move({ turn: 115 }, .35);
     Sound.play("splash");
-    burst(OBSTACLE_X, -115, 22, [TEAL, WHITE], { fast: 45, fall: 420, seconds: .8 });
+    burst(OBSTACLE_X, -115, 22, [WATER, WHITE], { fast: 45, fall: 420, seconds: .8 });
     await wait(.35);
     Sound.play("sizzle");
     burst(OBSTACLE_X, -40, 14, [WHITE, CREAM], { fast: 45, fall: -120, seconds: 1.3, size: 11 });
@@ -403,7 +429,7 @@ const SOLVE = {
     await prop.move({ x: left, y: -90, size: .85 }, .6);
     await prop.move({ y: -14 }, .3);
     Sound.play("splash");
-    burst(left, 0, 14, [TEAL, WHITE], { fast: 70, fall: 300, seconds: .7 });
+    burst(left, 0, 14, [WATER, WHITE], { fast: 70, fall: 300, seconds: .7 });
     await wait(.3);
     $("obstacle").append(prop.el);                     // the blob stands in front of the sail
     const front = addEffect(inked(`<g transform="scale(.85)">${BOAT_FRONT}</g>`, 4.5));
@@ -666,28 +692,36 @@ const SOLVE = {
   },
 
   async mud(prop) {
-    const pull = () => { rope.innerHTML = tube(`M${blob.x + 26},-34 Q${(blob.x + friend.x) / 2},${-20 - slack} ${friend.x - 20},${friend.y - 44}`, TAN, 5, 6); };
-    let slack = -30;
-    await prop.move({ x: OBSTACLE_X, y: -24, size: .8, turn: 360 }, .8, 90);
-    const rope = addEffect("");
+    /* The rope comes down from the sky and splits in two behind the friend, like a swing, and the loop goes around their middle */
+    const drawRope = (up = 0) => {
+      const x = friend.x, y = friend.y + friend.waist - up, twists = 'stroke-dasharray="2 9"';
+      const down = `M${x - 35},${y - 3} L${x},${y - 118} V${y - 900} M${x},${y - 118} L${x + 35},${y - 3}`, loop = `M${x - 35},${y - 3} Q${x},${y + 13} ${x + 35},${y - 3}`;
+      behind.innerHTML = tube(down, TAN, 4, 5) + pen(down, BROWN, 4, twists) + tube(`M${x - 35},${y - 3} Q${x},${y - 14} ${x + 35},${y - 3}`, TAN, 4, 5) + dot(x, y - 118, 6, TAN, 3);
+      around.innerHTML = up ? "" : `<g transform="rotate(${friend.tilt} ${x} ${friend.y})">${tube(loop, TAN, 4, 5)}${pen(loop, BROWN, 4, twists)}</g>`;
+    };
+    await prop.move({ x: OBSTACLE_X - 70, y: -130, size: .8, turn: 180 }, .5, 30);
+    await prop.move({ x: OBSTACLE_X, y: -560, turn: 540 }, .5);                       // up, up, and away
     prop.el.remove();
-    pull();
-    const home = blob.x;
+    const behind = addEffect(""), around = addEffect("");
+    $("friend").before(behind);
+    await animate(.45, t => drawRope(420 * (1 - smooth(t)) + .01));                   // and down comes the loop
+    drawRope();
+    Sound.play("pop");
     for (let i = 0; i < 3; i++) {                      // heave... ho!
       Sound.play("creak");
-      await animate(.5, t => { slack = -30 + 36 * smooth(t); blob.x = home - 12 * arc(t); blob.tilt = -14 * arc(t); friend.y = 26 - i * 6 - 9 * arc(t); friend.tilt = Math.sin(t * 30) * 5; blob.draw(); friend.draw(); pull(); });
+      await animate(.5, t => { blob.y = -16 * arc(t); friend.y = 26 - i * 6 - 6 * smooth(t) - 5 * arc(t); friend.tilt = Math.sin(t * 30) * 4 * (1 - t); blob.draw(); friend.draw(); drawRope(); });
     }
-    rope.remove();
-    Object.assign(blob, { x: home, tilt: 0 });
+    blob.y = 0;
     blob.draw();
     Sound.play("pop");
     burst(OBSTACLE_X, 0, 16, ["#7a4a2a", "#a87a50"], { fast: 110, fall: 320, seconds: .8 });
     friend.mood("wow");
     $("front").innerHTML = "";                         // out in front of the mud now
-    await animate(.7, t => {
-      friend.x = mix(OBSTACLE_X, OBSTACLE_X - 34, t); friend.y = 14 * (1 - t) - 90 * arc(t); friend.tilt = -360 * smooth(t); friend.draw();
+    await animate(1.1, t => {                          // up out of the mud, over, and down
+      friend.x = mix(OBSTACLE_X, OBSTACLE_X - 34, smooth(t)); friend.y = 8 * (1 - t) - 80 * arc(t); friend.tilt = 9 * Math.sin(t * Math.PI * 2); friend.draw(); drawRope();
       part$("pool").setAttribute("transform", `scale(${1 - smooth(t)})`);
     });
+    animate(.4, t => drawRope(500 * t + .01)).then(() => { behind.remove(); around.remove(); });      // the rope goes home
     Object.assign(friend, { y: 0, tilt: 0 });
     Sound.play("boing");
     await friend.squish();
@@ -804,7 +838,7 @@ const SILLY = {
     await prop.move({ x: blob.x - 14, y: -140 - blob.hatRoom, size: .75 }, .6);
     await prop.move({ turn: 115 }, .3);
     Sound.play("splash");
-    burst(blob.x, -110, 26, [TEAL, WHITE], { fast: 60, fall: 400, seconds: .8 });
+    burst(blob.x, -110, 26, [WATER, WHITE], { fast: 60, fall: 400, seconds: .8 });
     blob.mood("wow");
     const x = blob.x;
     await animate(.9, t => { blob.x = x + Math.sin(t * 70) * 5 * (1 - t); blob.draw(); });
@@ -843,7 +877,7 @@ const SILLY = {
 
 /* ---------- Playing a level ---------- */
 
-let levelNumber = 0, misses = 0, busy = true;
+let levelNumber = 0, partNow = "", misses = 0, busy = true;
 
 const playLevel = number => { levelNumber = number; return playPart(0); };
 
@@ -854,26 +888,24 @@ async function playPart(number) {
   const parts = partsOf(LEVELS[levelNumber]), level = { ...parts[number], more: number + 1 < parts.length ? number + 1 : 0 };
   const info = obstacleInfo(level.obstacle);
   setScene(level.place);
+  partNow = level.obstacle;
   $("obstacle").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.art()}</g>`;
   $("front").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.front()}</g>`;
   $("snack").innerHTML = `<g transform="translate(${SNACK_X},0)">${level.more ? signArt(level.snack) : snackArt(level.snack)}</g>`;
   if (parts.length > 1) $("steps").innerHTML = parts.map((_, i) => `<i class="${i < number ? "done" : i === number ? "now" : ""}"></i>`).join("") + picture(snackArt(level.snack), "-38 -73 76 76");
   if (info.friend) {
     friend.who = friendFor(levelNumber);
-    friend.here = true;
+    friend.here = friend.stuck = true;
     friend.start(OBSTACLE_X + info.friend[0], info.friend[1]);
     friend.mood("worried");
-    friend.face("surprised");
+    friend.pleading();
   }
 
   blob.start();
-  await blob.hopTo(OBSTACLE_X - info.half - 50);
-  blob.mood("worried");
-  blob.face("surprised");
-  const reaction = speak(character, pick(SEES[level.obstacle] || ["huh"]));       // voices.js
+  await blob.hopTo(OBSTACLE_X - info.half - (blob.rolls ? 57 : 50));          // the wheelchair needs a little more room
+  const reaction = sayFirstLook(character);       // voices.js
   if (info.friend) speak(friend.who, "uhoh", reaction + .15);             // "over here!"
-  await wait(Math.max(.5, reaction));
-  blob.face("smirk");
+  await Promise.all([wait(reaction), perform(blob, wonder)]);             // what's this? (acting.js)
 
   const names = [level.answer, ...level.wrong];
   for (let i = names.length - 1; i > 0; i--) {        // shuffle
@@ -884,22 +916,25 @@ async function playPart(number) {
     const b = addButton($("tray"), name, itemPicture(name), () => choose(level, name, b));
   }
   busy = false;
+  startIdling();                                      // acting.js
 }
 
 /* Clear everything and paint a fresh background */
 function setScene(place) {
+  justWon = false;
   show("game");
   $("tray").innerHTML = $("after").innerHTML = $("steps").innerHTML = "";
   friend.here = false;
   for (const id of ["obstacle", "snack", "friend", "front", "effects"]) $(id).innerHTML = "";
   $("background").innerHTML = backgroundArt(place);
-  $("home").innerHTML = characterPicture(character);
+  $("home").innerHTML = homePicture(character);
   fitScene();
 }
 
 async function choose(level, name, button) {
   if (busy) return;                                   // one thing at a time
   busy = true;
+  stopIdling();
   Sound.play("tap");
   button.classList.add("used");
   const prop = makeProp(name, button);
@@ -909,8 +944,10 @@ async function choose(level, name, button) {
     if (!level.more) markSolved(levelNumber);
     blob.mood("wow");
     await (SOLVE[level.obstacle] || SOLVE.other)(prop);
+    friend.stuck = false;
     blob.mood("happy");
     await wait(.2);
+    await celebrateRight();
     if (level.obstacle === "campfire") await blob.hopTo(OBSTACLE_X + 74, true);   // hops over the logs
     if (!level.more) return celebrate(level);
     await blob.hopTo(view.right + 60);                // follow the sign to the next part
@@ -918,16 +955,17 @@ async function choose(level, name, button) {
   }
 
   /* Wrong: be silly, then put the object back and try again */
-  await (SILLY[name] || SILLY.other)(prop);
-  blob.mood("giggle");
-  speak(character, deal("oops", OOPS));
+  const reaction = pickReaction(name);                // reactions.js
+  await reaction.play(prop);
+  if (reaction.after !== "nothing") blob.mood("giggle");
+  if (reaction.after === "both") speak(character, deal("oops", OOPS));
   if (prop.el.isConnected) prop.vanish();
   await wait(.6);
-  blob.mood("worried");
   button.classList.remove("used");
   misses++;
   if (misses >= 2) for (const b of $("tray").children) b.classList.toggle("hint", b.dataset.name === level.answer);
   busy = false;
+  startIdling();
 }
 
 /* Roll through, eat the snack, and dance (treats.js) */
@@ -948,12 +986,13 @@ async function celebrate(level) {
     else openPuzzles(here);
   });
   b.className = "round go";
+  startIdling();
 }
 
 /* The end of a level: every treat, a present to open, and new clothes to wear */
 async function party(level) {
   setScene("meadow");
-  $("home").innerHTML = characterPicture(character);
+  $("home").innerHTML = homePicture(character);
   levelNumber = puzzlesIn(level)[0];
   const shown = puzzlesIn(level).map(i => LEVELS[i]);
   $("snack").innerHTML = shown.map((puzzle, i) => {
@@ -980,6 +1019,7 @@ async function openPresent(level, button) {
   blob.draw();
   $("effects").innerHTML = "";
   const { who, outfit } = winPrize(level);
+  justWon = true;
   const prop = makeProp("gift", button);
   $("after").innerHTML = "";
   blob.mood("wow");
@@ -997,7 +1037,7 @@ async function openPresent(level, button) {
   saveLook(who);
   if (who === character) {
     $("blob").innerHTML = `<g>${characterArt(who)}</g>`;
-    $("home").innerHTML = characterPicture(who);
+    $("home").innerHTML = homePicture(who);
   } else {                                            // a friend's outfit: the friend comes to show it
     blob.x = 125;
     addEffect(`<g transform="translate(238,0)">${characterArt(who)}</g>`);
@@ -1012,11 +1052,16 @@ function afterParty() {
   blob.mood("happy");
   let b = addButton($("after"), "Levels", SYMBOLS.next, () => { Sound.play("tap"); openLevels(); });
   b.className = "round go";
-  b = addButton($("after"), "Dress up", characterPicture(character), changeLook);
+  b = addButton($("after"), "Dress up", homePicture(character), sayAndChange);
   b.className = "round who";
+  startIdling();
 }
 
-onTap($("home"), changeLook);
+onTap($("home"), sayAndChange);
+
+/* Tap anyone in the puzzle to hear them, even a friend who is stuck */
+onTap($("blob"), () => { if (!justWon) sayAnything(character); });
+for (const id of ["friend", "obstacle", "front"]) onTap($(id), () => { if (friend.here) sayAnything(friend.who); });
 
 /* ---------- Lets the game open without internet after the first visit ---------- */
 

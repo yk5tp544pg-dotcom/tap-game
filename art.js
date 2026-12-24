@@ -2,7 +2,7 @@
    THE PICTURES.
    The characters are drawn in blob.js, mustache.js,
    sunglasses.js, curly.js, chihuahua.js, goatee.js, and
-   catglasses.js. Everything else is drawn here from simple shapes
+   catglasses.js, heads.js, specs.js, and aussie.js. Everything else is drawn here from simple shapes
    (SVG) in the same style: thick black outlines and flat, warm colors.
    ============================================================ */
 
@@ -12,25 +12,50 @@
            (left, top, right, bottom), so its feet touch the ground */
 
 const CHARACTERS = {
-  shaggy:     { file: "blob-shaggy.png",     size: [441, 462], edges: [14, 14, 427, 447] },
+  shaggy:     { star: true, file: "blob-shaggy.png",     size: [441, 462], edges: [14, 14, 427, 447] },
+  chihuahua:  { star: true },                  // drawn in layers only, so there is no picture file
   sunglasses: { file: "blob-sunglasses.png", size: [500, 524], edges: [14, 14, 486, 510] },
   mustache:   { file: "blob-mustache.png",   size: [503, 532], edges: [14, 14, 489, 518] },
-  chihuahua:  {},                              // drawn in layers only, so there is no picture file
-  /* "extra" characters are smaller on the title and picking screens. They can still do everything. */
-  curly:      { extra: true, file: "blob-curly.png", size: [562, 530], edges: [14, 14, 548, 516] },
-  goatee:     { extra: true },
-  catglasses: { extra: true },
+  /* The "star" characters are the biggest and stand in front. The two after them stand behind the stars.
+     "extra" characters are the smallest, in the back. Everyone can still do everything.
+     They stand in two groups, "left" and "right", in the order listed here. */
+  curly:      { extra: "left", file: "blob-curly.png", size: [562, 530], edges: [14, 14, 548, 516] },
+  beard:      { extra: "left" },
+  golfer:     { extra: "left" },
+  wavy:       { extra: "left" },
+  stubble:    { extra: "left" },
+  redhead:    { extra: "left" },
+  catglasses: { extra: "right" },
+  specs:      { extra: "right" },
+  goatee:     { extra: "right" },
+  aussie:     { extra: "right" },
+  jolly:      { extra: "right" },               // stands below or beside "specs" for the title gag
 };
-const MAIN_CAST = Object.keys(CHARACTERS).filter(who => !CHARACTERS[who].extra), EXTRAS = Object.keys(CHARACTERS).filter(who => CHARACTERS[who].extra);
+const EVERYONE = Object.keys(CHARACTERS), MAIN_CAST = EVERYONE.filter(who => !CHARACTERS[who].extra), EXTRAS = EVERYONE.filter(who => CHARACTERS[who].extra);
+
+/* These two are always annoyed with each other */
+const RIVALS = ["catglasses", "jolly"];
+/* And these two really can't stand each other. The first one stands below or beside the second (see title.js). */
+const FEUD = ["jolly", "specs"];
+const rivalOf = who => RIVALS.includes(who) ? RIVALS.find(other => other !== who) : null;
+
+/* The order of the cards on the pick screen. The first one on the right stands alone on top, with the others two by two below. */
+const PICK_ORDER = [...EVERYONE.filter(who => CHARACTERS[who].extra !== "right"), "jolly", "catglasses", "specs", "goatee", "aussie"];
+
+/* The cast in its groups: the stars, the two behind them, then the extras on the left and on the right */
+const groupedCast = draw => [["stars", MAIN_CAST.filter(who => CHARACTERS[who].star)], ["second", MAIN_CAST.filter(who => !CHARACTERS[who].star)], ...["left", "right"].map(side => [side, EXTRAS.filter(who => CHARACTERS[who].extra === side)])]
+  .map(([group, cast]) => `<div class="group ${group}">${cast.map(draw).join("")}</div>`).join("");
 const TALL = 92;                               // character height in the puzzle scene
 
 /* Blobs drawn in layers can be dressed up (blob.js, mustache.js,
-   sunglasses.js, curly.js, chihuahua.js, goatee.js, catglasses.js, wardrobe.js). A character without a wardrobe
+   sunglasses.js, curly.js, chihuahua.js, goatee.js, catglasses.js, heads.js, specs.js, aussie.js, wardrobe.js). A character without a wardrobe
    would show as its picture file instead. */
 const canDressUp = name => name in CHARACTER_LAYERS;
 
 /* For buttons and the start screen */
 const characterPicture = name => canDressUp(name) ? snugPicture(name, looks[name]) : `<img src="${CHARACTERS[name].file}" alt="" decoding="sync" draggable="false">`;
+
+const homePicture = name => canDressUp(name) ? closerPicture(name, looks[name]) : characterPicture(name);           // alone on a button
 
 /* For the puzzle scene: feet on the point 0,0 */
 function characterArt(name, face = "happy", mood = "happy") {
@@ -40,12 +65,7 @@ function characterArt(name, face = "happy", mood = "happy") {
   return `<g class="act happy"><image href="${file}" x="${-(left + right) / 2 * s}" y="${-bottom * s}" width="${w * s}" height="${h * s}"/></g>`;
 }
 
-/* ---------- Paint box ---------- */
-
-const INK = "#1a130a", CREAM = "#fff1d0", WHITE = "#fffaf0", TEAL = "#6fbba6", NAVY = "#27455e", CORAL = "#f77f62",
-      RED = "#d9472f", ORANGE = "#ee8d2f", BUTTER = "#f8cd6b", MINT = "#b3d9a2", OLIVE = "#8f9140", BROWN = "#8f4f27",
-      TAN = "#cf8f52", BLUE = "#8f9acb";
-
+/* ---------- Drawing tools (the colors are in theme.js) ---------- */
 /* Shortcuts for common shapes */
 const circle  = (x, y, r, fill, more = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${more}/>`;
 const ellipse = (x, y, rx, ry, fill, more = "") => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${more}/>`;
@@ -119,7 +139,7 @@ const SNACKS = {
   apple: shape("M0,-42 C-13,-51 -29,-41 -26,-23 C-24,-5 -11,2 0,-3 C11,2 24,-5 26,-23 C29,-41 13,-51 0,-42Z", RED) + line("M0,-42 Q0,-50 5,-55", INK, 4) + shape("M4,-49 Q13,-61 24,-54 Q16,-44 4,-49Z", OLIVE) + line("M-16,-29 Q-16,-35 -11,-37", WHITE, 4),
   pizza: shape("M-27,-44 L0,-1 L27,-44Z", BUTTER) + shape("M-31,-42 Q-34,-54 -23,-54 Q0,-61 23,-54 Q34,-54 31,-42 Q0,-50 -31,-42Z", TAN) + [[-9, -37, 5], [10, -36, 5], [0, -21, 5]].map(([x, y, r]) => circle(x, y, r, RED, 'stroke-width="2"')).join(""),
   icecream: shape("M-17,-30 L0,-1 L17,-30Z", TAN) + line("M-9,-27 L4,-9 M9,-27 L-4,-9", BROWN, 2) + shape("M-22,-29 Q-27,-57 0,-59 Q27,-57 22,-29 Q15,-22 9,-29 Q3,-21 -4,-29 Q-13,-21 -22,-29Z", MINT) + circle(0, -60, 5, RED) + line("M-10,-43 l3,3 M6,-48 l4,-1 M9,-36 l3,2", BROWN, 3),
-  grapes: [[-16, -39], [0, -41], [16, -39], [-9, -26], [9, -26], [0, -12]].map(([x, y]) => circle(x, y, 10.5, BLUE)).join("") + line("M0,-51 V-60", INK, 4) + shape("M1,-52 Q10,-65 22,-57 Q14,-47 1,-52Z", OLIVE),
+  grapes: [[-16, -39], [0, -41], [16, -39], [-9, -26], [9, -26], [0, -12]].map(([x, y]) => circle(x, y, 10.5, PLUM)).join("") + line("M0,-51 V-60", INK, 4) + shape("M1,-52 Q10,-65 22,-57 Q14,-47 1,-52Z", OLIVE),
   pancakes: [[-7, TAN], [-17, BUTTER], [-27, TAN]].map(([y, c]) => box(-29, y - 6, 58, 12, c, 6)).join("") + shape("M-22,-33 Q0,-39 22,-33 L20,-20 Q15,-14 12,-22 Q4,-26 0,-16 Q-6,-12 -8,-22 Q-16,-26 -22,-33Z", ORANGE) + box(-8, -44, 16, 11, CREAM, 2),
   cheese: shape("M-32,-22 L24,-50 Q32,-38 32,-22Z", "#ffe092") + shape("M-32,-22 H32 V-1 H-32Z", BUTTER) + circle(-14, -12, 5, ORANGE, 'stroke-width="2.5"') + circle(12, -9, 6, ORANGE, 'stroke-width="2.5"') + circle(14, -32, 5, ORANGE, 'stroke-width="2.5"'),
   lollipop: box(-3, -26, 6, 26, CREAM, 2) + circle(0, -40, 21, CORAL) + line("M0,-40 q7,-6 9,2 q0,11 -11,10 q-13,-3 -10,-15 q5,-11 18,-7", CREAM, 4),
@@ -204,8 +224,8 @@ const OBSTACLES = {
   rain: { half: 58, art: () => `
     <g class="rainbow" opacity="0">${[[74, RED], [62, ORANGE], [50, BUTTER], [38, TEAL], [26, BLUE]].map(([r, c]) => shape(`M${-r},0 A${r},${r} 0 0 1 ${r},0Z`, c)).join("") + shape("M-14,0 A14,14 0 0 1 14,0Z", CREAM)}</g>
     <g class="storm">
-      ${shape("M-50,2 Q-52,-6 -30,-6 Q0,-11 30,-6 Q52,-6 50,2 Q30,8 0,6 Q-30,8 -50,2Z", TEAL)}
-      ${[[-42, 0], [-22, .35], [-2, .15], [18, .5], [38, .25], [-32, .6], [8, .7], [28, .8]].map(([x, s]) => `<g transform="translate(${x},-92)"><g class="raindrop" style="animation-delay:-${s}s">${shape("M0,-10 Q7,1 0,5 Q-7,1 0,-10Z", TEAL, 'stroke-width="2.5"')}</g></g>`).join("")}
+      ${shape("M-50,2 Q-52,-6 -30,-6 Q0,-11 30,-6 Q52,-6 50,2 Q30,8 0,6 Q-30,8 -50,2Z", WATER)}
+      ${[[-42, 0], [-22, .35], [-2, .15], [18, .5], [38, .25], [-32, .6], [8, .7], [28, .8]].map(([x, s]) => `<g transform="translate(${x},-92)"><g class="raindrop" style="animation-delay:-${s}s">${shape("M0,-10 Q7,1 0,5 Q-7,1 0,-10Z", WATER, 'stroke-width="2.5"')}</g></g>`).join("")}
       ${shape("M-52,-94 Q-74,-98 -66,-116 Q-58,-130 -42,-126 Q-36,-150 -8,-148 Q12,-158 28,-140 Q48,-144 52,-124 Q72,-120 66,-102 Q60,-92 44,-94Z", BLUE)}
       ${circle(-15, -119, 3.8, INK, FLAT) + circle(13, -119, 3.8, INK, FLAT)}${line("M-24,-131 L-11,-127 M22,-131 L9,-127 M-9,-105 Q-1,-112 7,-105", INK, 3.5)}
     </g>` },
@@ -225,7 +245,7 @@ const OBSTACLES = {
     </g>` },
 
   river: { half: 62, art: () => `
-    ${shape("M-62,-2 H62 L54,30 L63,62 L52,100 L60,140 V2000 H-60 V140 L-52,100 L-63,62 L-54,30Z", TEAL, FLAT)}
+    ${shape("M-62,-2 H62 L54,30 L63,62 L52,100 L60,140 V2000 H-60 V140 L-52,100 L-63,62 L-54,30Z", WATER, FLAT)}
     <g class="ripple">${[[-30, 34], [18, 48], [-22, 76], [26, 100], [-26, 128], [14, 152], [-20, 184], [22, 212], [-16, 244], [18, 276]].map(([x, y]) => line(`M${x - 13},${y} q6.5,-8 13,0 q6.5,8 13,0`, WHITE, 3.5)).join("")}</g>
     ${line("M-62,0 L-54,30 L-63,62 L-52,100 L-60,140 V2000 M62,0 L54,30 L63,62 L52,100 L60,140 V2000", INK, 5)}
     ${line("M-60,5 q10,-9 20,0 q10,9 20,0 q10,-9 20,0 q10,9 20,0 q10,-9 20,0 q10,9 20,0", INK, 3.5)}` },
@@ -240,7 +260,7 @@ const OBSTACLES = {
       ${shape("M-37,-32 Q0,-20 37,-32 Q38,-7 0,-7 Q-38,-7 -37,-32Z", WHITE)}${circle(0, -18, 4.5, BUTTER, 'stroke-width="2.5"')}
       ${line("M0,-86 Q-10,-104 4,-104 Q14,-100 5,-94", INK, 4)}
       <g class="sad">${line("M-22,-66 Q-15,-60 -8,-64 M8,-64 Q15,-60 22,-66", INK, 3.5)}${shape("M-13,-38 Q-14,-54 0,-54 Q14,-54 13,-38 Q0,-44 -13,-38Z", INK, FLAT)}${ellipse(0, -43, 6, 3.5, CORAL, FLAT)}
-        ${[[-27, 0], [27, .4], [-30, .55], [30, .15]].map(([x, s]) => `<g transform="translate(${x},-58)"><g class="tear" style="animation-delay:-${s}s">${shape("M0,-8 Q7,2 0,6 Q-7,2 0,-8Z", TEAL, 'stroke-width="2.5"')}</g></g>`).join("")}</g>
+        ${[[-27, 0], [27, .4], [-30, .55], [30, .15]].map(([x, s]) => `<g transform="translate(${x},-58)"><g class="tear" style="animation-delay:-${s}s">${shape("M0,-8 Q7,2 0,6 Q-7,2 0,-8Z", WATER, 'stroke-width="2.5"')}</g></g>`).join("")}</g>
       <g class="glad" visibility="hidden">${circle(-14, -62, 4.5, INK, FLAT) + circle(14, -62, 4.5, INK, FLAT)}${shape("M-12,-51 H12 Q11,-36 0,-36 Q-11,-36 -12,-51Z", INK, FLAT)}${ellipse(0, -40, 6, 3.5, CORAL, FLAT)}${ellipse(-25, -51, 5, 3.5, CORAL, FLAT) + ellipse(25, -51, 5, 3.5, CORAL, FLAT)}</g>
     </g>` },
 
@@ -305,7 +325,7 @@ const OBSTACLES = {
     <g class="kid">
       ${line("M62,-54 Q76,-44 70,-26", INK, 5)}
       ${[-12, 40].map(x => box(x - 12, -30, 24, 29, BLUE, 6)).join("")}${ellipse(20, -50, 46, 36, BLUE)}
-      ${circle(-20, -78, 34, BLUE)}${ellipse(10, -80, 22, 29, "#b9c1e4")}
+      ${circle(-20, -78, 34, BLUE)}${ellipse(10, -80, 22, 29, "#A5C6D6")}
       ${tube("M-46,-74 Q-62,-60 -54,-42 Q-50,-32 -62,-26", BLUE, 15, 7)}
       <g class="sad">${line("M-38,-90 Q-31,-85 -25,-90 M-16,-92 Q-10,-87 -4,-92", INK, 3.5)}${circle(-63, -26, 8, RED, 'stroke-width="3"')}
         ${[[0, -4], [.35, 8], [.7, 2]].map(([s, y]) => `<g transform="translate(-72,${-24 + y})"><g class="achoo" style="animation-delay:-${s}s">${circle(0, 0, 4.5, MINT, 'stroke-width="2.5"')}</g></g>`).join("")}</g>
@@ -342,7 +362,7 @@ const OBSTACLES = {
       ${shape("M-38,-46 V-92 H2 V-50Z", WHITE, FLAT)}${line("M-39,-46 V-90 M3,-54 V-88", INK, 3.5)}${circle(-18, -98, 27, WHITE)}
       ${shape("M-42,-104 L-68,-96 Q-70,-86 -42,-86Z", ORANGE)}
       ${shape("M-46,-108 Q-46,-134 -16,-134 Q14,-132 14,-96 Q14,-84 6,-74 Q4,-104 -46,-108Z", CORAL)}${[[-24, -122], [-4, -112], [5, -94]].map(([x, y]) => circle(x, y, 3.5, WHITE, FLAT)).join("")}${tube("M-34,-62 Q-16,-56 4,-66", CORAL, 6, 6)}
-      <g class="sad">${circle(-25, -98, 5, INK, FLAT)}${line("M-34,-107 L-24,-110", INK, 3.5)}${[0, .4].map((s, i) => `<g transform="translate(${-20 + i * 8},-88)"><g class="tear" style="animation-delay:-${s}s">${shape("M0,-8 Q7,2 0,6 Q-7,2 0,-8Z", TEAL, 'stroke-width="2.5"')}</g></g>`).join("")}</g>
+      <g class="sad">${circle(-25, -98, 5, INK, FLAT)}${line("M-34,-107 L-24,-110", INK, 3.5)}${[0, .4].map((s, i) => `<g transform="translate(${-20 + i * 8},-88)"><g class="tear" style="animation-delay:-${s}s">${shape("M0,-8 Q7,2 0,6 Q-7,2 0,-8Z", WATER, 'stroke-width="2.5"')}</g></g>`).join("")}</g>
       <g class="glad" visibility="hidden">${line("M-32,-96 Q-25,-105 -18,-96", INK, 4)}${ellipse(-14, -86, 5, 3.5, CORAL, FLAT)}</g>
     </g>` },
 
@@ -383,7 +403,7 @@ const OBSTACLES = {
     front: () => `<g class="block">${shape("M-56,0 V-112 Q-54,-126 -40,-126 H42 Q56,-126 57,-112 V0Z", "#bfe6ee", 'fill-opacity=".62"')}${shape("M-56,-104 Q-44,-92 -36,-104 Q-26,-88 -16,-104 Q-6,-94 4,-106 Q16,-88 26,-104 Q38,-94 57,-104 V-112 Q56,-126 42,-126 H-40 Q-54,-126 -56,-112Z", WHITE)}${line("M-42,-84 V-40 M-30,-84 V-64 M42,-34 V-14", WHITE, 5)}</g>` },
 
   cage: { half: 66, friend: [0, -8], art: () => `
-    ${box(-58, -122, 116, 114, "#fbe3b3", 4, 'fill-opacity=".5"')}${box(-66, -12, 132, 13, BROWN, 4)}`,
+    ${box(-58, -122, 116, 114, "#F3E0AE", 4, 'fill-opacity=".5"')}${box(-66, -12, 132, 13, BROWN, 4)}`,
     front: () => `<g class="bars">${[-48, -24, 0, 24, 48].map(x => tube(`M${x},-118 V-13`, BLUE, 5, 6)).join("")}</g>
     ${box(-66, -134, 132, 18, BROWN, 5)}${tube("M-12,-136 Q-12,-154 0,-154 Q12,-154 12,-136", BUTTER, 5, 6)}
     <g transform="translate(37,16) scale(.9)"><g class="lock">${tube("M-10,-56 V-66 Q-10,-78 0,-78 Q10,-78 10,-66 V-56", TEAL, 5, 6)}${box(-19, -58, 38, 33, ORANGE, 7)}${shape("M-3.5,-42 L-5,-32 H5 L3.5,-42Z", INK, FLAT)}${circle(0, -45, 5.5, INK, FLAT)}</g></g>` },
@@ -395,43 +415,49 @@ const OBSTACLES = {
 };
 const obstacleInfo = name => {
   const found = OBSTACLES[name];
-  return { half: found ? found.half : 55, friend: found?.friend, art: () => inked(found ? found.art() : emoji(name, 105, -54), 3.5), front: () => found?.front ? inked(found.front(), 3.5) : "" };
+  return { half: found ? found.half : 55, tall: found?.tall, friend: found?.friend, art: () => inked(found ? found.art() : emoji(name, 105, -54), 3.5), front: () => found?.front ? inked(found.front(), 3.5) : "" };
 };
 
 /* A sign on the path: the treat is this way! */
 const signArt = snack => inked(tube("M0,0 V-40", TAN, 8, 7) + shape("M-42,-84 H12 L34,-60 L12,-36 H-42Z", CREAM), 3.5) + `<g transform="translate(-13,-42) scale(.58)">${snackArt(snack)}</g>`;
 
-/* ---------- Backgrounds: always cream, with different hills and sun ---------- */
+/* ---------- Backgrounds (the colors of each place are in theme.js) ---------- */
 
-const PLACES = {      //  far hills     near hills    ground         sun/moon
-  meadow: { far: MINT,   near: TEAL,   ground: OLIVE,     light: BUTTER },
-  canyon: { far: BUTTER, near: CORAL,  ground: ORANGE,    light: RED },
-  garden: { far: CORAL,  near: MINT,   ground: TEAL,      light: ORANGE },
-  dusk:   { far: BUTTER, near: OLIVE,  ground: TAN,       light: CORAL },
-  night:  { far: BLUE,   near: TEAL,   ground: NAVY,      light: BUTTER, moon: true },
-  snow:   { far: BLUE,   near: WHITE,  ground: "#c3dce0", light: BUTTER },
-};
+/* Scenery has soft outlines in its own color, so the characters and objects stand out in front of it */
+const softly = color => `stroke="${deeper(color)}"`;
+const mesa = (x, w, h, color) => shape(`M${x - w},8 L${x - w * .78},${-h * .45} L${x - w * .56},${-h * .5} L${x - w * .5},${-h} H${x + w * .42} L${x + w * .5},${-h * .62} L${x + w * .76},${-h * .55} L${x + w},8Z`, color, softly(color));
+const swell = (y, color) => { let d = `M-1500,${y}`; for (let x = -1500; x < 1900; x += 50) d += ` q12.5,-7 25,0 t25,0`; return shape(d + " V20 H-1500Z", color, softly(color)); };
+
+/* What stands behind the path. */
+function sceneryArt(p, from, to) {
+  let art = "";
+  const row = (start, draw) => { for (let x = start; x < to; x += 300) if (x > from) art += draw(x); };
+  if (p.shape === "sea") return swell(-62, p.far) + swell(-34, p.near);
+  if (p.shape === "mesas") { row(-900, x => mesa(x + 20, 120, 92, p.far)); row(-750, x => mesa(x, 105, 52, p.near)); return art; }
+  row(-900, x => ellipse(x, 20, 180, 100, p.far, softly(p.far)));
+  row(-750, x => ellipse(x, 20, 140, 60, p.near, softly(p.near)));
+  return art;
+}
 
 function backgroundArt(name) {
   const p = PLACES[name] || PLACES.meadow;
-  let art = box(-1500, -2000, 3400, 2100, CREAM, 0, FLAT);
-  for (let a = 0; a < 180; a += 20) {                       // soft retro sunburst
+  let art = box(-1500, -2000, 3400, 2100, p.sky, 0, FLAT);
+  for (let a = 0; a < 180; a += 20) {                       // soft sunbeams
     const at = d => `${(180 - 2500 * Math.cos(d * Math.PI / 180)).toFixed(0)},${(-2500 * Math.sin(d * Math.PI / 180)).toFixed(0)}`;
-    art += shape(`M180,0 L${at(a)} L${at(a + 10)}Z`, "#fbe3b3", FLAT);
+    art += shape(`M180,0 L${at(a)} L${at(a + 10)}Z`, p.rays, FLAT);
   }
+  const glow = softly(p.light);
   if (p.moon) {
-    art += shape("M306,-226 A27,27 0 1 0 322,-186 A22,22 0 1 1 306,-226Z", p.light);
-    for (const [x, y] of [[40, -165], [150, -215], [235, -168], [95, -262], [215, -290], [330, -300], [-90, -190], [-190, -150], [450, -180], [540, -140]]) art += star(x, y, 9, p.light, 'stroke-width="2.5"');
+    art += shape("M306,-226 A27,27 0 1 0 322,-186 A22,22 0 1 1 306,-226Z", p.light, glow);
+    for (const [x, y] of [[40, -165], [150, -215], [235, -168], [95, -262], [215, -290], [330, -300], [-90, -190], [-190, -150], [450, -180], [540, -140]]) art += star(x, y, 8, p.light, FLAT);
   } else {
-    const cloud = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><g class="drift">${shape("M-34,12 Q-46,-8 -24,-10 Q-20,-30 2,-26 Q20,-34 26,-12 Q46,-10 36,12Z", WHITE)}</g></g>`;
-    art += circle(300, -205, 26, p.light) + cloud(60, -200, 1) + cloud(200, -285, .8) + cloud(-170, -160, 1.1) + cloud(520, -160, 1);
+    const cloud = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><g class="drift">${shape("M-34,12 Q-46,-8 -24,-10 Q-20,-30 2,-26 Q20,-34 26,-12 Q46,-10 36,12Z", WHITE, softly(p.sky))}</g></g>`;
+    art += circle(300, -205, 26, p.light, glow) + cloud(60, -200, 1) + cloud(200, -285, .8) + cloud(-170, -160, 1.1) + cloud(520, -160, 1);
   }
-  for (let x = -900; x < 1300; x += 300) art += ellipse(x, 20, 180, 100, p.far);
-  for (let x = -750; x < 1300; x += 300) art += ellipse(x, 20, 140, 60, p.near);
-  art += box(-1500, 0, 3400, 2000, p.ground);
+  art += sceneryArt(p, -1000, 1300) + box(-1500, 0, 3400, 2000, p.ground, 0, softly(p.ground));
   for (let i = 0; i < 60; i++) {                            // little tufts
     const x = -700 + (i * 211) % 1800, y = 26 + (i * 67) % 330;
-    if (Math.abs(x - 192) > 75 || y > 85) art += line(`M${x - 6},${y - 5} L${x - 2},${y} M${x + 6},${y - 5} L${x + 2},${y}`, INK, 2.5);
+    if (Math.abs(x - 192) > 75 || y > 85) art += line(`M${x - 6},${y - 5} L${x - 2},${y} M${x + 6},${y - 5} L${x + 2},${y}`, deeper(p.ground, .24), 2.5);
   }
   return inked(art, 3.5);
 }
@@ -442,19 +468,19 @@ function backgroundArt(name) {
 /* A rescue shows the friend who needs help. */
 function sceneCard(puzzle) {
   const level = partsOf(puzzle).find(part => obstacleInfo(part.obstacle).friend) || puzzle, info = obstacleInfo(level.obstacle);
-  const stuck = info.friend ? `<g transform="translate(${info.friend})">${characterArt(friendFor(LEVELS.indexOf(puzzle)), "surprised", "worried")}</g>` : "";
+  const stuck = info.friend ? `<g transform="translate(${info.friend})">${characterArt(friendFor(LEVELS.indexOf(puzzle)), "peekL", "worried")}</g>` : "";
   const p = PLACES[level.place] || PLACES.meadow;
-  return `<svg class="view" viewBox="-86 -146 172 172" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.moon ? "#fbe3b3" : CREAM, 0, FLAT) + circle(58, -118, 13, p.light) + ellipse(-60, 14, 110, 62, p.far) + ellipse(60, 14, 90, 42, p.near) + box(-300, 0, 600, 300, p.ground), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
+  return `<svg class="view" viewBox="${info.tall ? "-118 -212 236 236" : "-86 -146 172 172"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.sky, 0, FLAT) + (p.moon ? shape("M54,-131 A13,13 0 1 0 64,-111 A11,11 0 1 1 54,-131Z", p.light, softly(p.light)) : circle(58, -118, 13, p.light, softly(p.light))) + (p.shape === "sea" ? sceneryArt(p) : p.shape === "mesas" ? mesa(-50, 90, 66, p.far) + mesa(62, 78, 40, p.near) : ellipse(-60, 14, 110, 62, p.far, softly(p.far)) + ellipse(60, 14, 90, 42, p.near, softly(p.near))) + box(-300, 0, 600, 300, p.ground, 0, softly(p.ground)), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
 }
-const starRow = (count, total) => `<span class="stars">${Array.from({ length: total }, (_, i) => picture(star(0, 0, 40, i < count ? BUTTER : "#d9ccb0", `stroke="${INK}" stroke-width="9" stroke-linejoin="round"`), "-48 -48 96 96")).join("")}</span>`;
-const LOCK = `<span class="lockbadge">${picture(circle(0, 0, 66, NAVY, `stroke="${INK}" stroke-width="7"`) + inked(tube("M-17,-4 V-20 Q-17,-38 0,-38 Q17,-38 17,-20 V-4", BLUE, 7, 9) + box(-31, -8, 62, 50, ORANGE, 10) + shape("M-5,16 L-8,32 H8 L5,16Z", INK, FLAT) + circle(0, 12, 8, INK, FLAT), 6), "-71 -71 142 142")}</span>`;
+const starRow = (count, total) => `<span class="stars">${Array.from({ length: total }, (_, i) => picture(star(0, 0, 40, i < count ? BUTTER : "#d9ccb0", `stroke="${SLATE}" stroke-width="9" stroke-linejoin="round"`), "-48 -48 96 96")).join("")}</span>`;
+const LOCK = `<span class="lockbadge">${picture(circle(0, 0, 66, BRAND.ocean, `stroke="${SLATE}" stroke-width="7"`) + inked(tube("M-17,-4 V-20 Q-17,-38 0,-38 Q17,-38 17,-20 V-4", CREAM, 7, 9) + box(-31, -8, 62, 50, BRAND.shortbread, 10) + shape("M-5,16 L-8,32 H8 L5,16Z", INK, FLAT) + circle(0, 12, 8, INK, FLAT), 6), "-71 -71 142 142")}</span>`;
 
 /* ---------- Button symbols ---------- */
 
 const SYMBOLS = {
-  map:   picture([[12, 12, CORAL], [54, 12, BUTTER], [12, 54, TEAL], [54, 54, BLUE]].map(([x, y, c]) => box(x, y, 34, 34, c, 9, `stroke="${INK}" stroke-width="7"`)).join(""), "0 0 100 100"),
-  play:  picture(shape("M28,16 L84,50 L28,84Z", CREAM, `stroke="${INK}" stroke-width="8" stroke-linejoin="round"`), "0 0 100 100"),
-  next:  picture(tube("M14,50 H82 M56,24 L84,50 L56,76", CREAM, 12, 14), "0 0 100 100"),
-  back:  picture(tube("M86,50 H18 M44,24 L16,50 L44,76", CREAM, 12, 14), "0 0 100 100"),
-  again: picture(tube("M76,32 A33,33 0 1 0 83,56", CREAM, 10, 14) + shape("M90,10 V42 H58Z", CREAM, `stroke="${INK}" stroke-width="7" stroke-linejoin="round"`), "0 0 100 100"),
+  map:   picture([[12, 12, CORAL], [54, 12, BRAND.shortbread], [12, 54, BRAND.pistachio], [54, 54, BLUE]].map(([x, y, c]) => box(x, y, 34, 34, c, 9, `stroke="${SLATE}" stroke-width="7"`)).join(""), "0 0 100 100"),
+  play:  picture(shape("M28,16 L84,50 L28,84Z", CREAM, `stroke="${SLATE}" stroke-width="8" stroke-linejoin="round"`), "0 0 100 100"),
+  next:  picture(line("M14,50 H82 M56,24 L84,50 L56,76", SLATE, 26) + line("M14,50 H82 M56,24 L84,50 L56,76", CREAM, 12), "0 0 100 100"),
+  back:  picture(line("M86,50 H18 M44,24 L16,50 L44,76", SLATE, 26) + line("M86,50 H18 M44,24 L16,50 L44,76", CREAM, 12), "0 0 100 100"),
+  again: picture(line("M76,32 A33,33 0 1 0 83,56", SLATE, 24) + line("M76,32 A33,33 0 1 0 83,56", CREAM, 10) + shape("M90,10 V42 H58Z", CREAM, `stroke="${SLATE}" stroke-width="7" stroke-linejoin="round"`), "0 0 100 100"),
 };

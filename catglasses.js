@@ -7,7 +7,7 @@
 
 const NANA_SIZE = .3, NANA_X = 20, NANA_Y = -17;
 const onNana = art => `<g transform="translate(${NANA_X},${NANA_Y}) scale(${NANA_SIZE})">${art}</g>`;
-const SILVER = "#cfc4c0", SKIN_LINE = "#a82236", TEAL_EYE = "#1c8a94";
+const SILVER = "#cfc4c0", SKIN_LINE = skinOf("catglasses").skinLine, TEAL_EYE = "#1c8a94";
 const acrossBoth = art => art + `<g transform="translate(1356,0) scale(-1,1)">${art}</g>`;          // the same on the left and right
 
 /* ---------- Faces (her head is part of the face, in front of her hair) ---------- */
@@ -17,7 +17,6 @@ const NANA_EYE_L = "M412,585 C425,545 505,545 562,582 C566,618 540,652 490,648 C
 const hoop = (x, y) => `<circle cx="${x}" cy="${y}" r="42" fill="none" stroke="${INK}" stroke-width="62"/><circle cx="${x}" cy="${y}" r="42" fill="none" stroke="#fdf6e6" stroke-width="28"/>`;
 const nanaHead = c => hoop(328, 768) + bigShape(NANA_HEAD, c.skin, "", 26) + pen("M1010,668 Q1032,685 1010,715", SKIN_LINE, 12) + hoop(1000, 772);
 const nanaBrows = lift => `<g transform="translate(0,${-lift})">${pen("M402,470 C450,438 512,440 552,478 M672,478 C710,430 792,430 832,494", INK, 22)}</g>`;
-const nanaNose = pen("M528,640 C518,692 560,730 616,712", SKIN_LINE, 15);
 const nanaDimples = pen("M440,780 Q440,742 472,732 M790,722 Q836,735 836,785 M585,922 Q625,934 665,920", SKIN_LINE, 11);
 const nanaSmile = bigShape("M462,738 C560,792 700,782 800,722 C772,802 702,902 620,896 C556,886 520,822 496,768Z", INK, "", 12) + paint("M535,790 C610,806 690,794 752,760 C722,832 672,868 620,864 C580,856 552,824 535,790Z", "#fff4dc") + pen("M450,735 L478,748 M790,718 L812,728", INK, 18);
 const nanaShut = pen("M415,600 C450,640 520,635 562,600 M645,605 C690,655 790,650 835,598", INK, 20), nanaArcs = pen("M415,625 C430,550 540,550 562,618 M645,630 C665,545 810,540 835,618", INK, 22);
@@ -25,12 +24,10 @@ const nanaLids = pen("M408,582 C430,540 510,540 566,582 M640,592 C655,552 725,53
 
 const NANA_FACES = {
   smirk: c => nanaHead(c) + bigShape(NANA_EYE_L, "#fff4dc", dot(533, 595, 40, TEAL_EYE) + dot(546, 590, 28, INK), 14) + bigShape(NANA_EYE_R, "#fff4dc", dot(792, 602, 46, TEAL_EYE) + dot(808, 596, 33, INK), 14) + nanaLids +
-    `<g class="blink">${paint(NANA_EYE_L + NANA_EYE_R, c.skin, `stroke="${c.skin}" stroke-width="30"`)}${nanaShut}</g>` + nanaBrows(0) + nanaNose + nanaSmile + nanaDimples,
-  happy: c => nanaHead(c) + nanaArcs + nanaBrows(14) + nanaNose + bigShape("M448,740 C560,796 710,786 815,722 C800,850 722,930 624,926 C530,918 465,830 448,740Z", INK, paint("M520,920 C560,840 690,830 740,880 L700,960 H560Z", "#d2553c") + paint("M430,730 C560,796 710,786 830,712 L795,790 C700,840 560,846 482,812Z", "#fff4dc"), 14) + nanaDimples,
-  surprised: c => nanaHead(c) + bigShape("M490,532 C540,532 568,560 568,600 C568,640 538,664 490,664 C442,664 412,640 412,600 C412,560 442,532 490,532Z", "#fff4dc", dot(490, 600, 36, TEAL_EYE) + dot(490, 600, 24, INK), 16) + bigShape("M738,530 C800,530 838,560 838,605 C838,650 800,678 738,678 C676,678 642,650 642,605 C642,560 676,530 738,530Z", "#fff4dc", dot(738, 604, 40, TEAL_EYE) + dot(738, 604, 27, INK), 16) + nanaBrows(34) + nanaNose +
-    bigShape("M630,762 C685,762 712,798 712,836 C712,880 680,908 630,908 C580,908 548,880 548,836 C548,798 575,762 630,762Z", INK, pupOval(630, 912, 58, 36, "#d2553c"), 14),
-  sleepy: c => nanaHead(c) + nanaShut + nanaBrows(-8) + nanaNose + pupOval(630, 820, 40, 38, INK),
-  chewing: c => nanaHead(c) + nanaArcs + nanaBrows(8) + nanaNose + `<g class="munchA">${pen("M490,800 C540,840 580,780 630,810 C680,840 720,780 770,795", INK, 22)}</g><g class="munchB">${bigShape("M500,800 C570,775 700,770 760,790 C730,870 550,880 500,800Z", INK, paint("M480,760 H780 V808 H480Z", "#fff4dc"), 16)}</g>`,
+    `<g class="blink">${paint(NANA_EYE_L + NANA_EYE_R, c.skin, `stroke="${c.skin}" stroke-width="30"`)}${nanaShut}</g>` + nanaBrows(0) + nanaSmile + nanaDimples,
+  happy: c => nanaHead(c) + nanaArcs + nanaBrows(14) + bigShape("M448,740 C560,796 710,786 815,722 C800,850 722,930 624,926 C530,918 465,830 448,740Z", INK, paint("M520,920 C560,840 690,830 740,880 L700,960 H560Z", "#d2553c") + paint("M430,730 C560,796 710,786 830,712 L795,790 C700,840 560,846 482,812Z", "#fff4dc"), 14) + nanaDimples,
+  sleepy: c => nanaHead(c) + nanaShut + nanaBrows(-8) + pupOval(630, 820, 40, 38, INK),
+  chewing: c => nanaHead(c) + nanaArcs + nanaBrows(8) + `<g class="munchA">${pen("M490,800 C540,840 580,780 630,810 C680,840 720,780 770,795", INK, 22)}</g><g class="munchB">${bigShape("M500,800 C570,775 700,770 760,790 C730,870 550,880 500,800Z", INK, paint("M480,760 H780 V808 H480Z", "#fff4dc"), 16)}</g>`,
 };
 
 /* ---------- Hair ---------- */
@@ -42,7 +39,7 @@ const nanaHair = () => onNana(
   bigShape("M775,322 C850,335 890,390 925,460 C975,535 1040,542 1088,548 C1050,572 1005,582 965,572 C1005,612 1062,622 1074,668 C1012,650 950,625 922,575 C882,505 850,420 775,322Z", SILVER, pen("M830,360 C890,410 920,520 1000,555 M900,520 C930,570 980,610 1040,635", "#8b7f7c", 10), 12));
 
 CHARACTER_LAYERS.catglasses = {
-  skin: "#ea4a5c", hair: nanaHair, hairBehindClothes: true, size: .94,
+  ...skinOf("catglasses"), hair: nanaHair, hairBehindClothes: true, headSize: [1.24, 1], ground: 475, drawn: [-16, 287, 38, 409],
   body: c => onNana(bigShape(NANA_TOP, c.skin)),
   feet: () => nanaShoes("#fff6e6", "#fff6e6"),
   faces: NANA_FACES, fitFace: onNana,
@@ -51,7 +48,7 @@ CHARACTER_LAYERS.catglasses = {
 
 /* ---------- Her clothes ---------- */
 
-const NANA_BASE = "C1090,960 1200,1120 1242,1240 C1272,1360 1200,1440 1080,1480 C900,1520 800,1530 680,1530 C560,1530 456,1520 276,1480 C156,1440 84,1360 114,1240 C156,1120 266,960 350,868";
+const NANA_BASE = "C1150,930 1248,1070 1276,1220 C1300,1370 1226,1452 1090,1488 C960,1518 820,1532 678,1532 C536,1532 396,1518 266,1488 C130,1452 56,1370 80,1220 C108,1070 206,930 350,868";
 const NANA_COLLAR = "M350,868 C430,955 560,990 680,990 C800,990 920,955 1006,868", NANA_TOP = NANA_COLLAR + NANA_BASE + "Z";
 const NANA_VEE = "M350,868 C450,940 590,1000 680,1120 C770,1000 910,940 1006,868", NANA_V = NANA_VEE + NANA_BASE + "Z";
 const belly = y => `M40,${y - 110} C300,${y + 30} 1056,${y + 30} 1316,${y - 110}`;                       // a line that wraps around her belly
