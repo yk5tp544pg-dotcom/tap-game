@@ -1,6 +1,6 @@
 /* ============================================================
    THE BLOB, built from separate layers. Back to front:
-     shoes, body, outfit, face, hair, hat, glasses, mustache
+     shoes, body, outfit, head, face, hair, hat, glasses, mustache
    The body is shared, so every item fits every character.
    (INK and tube come from art.js.)
    ============================================================ */
@@ -10,7 +10,7 @@
    size    = 1 is normal, smaller is shorter
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
-  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, size: .92, hatRoom: look => look.hat ? 15 : -7 },
+  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, head: c => solid(LEAFY_HEAD, c.skin), size: .895, hatRoom: look => look.hat ? 15 : -7 },
 };
 
 /* ---------- Flat cartoon drawing tools ---------- */
@@ -36,6 +36,9 @@ function badgeStar(x, y, r, color, edge = 5) {
 /* ---------- Layer: body (shared by everyone) ---------- */
 
 const BODY = "M224,48 C135,48 104,120 97,200 C90,222 79,240 76,274 C60,305 46,350 40,390 Q34,424 64,429 C150,438 300,438 384,429 Q414,424 408,390 C402,350 388,305 372,274 C369,240 358,222 351,200 C344,120 313,48 224,48Z";
+/* Some characters have a round head with a jaw, sitting in front of their clothes. This is what is under the clothes. */
+const TORSO = "M132,250 H316 L352,292 L376,296 C390,320 402,350 408,390 Q414,424 384,429 C300,438 150,438 64,429 Q34,424 40,390 C46,350 58,320 72,296 L96,292Z";
+const LEAFY_HEAD = "M224,48 C135,48 104,120 97,200 C93,222 80,236 78,258 C78,302 150,326 222,326 C296,326 370,302 370,258 C368,236 355,222 351,200 C344,120 313,48 224,48Z";
 const FOOT = "M106,420 C108,456 124,470 145,470 C166,470 180,456 182,420Z";
 
 const feetArt = c => both(solid(FOOT, c.skin));
@@ -45,7 +48,7 @@ const bodyArt = c => solid(BODY, c.skin);
 
 /* A small, simple nose in a darker shade of the skin */
 const smallNose = (x, y, size, color) => move(pen("M-1,-10 C-10,0 -9,10 2,10 Q9,10 13,4", color, 6), x, y, 0, size);
-const LEAFY_NOSE = smallNose(214, 222, 1, "#5f8a45");
+const leafyNose = c => c.lids ? "" : smallNose(214, 222, 1, "#5f8a45");                          // face paint has its own nose
 
 const EYE_L = "M124,180 C124,206 140,221 163,221 C186,221 201,207 201,182 C180,172 145,172 124,180Z";
 const EYE_R = "M233,182 C234,207 249,220 272,220 C297,219 314,206 312,172 C290,166 255,170 233,182Z";
@@ -65,24 +68,24 @@ const smileEyes = pen("M128,204 C140,172 182,172 196,204 M238,202 C252,170 296,1
 
 const FACES = {
   /* the original smirk */
-  smirk: c => openEyes(c) + blink(c) + LEAFY_NOSE +
+  smirk: c => openEyes(c) + blink(c) + leafyNose(c) +
     `<path d="M150,238 C180,250 240,256 292,231 L297,236 C281,268 252,290 217,290 C186,289 172,262 156,251 L146,244Z" fill="${INK}"/>${TEETH}
      <path d="M203,280 C211,279 213,274 218,274 C223,274 226,279 234,279 C226,283 212,283 203,280Z" fill="#c94a30"/><path d="M250,265 L266,261 L248,273Z" fill="#8a3a22"/>${DIMPLES}`,
 
-  happy: c => smileEyes + LEAFY_NOSE +
+  happy: c => smileEyes + leafyNose(c) +
     `<path d="M146,238 C180,250 246,250 296,232 C294,276 262,304 220,304 C178,304 150,280 146,238Z" fill="${INK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
      <path d="M178,284 C190,268 206,274 220,276 C236,270 252,268 262,280 C250,296 236,299 220,299 C202,299 188,295 178,284Z" fill="#d2553c"/><g transform="translate(0,-5)">${TEETH}</g>${DIMPLES}`,
 
-  surprised: c => LEAFY_NOSE + pen("M126,152 C142,138 176,138 194,150 M236,148 C254,134 290,134 308,146", INK, 11) +
+  surprised: c => leafyNose(c) + pen("M126,152 C142,138 176,138 194,150 M236,148 C254,134 290,134 308,146", INK, 11) +
     eyeball("M162,166 C188,166 200,180 200,198 C200,216 186,228 162,228 C138,228 124,216 124,198 C124,180 136,166 162,166Z", 164, 198, c, .85) +
     eyeball("M273,164 C299,164 312,178 312,196 C312,214 298,226 273,226 C249,226 235,214 235,196 C235,178 247,164 273,164Z", 273, 196, c, .85) +
     `<path d="M219,240 C240,240 250,252 250,269 C250,287 238,298 219,298 C200,298 188,287 188,269 C188,252 198,240 219,240Z" fill="${INK}" stroke="${INK}" stroke-width="5"/>
      <path d="M199,284 C206,274 232,274 239,284 C234,294 204,294 199,284Z" fill="#d2553c"/><g transform="translate(74,99) scale(.665 .6)">${TEETH}</g>`,
 
-  sleepy: c => LEAFY_NOSE + pen("M128,190 C140,212 182,212 196,190 M238,188 C252,210 296,208 310,186", INK, 11) + `<ellipse cx="219" cy="264" rx="15" ry="17" fill="${INK}"/>`,
+  sleepy: c => leafyNose(c) + pen("M128,190 C140,212 182,212 196,190 M238,188 C252,210 296,208 310,186", INK, 11) + `<ellipse cx="219" cy="264" rx="15" ry="17" fill="${INK}"/>`,
 
   /* two mouths that swap back and forth */
-  chewing: c => smileEyes + LEAFY_NOSE +
+  chewing: c => smileEyes + leafyNose(c) +
     `<g class="munchA">${pen("M172,262 C188,274 204,252 220,262 C236,272 250,252 266,260", INK, 9)}${pen("M128,240 C120,254 124,268 134,274 M312,236 C320,250 316,264 306,270", INK, 5.5)}</g>
      <g class="munchB"><path d="M190,262 C200,250 238,250 250,262 C242,280 200,280 190,262Z" fill="${INK}" stroke="${INK}" stroke-width="6"/><path d="M205,259 h12 v8 q-6,5 -12,0Z M222,259 h12 v8 q-6,5 -12,0Z" fill="#fffdf6"/>${pen("M134,244 C128,254 130,264 138,268 M306,240 C312,250 310,260 302,264", INK, 5.5)}</g>`,
 };
@@ -113,6 +116,13 @@ function faceLayer(character, look, face) {
   return c.fitFace ? c.fitFace(art) : art;
 }
 
+/* Long hair hangs behind the clothes but in front of the cheeks, so its top part is drawn again over the head */
+const HEAD_LIFT = 14;
+function hairAbove(y, art) {
+  const id = "clip" + ++clipCount;
+  return `<clipPath id="${id}"><path d="M-200,-200 H700 V${y} H-200Z"/></clipPath><g clip-path="url(#${id})">${art}</g>`;
+}
+
 /* look = { outfit, hat, shoes, ... }, each the name of an item or null for none */
 function blobArt(character, look, face = "smirk") {
   const c = CHARACTER_LAYERS[character], item = slot => findItem(character, slot, look[slot]);
@@ -125,15 +135,18 @@ function blobArt(character, look, face = "smirk") {
   const layer = (name, art) => `<g class="layer-${name}">${art}</g>`;
   const hairdo = item("hair"), tuckedBehind = hairdo && DRAWN_BEHIND.has(hairdo.shape);
   const back = (hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : "") + (tuckedBehind ? drawItem(hairdo) : "");
+  /* "head" is a round head with a jaw. It sits a little higher than the body, with everything on it. */
+  const up = art => c.head ? `<g transform="translate(0,${-HEAD_LIFT})">${art}</g>` : art;
   const clothes = layer("outfit", drawItem(outfit, c.skin)), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
   const size = c.size || 1;                                   // grows from the feet up
   return `<g transform="translate(${224 * (1 - size)},${505 * (1 - size)}) scale(${size}) translate(0,${shoes && !c.feet ? 0 : 29})">` +
     layer("shoes", !shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin)) +
-    layer("body", back + (c.body || bodyArt)(c)) +
-    (c.hairBehindClothes ? hairArt + faceArt + clothes : clothes + faceArt + hairArt) +
-    layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
-    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache"))) + (c.front ? layer("front", c.front()) : "") + (slippers ? layer("shoes", drawItem(shoes)) : "") + "</g>";
+    layer("body", up(back) + (c.head ? solid(TORSO, c.skin) : (c.body || bodyArt)(c))) +
+    (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(FACE_PAINT[outfit.shape] ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
+     c.hairBehindClothes ? hairArt + faceArt + clothes : clothes + faceArt + hairArt) +
+    up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
+    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? layer("front", c.front()) : "") + (slippers ? layer("shoes", drawItem(shoes)) : "") + "</g>";
 }
 
 /* The whole blob. Everyone uses the same zoom, so their sizes match. */

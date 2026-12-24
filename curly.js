@@ -53,9 +53,9 @@ function curlyHair(color, hat) {
 
 CHARACTER_LAYERS.curly = {
   skin: "#fccf58", hairColor: "#fdd36c", hair: curlyHair,
-  body: c => onCurly(solid("M90,304 C106,240 96,200 106,178 C122,160 130,140 130,110 C180,64 250,80 268,130 C262,170 280,190 279,208 C274,230 280,250 298,304Z", c.skin, { edge: THIN })),
+  head: c => onCurly(solid("M130,110 C180,64 250,80 268,130 C262,170 274,192 275,206 C276,216 276,224 273,234 C266,262 228,274 189,274 C148,274 114,262 107,234 C100,216 98,192 106,178 C122,160 130,140 130,110Z", c.skin, { edge: THIN })), size: .97,
   faces: CURLY_FACES, fitFace: onCurly,
-  hairBehindClothes: true,
+  hairBehindClothes: 262, hairBehindJaw: color => onCurly(paint("M84,238 L98,226 H150 V285 H84Z M230,226 H282 L297,240 V285 H230Z", color)),
   hatRoom: () => 6,
 };
 

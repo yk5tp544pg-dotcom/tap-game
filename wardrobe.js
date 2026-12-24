@@ -651,9 +651,9 @@ const SHAPES = {
 /* Face paint that comes with an outfit. The dark eye sockets only show when his eyes are open. */
 const FACE_PAINT = {
   skeleton: face => {
-    const puffs = [[116, 236], [126, 258], [148, 276], [176, 288], [206, 295], [238, 295], [268, 288], [296, 276], [318, 256], [330, 234]].map(([x, y]) => dot(x, y, 17, "#fffaf0")).join("");
+    const puffs = [[108, 240], [114, 264], [134, 284], [162, 297], [192, 304], [224, 306], [256, 304], [286, 297], [314, 284], [334, 264], [340, 240]].map(([x, y]) => dot(x, y, 18, "#fffaf0")).join("");
     const eyes = face === "smirk" || face === "surprised" ? `<ellipse cx="162" cy="193" rx="51" ry="42" fill="${INK}"/><ellipse cx="274" cy="191" rx="52" ry="42" fill="${INK}"/>` : "";
-    return paint("M100,150 H348 L370,284 C316,311 132,311 78,284Z", INK) + puffs + paint("M110,90 H338 L334,240 L296,280 H150 L112,240Z", "#fffaf0") + eyes + paint("M218,206 C210,218 200,232 208,236 Q214,238 218,231 Q222,238 229,236 C237,232 227,218 218,206Z", INK);
+    return puffs + paint("M110,90 H338 L340,240 L330,270 L286,298 H162 L118,270 L108,240Z", "#fffaf0") + eyes + paint("M218,206 C210,218 200,232 208,236 Q214,238 218,231 Q222,238 229,236 C237,232 227,218 218,206Z", INK);
   },
 };
 

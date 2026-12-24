@@ -8,7 +8,7 @@
 /* His head is drawn at the size of his original picture, then fitted to the shared body */
 const onHead = art => `<g transform="translate(-1,-21) scale(.9)">${art}</g>`;
 
-const HEAD = "M130,190 C116,212 102,232 97,250 C90,272 88,300 87,336 L130,425 H370 L412,332 L405,284 C420,262 422,232 400,216 L352,196 L352,100 C300,56 180,56 140,110Z";
+const HEAD = "M130,190 C116,212 102,232 97,250 C88,275 84,295 84,312 C88,362 160,390 245,390 C330,390 408,360 412,310 L405,284 C420,262 422,232 400,216 L352,196 L352,100 C300,56 180,56 140,110Z";
 
 /* ---------- Faces ---------- */
 
@@ -57,7 +57,7 @@ function mustacheHair(color, hat) {
 
 CHARACTER_LAYERS.mustache = {
   skin: "#80cdb6", hairColor: "#7a4520", hair: mustacheHair,
-  body: c => onHead(solid(HEAD, c.skin, { edge: 12 })),
+  head: c => onHead(solid(HEAD, c.skin, { edge: 12 })), size: .97,
   faces: MUSTACHE_FACES, fitFace: onHead,
   hatRoom: () => 6,
 };
