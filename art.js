@@ -52,6 +52,8 @@ const canDressUp = name => name in CHARACTER_LAYERS;
 /* For buttons and the start screen */
 const characterPicture = name => canDressUp(name) ? snugPicture(name, looks[name]) : `<img src="${CHARACTERS[name].file}" alt="" decoding="sync" draggable="false">`;
 
+const homePicture = name => canDressUp(name) ? closerPicture(name, looks[name]) : characterPicture(name);           // alone on a button
+
 /* For the puzzle scene: feet on the point 0,0 */
 function characterArt(name, face = "happy", mood = "happy") {
   if (canDressUp(name)) return `<g class="act ${mood}"><g transform="scale(.205) translate(-222,-505)">${blobArt(name, looks[name], face)}</g></g>`;

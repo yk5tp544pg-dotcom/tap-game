@@ -57,7 +57,7 @@ function mustacheHair(color, hat) {
 
 CHARACTER_LAYERS.mustache = {
   ...skinOf("mustache"), hairColor: "#7a4520", hair: mustacheHair,
-  head: c => onHead(solid(HEAD, c.skin, { edge: 12 })), size: .97,
+  head: c => onHead(solid(HEAD, c.skin, { edge: 12 })), drawn: [-28, 322, 15, 433],
   faces: MUSTACHE_FACES, fitFace: onHead,
   hatRoom: () => 6,
 };

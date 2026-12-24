@@ -113,7 +113,7 @@ function sayLocked(button) {
 }
 
 /* A little picture of the clothes to win, in the corner of a card. It turns green once they are won. */
-const prizeBadge = (who, outfit) => outfit ? `<span class="prize${owns(who, "outfit", outfit.name) ? " won" : ""}">${snugPicture(who, { ...FIRST_LOOK[who], ...wholeLook(outfit, who) })}</span>` : "";
+const prizeBadge = (who, outfit) => outfit ? `<span class="prize${owns(who, "outfit", outfit.name) ? " won" : ""}">${closerPicture(who, { ...FIRST_LOOK[who], ...wholeLook(outfit, who) })}</span>` : "";
 
 /* Fit any number of cards: 2 or 3 across upright, 1 or 2 rows sideways */
 function fitCards(grid, count) {

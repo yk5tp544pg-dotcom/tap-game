@@ -32,7 +32,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `progress.js` | The levels and puzzles screens, what is unlocked, and the presents. For now every level is open for testing: change `ALL_LEVELS_OPEN` to `false` here to lock them again |
 | `treats.js` | The ways to eat a treat, and the dances |
 | `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
-| `theme.js` | **Every main color**: the six brand colors, the four skin colors and who has which, the paint box, and the sky, hills, and ground of each place |
+| `theme.js` | **Every main color**: the six brand colors, the four skin colors and who has which, everyone's height and width, the paint box, and the sky, hills, and ground of each place |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
 | `voices.js` | Who has recorded sounds, and when they say them |

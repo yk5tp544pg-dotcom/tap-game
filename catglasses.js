@@ -42,7 +42,7 @@ const nanaHair = () => onNana(
   bigShape("M775,322 C850,335 890,390 925,460 C975,535 1040,542 1088,548 C1050,572 1005,582 965,572 C1005,612 1062,622 1074,668 C1012,650 950,625 922,575 C882,505 850,420 775,322Z", SILVER, pen("M830,360 C890,410 920,520 1000,555 M900,520 C930,570 980,610 1040,635", "#8b7f7c", 10), 12));
 
 CHARACTER_LAYERS.catglasses = {
-  ...skinOf("catglasses"), hair: nanaHair, hairBehindClothes: true, size: 1, plump: 1.18, headSize: [1.24, 1],
+  ...skinOf("catglasses"), hair: nanaHair, hairBehindClothes: true, headSize: [1.24, 1], ground: 475, drawn: [-16, 287, 38, 409],
   body: c => onNana(bigShape(NANA_TOP, c.skin)),
   feet: () => nanaShoes("#fff6e6", "#fff6e6"),
   faces: NANA_FACES, fitFace: onNana,

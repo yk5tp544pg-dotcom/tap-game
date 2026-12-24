@@ -22,7 +22,7 @@ const chairBack = tube("M1130,1040 V850 Q1130,792 1190,790 H1262", RUBBER, 48, 3
 const SPOKES = ["#f36a22", "#ec4a8c", "#b557c4", "#a98ae0", "#4a9fe6", "#5fc05a", "#3f7a3a", "#f7d32c", "#f36a22", "#f58a2a"];
 const bigWheel = `<g transform="translate(1088,1332) scale(.75,1)">${dot(0, 0, 272, RUBBER, 32) + pen("M-262,-40 A265,265 0 0 1 40,-262", "#8a807a", 14)}${dot(0, 0, 214, "#241f1d", 16)}
   <g class="rim">${SPOKES.map((color, i) => `<path d="M-13,-62 L-24,-205 H24 L13,-62Z" transform="rotate(${i * 36})" fill="${color}" stroke="${INK}" stroke-width="9"/>`).join("")}</g>${dot(0, 0, 40, RUBBER, 16)}</g>`;
-const caster = (x, y, r) => dot(x, y, r, RUBBER, 30) + dot(x, y, r * .3, "#8a807a");
+const caster = (x, y, r) => `<g transform="translate(${x},${y}) scale(.88,1)">${dot(0, 0, r, RUBBER, 30) + dot(0, 0, r * .3, "#8a807a")}</g>`;        // the chair is sized wider than it is tall
 const chairFront = tube("M285,1420 V1530 Q285,1570 330,1570 H650 M285,1470 Q285,1410 340,1410 H660", STEEL, 32, 30) +
   caster(145, 1512, 72) + tube("M165,1500 V1420 Q170,1350 240,1330", STEEL, 38, 30) +
   caster(685, 1562, 72) + tube("M665,1545 V1470 Q680,1330 830,1322 H900", STEEL, 44, 30) + bigWheel;
@@ -61,8 +61,8 @@ const rollHair = (color, hat) => onRoller(
   bigShape("M690,196 C660,130 600,92 540,96 C450,106 452,202 392,246 C340,262 300,240 304,204 C262,228 254,290 282,330 C268,362 290,412 360,420 C440,425 492,362 497,290 C470,230 500,160 580,152 C630,152 662,172 690,196Z", BLONDE, pen("M430,285 C410,330 350,352 285,335", INK, 14) + pen("M470,200 Q440,260 400,285", "#c9922e", 9), 24) + "</g>");
 
 CHARACTER_LAYERS.goatee = {
-  ...skinOf("goatee"), hair: rollHair, rolls: true, size: .98,
-  body: c => onRoller(chairBack + bigShape(ROLL_HEAD, c.skin)),
+  ...skinOf("goatee"), hair: rollHair, rolls: true, ground: 475, drawn: [-21, 267, 28, 414],
+  behind: () => onRoller(chairBack), body: c => onRoller(bigShape(ROLL_HEAD, c.skin)), bodyIsHead: true,
   feet: () => "", front: () => onRoller(chairFront),
   faces: ROLL_FACES, fitFace: onRoller,
   hatRoom: look => look.hat ? 12 : 4,

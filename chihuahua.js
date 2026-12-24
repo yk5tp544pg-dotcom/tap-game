@@ -49,6 +49,7 @@ CHARACTER_LAYERS.chihuahua = {
   body: c => onPup(pupEars + pupShape(PUP_BODY, c.skin, paint(PUP_BELLY, PUP_CREAM))),
   feet: () => onPup(PUP_PAWS.map(d => pupShape(d, PUP_CREAM)).join("")),
   faces: PUP_FACES, fitFace: onPup,
+  ground: 478, drawn: [-14, 294, 111, 338],
   hatRoom: look => ({ bubble: 20, antennae: 12, sharkhood: 10 })[look.hat] || 8,
 };
 

@@ -7,10 +7,11 @@
 
 /* A character = colors + hair. The others are added in mustache.js, sunglasses.js,
    curly.js, chihuahua.js, goatee.js, catglasses.js, heads.js, specs.js, and aussie.js.
-   size    = 1 is normal, smaller is shorter
+   drawn   = the drawing before it is sized: the top of the first look, the chin, and the left and right edges of the body.
+             The real size comes from SIZES in theme.js
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
-  shaggy: { ...skinOf("shaggy"), eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, head: c => solid(LEAFY_HEAD, c.skin), size: .96, hatRoom: look => look.hat ? 15 : -7 },
+  shaggy: { ...skinOf("shaggy"), eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, head: c => solid(LEAFY_HEAD, c.skin), drawn: [-2, 318, 14, 432], hatRoom: look => look.hat ? 18 : 0 },
 };
 
 /* ---------- Flat cartoon drawing tools ---------- */
@@ -113,8 +114,27 @@ function faceLayer(character, look, face) {
   const c = { ...CHARACTER_LAYERS[character] };
   if (mask) c.lids = "#fffaf0";
   const art = (mask ? mask(face) : "") + (c.faces || FACES)[face](c);
-  return c.fitFace ? c.fitFace(art) : art;
+  return evenLines(c.fitFace ? c.fitFace(art) : art, buildOf(character).head);
 }
+
+/* ---------- Sizes: the head, the body, and the wheelchair each get their own ----------
+   The feet are always on the same ground line. The chin is where the head and the body meet. */
+const GROUND = 505, MIDDLE = 224;
+const DRAWN_GROUND = 481, BARE_GROUND = 476;                // where the feet end in the drawings, with shoes on and without
+function buildOf(who, look = {}) {
+  const c = CHARACTER_LAYERS[who], { tall, wide, head } = SIZES[who], [top, chin, left, right] = c.drawn;
+  const ground = c.ground || (c.feet ? DRAWN_GROUND : look.shoes ? GROUND : BARE_GROUND), height = tall / 100 * STANDARD_TALL;
+  const place = (x, y, across, up, toY) => art => `<g transform="translate(${(MIDDLE - x * across).toFixed(2)},${(toY - y * up).toFixed(2)}) scale(${across.toFixed(4)},${up.toFixed(4)})">${evenLines(art, Math.sqrt(across * up))}</g>`;
+  if (!wide) {                                              // a dog: all of it, evenly
+    const size = height / (ground - top), all = place(MIDDLE, ground, size, size, GROUND);
+    return { head: size, onHead: all, onBody: all };
+  }
+  const size = height * head / (chin - top), up = height * (1 - head) / (ground - chin), across = wide / 100 * STANDARD_WIDE / (right - left), x = (left + right) / 2;
+  return { head: size, onHead: place(x, chin, size, size, GROUND - height * (1 - head)), onBody: place(x, ground, across, up, GROUND), onChair: place(x, ground, (across + up) / 2, up, GROUND) };
+}
+/* Keeps every black outline the same thickness, however big the drawing under it gets */
+const inkLine = new RegExp(`stroke="${INK}" stroke-width="([\\d.]+)"`, "g");
+const evenLines = (art, size) => art.replace(inkLine, (_, width) => `stroke="${INK}" stroke-width="${+(width / size).toFixed(2)}"`);
 
 /* Long hair hangs behind the clothes but in front of the cheeks, so its top part is drawn again over the head */
 const HEAD_LIFT = 14;
@@ -134,27 +154,31 @@ function blobArt(character, look, face = "smirk") {
   }
   const layer = (name, art) => `<g class="layer-${name}">${art}</g>`;
   const hairdo = item("hair"), tuckedBehind = hairdo && DRAWN_BEHIND.has(hairdo.shape);
-  const plump = art => c.plump ? `<g transform="translate(${224 * (1 - c.plump)},0) scale(${c.plump},1)">${art}</g>` : art;      // a wider body, with the same head
+  const build = buildOf(character, look), { onBody, onChair } = build;
   const back = (hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : "") + (tuckedBehind ? drawItem(hairdo) : "");
   /* "head" is a round head with a jaw. It sits a little higher than the body, with everything on it. */
-  /* "headSize" makes a head wider and taller, with everything on it. It grows from the chin. */
+  /* "headSize" makes a head wider or taller in the drawing itself, with everything on it. It grows from the chin. */
   const grown = art => c.headSize ? `<g transform="translate(${224 * (1 - c.headSize[0])},${290 * (1 - c.headSize[1])}) scale(${c.headSize})">${art}</g>` : art;
-  const up = art => c.headSize ? grown(art) : c.head ? `<g transform="translate(0,${-(c.headLift ?? HEAD_LIFT)})">${art}</g>` : art;
-  const clothes = layer("outfit", plump(drawItem(outfit, c.skin))), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
+  const up = art => build.onHead(c.headSize ? grown(art) : c.head ? `<g transform="translate(0,${-(c.headLift ?? HEAD_LIFT)})">${art}</g>` : art);
+  /* The face changes on its own later, so faceLayer has already evened out its lines. It goes in last. */
+  const FACE = "<!--face-->", faceArt = layer("face", FACE), clothes = onBody(layer("outfit", drawItem(outfit, c.skin))), hairArt = layer("hair", hair);
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
-  const size = c.size || 1;                                   // grows from the feet up
-  return `<g transform="translate(${224 * (1 - size)},${505 * (1 - size)}) scale(${size}) translate(0,${shoes && !c.feet ? 0 : 29})">` +
-    layer("shoes", plump(!shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
-    layer("body", up(back) + (c.head ? solid(TORSO, c.skin) : plump((c.body || bodyArt)(c)))) +
+  const art = onBody(layer("shoes", !shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
+    `<g class="layer-body">${up(back)}${c.behind ? onChair(c.behind()) : ""}${c.head ? onBody(solid(TORSO, c.skin)) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>` +
     (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(FACE_PAINT[outfit.shape] ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
-     c.hairBehindClothes ? grown(hairArt + faceArt) + clothes : clothes + faceArt + hairArt) +
+     c.hairBehindClothes ? up(hairArt + faceArt) + clothes : clothes + up(faceArt + hairArt)) +
     up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
-    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? layer("front", c.front()) : "") + (slippers ? layer("shoes", drawItem(shoes)) : "") + "</g>";
+    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? onChair(layer("front", c.front())) : "") + (slippers ? onBody(layer("shoes", drawItem(shoes))) : "");
+  return `<g>${art.replace(FACE, () => faceLayer(character, look, face))}</g>`;
 }
 
-/* The whole blob. Everyone uses the same zoom, so their sizes match. */
-function blobPicture(character, look, face) {
-  return `<svg viewBox="-36 -38 520 548" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
+/* The whole blob. Everyone uses the same zoom, so their sizes match when they are together. */
+function blobPicture(character, look, face, zoom = 1) {
+  const w = 520 * zoom, h = 548 * zoom;
+  return `<svg viewBox="${(MIDDLE - w / 2).toFixed(1)} ${(510 - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
 }
 const snugPicture = (character, look) => blobPicture(character, look, "smirk");
+/* On their own, the small ones come closer, so their clothes are easy to see. A hat needs a little more room. */
+const closerPicture = (character, look) => blobPicture(character, look, "smirk", Math.min(1, (SIZES[character].tall + CHARACTER_LAYERS[character].hatRoom(look)) / 104));
+const dollZoom = character => Math.min(1, (SIZES[character].tall + 8) / 100);           // the same with or without a hat, so trying one on doesn't make the doll jump
 const wearPicture = (character, item) => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${BEHIND_HAIR[item.shape] ? BEHIND_HAIR[item.shape](item) : ""}${drawItem(item, CHARACTER_LAYERS[character].skin)}</svg>`;

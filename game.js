@@ -150,7 +150,7 @@ const blob = {
     this.draw();
   },
   draw() {
-    $(this.el).firstChild.setAttribute("transform", `translate(${this.x},${this.y}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-TALL / 2}) scale(${this.wide},${this.tall})`);
+    $(this.el).firstChild.setAttribute("transform", `translate(${this.x},${this.y}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-this.height / 2}) scale(${this.wide},${this.tall})`);
     if (this.rolls) $(this.el).querySelector(".rim").setAttribute("transform", `rotate(${this.x * -3.4})`);      // his wheels turn as he goes
   },
   get rolls() { return CHARACTER_LAYERS[this.who].rolls; },
@@ -164,7 +164,11 @@ const blob = {
   /* A straight face, looking left (-1), right (1), or at the player (0) */
   look(way) { this.face(["stareL", "stare", "stareR"][(this.rolls && this.el === "blob" ? -way : way) + 1]); },
   /* Extra room above his head, so things land on top of a hat */
-  get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(looks[this.who]) : 0; },
+  get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(looks[this.who]) + this.height - 100 : 0; },
+  /* How tall this one is, and where the waist and mouth are, so ropes and food go in the right place */
+  get height() { return SIZES[this.who]?.tall ?? TALL; },
+  get waist() { return -this.height * (1 - (SIZES[this.who]?.head ?? .55)) * .72; },
+  get mouth() { return -2 - this.height * (1 - (SIZES[this.who]?.head ?? .55)); },
 
   /* Bounces along, wobbling side to side. A "big" hop is one leap. */
   async hopTo(x, big = false) {
@@ -674,7 +678,7 @@ const SOLVE = {
   async mud(prop) {
     /* The rope comes down from the sky and splits in two behind the friend, like a swing, and the loop goes around their middle */
     const drawRope = (up = 0) => {
-      const x = friend.x, y = friend.y - 34 - up, twists = 'stroke-dasharray="2 9"';
+      const x = friend.x, y = friend.y + friend.waist - up, twists = 'stroke-dasharray="2 9"';
       const down = `M${x - 35},${y - 3} L${x},${y - 118} V${y - 900} M${x},${y - 118} L${x + 35},${y - 3}`, loop = `M${x - 35},${y - 3} Q${x},${y + 13} ${x + 35},${y - 3}`;
       behind.innerHTML = tube(down, TAN, 4, 5) + pen(down, BROWN, 4, twists) + tube(`M${x - 35},${y - 3} Q${x},${y - 14} ${x + 35},${y - 3}`, TAN, 4, 5) + dot(x, y - 118, 6, TAN, 3);
       around.innerHTML = up ? "" : `<g transform="rotate(${friend.tilt} ${x} ${friend.y})">${tube(loop, TAN, 4, 5)}${pen(loop, BROWN, 4, twists)}</g>`;
@@ -908,7 +912,7 @@ function setScene(place) {
   friend.here = false;
   for (const id of ["obstacle", "snack", "friend", "front", "effects"]) $(id).innerHTML = "";
   $("background").innerHTML = backgroundArt(place);
-  $("home").innerHTML = characterPicture(character);
+  $("home").innerHTML = homePicture(character);
   fitScene();
 }
 
@@ -969,7 +973,7 @@ async function celebrate(level) {
 /* The end of a level: every treat, a present to open, and new clothes to wear */
 async function party(level) {
   setScene("meadow");
-  $("home").innerHTML = characterPicture(character);
+  $("home").innerHTML = homePicture(character);
   levelNumber = puzzlesIn(level)[0];
   const shown = puzzlesIn(level).map(i => LEVELS[i]);
   $("snack").innerHTML = shown.map((puzzle, i) => {
@@ -1014,7 +1018,7 @@ async function openPresent(level, button) {
   saveLook(who);
   if (who === character) {
     $("blob").innerHTML = `<g>${characterArt(who)}</g>`;
-    $("home").innerHTML = characterPicture(who);
+    $("home").innerHTML = homePicture(who);
   } else {                                            // a friend's outfit: the friend comes to show it
     blob.x = 125;
     addEffect(`<g transform="translate(238,0)">${characterArt(who)}</g>`);
@@ -1029,7 +1033,7 @@ function afterParty() {
   blob.mood("happy");
   let b = addButton($("after"), "Levels", SYMBOLS.next, () => { Sound.play("tap"); openLevels(); });
   b.className = "round go";
-  b = addButton($("after"), "Dress up", characterPicture(character), sayAndChange);
+  b = addButton($("after"), "Dress up", homePicture(character), sayAndChange);
   b.className = "round who";
 }
 

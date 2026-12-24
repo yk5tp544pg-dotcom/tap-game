@@ -30,7 +30,6 @@ const biteSound = snack => Object.keys(BITES).find(kind => BITES[kind].includes(
    treat.place(x, y, size, turn) moves the treat. It starts on the
    ground at SNACK_X, with the blob just to the left. */
 
-const MOUTH = -34;                                     // how high the blob's mouth is
 const crumbs = (x, y = -25) => burst(x, y, 8, [TAN, CREAM, CORAL], { fast: 70, seconds: .6, size: 3 });
 
 async function chewUp(bite) {
@@ -54,7 +53,7 @@ const EATS = {
   async toss(treat, bite) {
     blob.mood("wow");
     Sound.play("whee");
-    await animate(1.05, t => treat.place(mix(SNACK_X, blob.x, smooth(t)), mix(0, MOUTH - 30, t) - 105 * arc(t), 1 - .6 * t * t * t, 540 * t));
+    await animate(1.05, t => treat.place(mix(SNACK_X, blob.x, smooth(t)), mix(0, blob.mouth - 30, t) - 105 * arc(t), 1 - .6 * t * t * t, 540 * t));
     treat.gone();
     Sound.play("pop");
     await chewUp(bite);
@@ -91,7 +90,7 @@ const EATS = {
     }
     blob.tall = 1;
     blob.mood("eat");
-    await animate(.3, t => treat.place(blob.x + 40 * arc(t), mix(top, MOUTH, t), .7 - .5 * t));
+    await animate(.3, t => treat.place(blob.x + 40 * arc(t), mix(top, blob.mouth, t), .7 - .5 * t));
     treat.gone();
     await chewUp(bite);
   },
@@ -102,7 +101,7 @@ const EATS = {
     Sound.play("twinkle");
     await animate(1.4, t => {
       const a = -t * Math.PI * 4, wide = mix(SNACK_X - blob.x, 0, t * t);
-      treat.place(blob.x + wide * Math.cos(a), MOUTH * smooth(Math.min(1, t * 3)) + 24 * Math.sin(a) * (1 - t), 1 - .8 * t * t, 360 * t);
+      treat.place(blob.x + wide * Math.cos(a), blob.mouth * smooth(Math.min(1, t * 3)) + 24 * Math.sin(a) * (1 - t), 1 - .8 * t * t, 360 * t);
     });
     treat.gone();
     await chewUp(bite);
@@ -153,7 +152,7 @@ async function shareTreat(name) {
   const bite = addEffect(snackArt(name)), from = blob.x;
   friend.mood("eat");
   Sound.play("bop");
-  await animate(.55, t => bite.setAttribute("transform", `translate(${mix(from, friend.x, smooth(t))},${MOUTH + 12 - 60 * arc(t)}) scale(${.65 - .35 * t})`));
+  await animate(.55, t => bite.setAttribute("transform", `translate(${mix(from, friend.x, smooth(t))},${friend.mouth + 12 - 60 * arc(t)}) scale(${.65 - .35 * t})`));
   bite.remove();
   friend.mood("chew");
   Sound.play(biteSound(name));

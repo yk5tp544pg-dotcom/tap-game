@@ -44,7 +44,7 @@ const SKIN_OF = {
   beard:      "pistachio",       // was #587a3f
   golfer:     "grapefruit",      // was #d05f45
   catglasses: "grapefruit",      // was #ea4a5c
-  specs:      "ocean",           // was #a9aadb
+  specs:      "pistachio",       // was #a9aadb
   wavy:       "shortbread",      // was #b3a840
   stubble:    "ocean",           // was #7a92b8
   redhead:    "pistachio",       // was #43bfb4
@@ -52,6 +52,32 @@ const SKIN_OF = {
   jolly:      "ocean",           // was #5ab4fb
 };
 const skinOf = who => SKINS[SKIN_OF[who]];
+
+/* ---------- Sizes ----------
+   How big everyone is next to a standard grown-up, who is 100 tall and 100 wide.
+     tall  feet to the top of the head, with whatever is on it in their first look (hair, ears, a cap, or the wheelchair)
+     wide  the body, without the hair. The dogs have no "wide": they grow evenly, so their shape never changes
+     head  how much of the height is head, from the chin up
+   blob.js turns these into a separate size for the head and the body, and faces are never stretched.
+   How big a picture is on each screen is a different thing. That is in style.css. */
+const SIZES = {
+  curly:      { tall: 98,   wide: 93,  head: .66 },
+  beard:      { tall: 104,  wide: 100, head: .62 },
+  golfer:     { tall: 110,  wide: 103, head: .63 },     // the tallest
+  catglasses: { tall: 94,   wide: 102, head: .62 },
+  specs:      { tall: 99,   wide: 104, head: .61 },
+  wavy:       { tall: 103,  wide: 98,  head: .62 },
+  stubble:    { tall: 105,  wide: 108, head: .6 },
+  redhead:    { tall: 96,   wide: 115, head: .66 },
+  goatee:     { tall: 90.2, wide: 101, head: .6 },      // sitting down. Both numbers include the wheelchair. 10% taller than the three small ones
+  jolly:      { tall: 104,  wide: 108, head: .59 },
+  sunglasses: { tall: 100,  wide: 95,  head: .65 },
+  mustache:   { tall: 104,  wide: 104, head: .67 },
+  shaggy:     { tall: 82,   wide: 86,  head: .68 },     // the kid: a bigger head and a shorter body
+  chihuahua:  { tall: 82,   head: .59 },                // both dogs are exactly as tall as the kid, ears and all
+  aussie:     { tall: 82,   head: .58 },
+};
+const STANDARD_TALL = 488, STANDARD_WIDE = 410;          // the standard grown-up, in drawing units
 
 /* ---------- Paint box: objects, animals, food, and scenery ----------
    INK is the thick outline of every drawing. Buttons and symbols use SLATE. */

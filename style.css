@@ -48,8 +48,8 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 #band .group { display: flex; flex-wrap: wrap; justify-content: center; }
 #band .stars, #band .second { grid-column: 1 / 3; grid-row: 2; flex-wrap: nowrap; }
 #band .stars { z-index: 2; margin-top: calc(var(--singer) * .47); gap: 1vw; }
-#band .second { z-index: 1; }
-#band .second .singer { width: calc(var(--singer) * .76); height: calc(var(--singer) * .76); }
+#band .second { z-index: 1; margin-top: calc(var(--singer) * .05); }
+#band .second .singer { width: calc(var(--singer) * .92); height: calc(var(--singer) * .92); }
 #band .left { width: calc(var(--backup) * 2.55); }
 /* Two on top and three below. The first one starts half a space in. */
 #band .right { display: grid; grid-template-columns: repeat(6, calc(var(--backup) * .42)); justify-items: center; }
@@ -173,7 +173,8 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
   #title { width: min(74vw, 108vh, 900px); }
   #band { margin-right: min(20vw, 26vh, 150px); column-gap: 3.5vw; }
   #band .stars { margin-top: 0; gap: 0; }
-  #band .second { align-self: end; gap: calc(var(--singer) * 1.6); margin-bottom: calc(var(--singer) * .1); }           /* one on each side of the stars */
+  #band .second .singer { width: calc(var(--singer) * .84); height: calc(var(--singer) * .84); }
+  #band .second { align-self: end; gap: calc(var(--singer) * 1.5); margin-bottom: calc(var(--singer) * .1); }           /* one on each side of the stars */
   #band .left, #band .right { display: flex; width: auto; flex-wrap: nowrap; margin-bottom: calc(var(--backup) * -.2); }                    /* they peek out between the others */
   #band .right .singer:nth-child(3), #band .right .singer:nth-child(4) { order: 1; }                    /* so the two enemies are still next to each other */
   #start #play { position: absolute; right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 22px); margin: 0; }

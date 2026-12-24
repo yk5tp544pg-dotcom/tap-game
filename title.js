@@ -98,7 +98,7 @@ function feudMove(who, beat) {                                           // side
     const flat = t < 2 ? 0 : t < 3 ? .42 : .42 * (1 - smooth(t - 3));    // how squashed the front one is
     return front ? [0, 0, t > 2.9 ? 5 * Math.sin(t * 40) : 0, 1, 1 - flat] : (() => {
       const there = smooth(Math.max(0, Math.min(1, t < 3 ? (t - .7) / 1.3 : 4 - t)));                  // over to the front one's head, and home again
-      return [apart.x * there, (apart.y - 88) * there - 70 * arch((t - .7) / 1.3) + 80 * flat, -14 * arch((t - .7) / 1.3), 1, t < .7 ? 1 - .2 * t / .7 : 1];
+      return [apart.x * there, (apart.y - SIZES[FEUD[0]].tall / 100 * STANDARD_TALL / 5.48) * there - 70 * arch((t - .7) / 1.3) + 80 * flat, -14 * arch((t - .7) / 1.3), 1, t < .7 ? 1 - .2 * t / .7 : 1];
     })();
   }
   if (front) return [-apart.x * .6 * arch((t - 1) / 1), -42 * arch((t - 1) / 1), 0, 1, t < 1 ? 1 - .28 * t : 1 + .12 * arch((t - 1) / 1)];

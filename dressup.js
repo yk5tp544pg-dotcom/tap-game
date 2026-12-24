@@ -28,7 +28,7 @@ function saveLook(who) {
 /* ---------- Drawing ---------- */
 
 function drawDoll(face) {
-  $("doll").innerHTML = blobPicture(character, looks[character], face);
+  $("doll").innerHTML = blobPicture(character, looks[character], face, dollZoom(character));
   $("doll").className = "is-" + face;
 }
 
@@ -75,7 +75,7 @@ function openTab({ name, lists }) {
   $("closet").className = name === "outfit" ? "outfit" : count === 2 || count === 4 ? "two" : "three";   // cards in each row
   $("closet").innerHTML = "";
   for (const slot of lists) for (const item of WARDROBE[character][slot]) {
-    const art = slot === "outfit" ? snugPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);
+    const art = slot === "outfit" ? closerPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);
     const open = owns(character, slot, item.name);
     const b = addButton($("closet"), item.name, art + (open ? "" : LOCK), () => open ? wear(slot, item) : sayLocked(b));
     b.dataset.slot = slot;

@@ -434,7 +434,7 @@ addScene("ocean", {
     $("friend").before(behind);
     const half = sweep => { const d = `M-41,0 A41,13 0 0 ${sweep} 41,0`; return tube(d, WHITE, 13, 7) + `<path d="${d}" fill="none" stroke="${RED}" stroke-width="13" stroke-dasharray="20 20" stroke-dashoffset="-10"/>`; };
     const drawRing = () => {
-      const x = friend.x, y = friend.y - 34, cord = `M${x - 40},${y} Q${(x + view.left) / 2},${y + 14} ${view.left - 20},-52`;
+      const x = friend.x, y = friend.y + friend.waist, cord = `M${x - 40},${y} Q${(x + view.left) / 2},${y + 14} ${view.left - 20},-52`;
       behind.innerHTML = tube(cord, CREAM, 2.5, 3.5) + `<g transform="translate(${x},${y})">${half(1)}</g>`;
       around.innerHTML = `<g transform="translate(${x},${y}) rotate(${friend.tilt})">${half(0)}</g>`;
     };
