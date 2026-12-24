@@ -136,7 +136,7 @@ function blobArt(character, look, face = "smirk") {
   const hairdo = item("hair"), tuckedBehind = hairdo && DRAWN_BEHIND.has(hairdo.shape);
   const back = (hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : "") + (tuckedBehind ? drawItem(hairdo) : "");
   /* "head" is a round head with a jaw. It sits a little higher than the body, with everything on it. */
-  const up = art => c.head ? `<g transform="translate(0,${-HEAD_LIFT})">${art}</g>` : art;
+  const up = art => c.head ? `<g transform="translate(0,${-(c.headLift ?? HEAD_LIFT)})">${art}</g>` : art;
   const clothes = layer("outfit", drawItem(outfit, c.skin)), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
   const size = c.size || 1;                                   // grows from the feet up

@@ -55,9 +55,9 @@ function sunglassesHair(color, hat) {
 
 CHARACTER_LAYERS.sunglasses = {
   skin: "#ff7d66", hairColor: "#fbdb82", hair: sunglassesHair,
-  head: c => onHer(solid("M478,155 C490,110 505,68 550,68 C604,70 634,110 630,140 C624,162 619,185 623,206 C634,240 590,258 544,258 C498,258 453,242 458,212 C459,185 466,172 478,155Z", c.skin, { edge: THIN })), size: .97,
+  head: c => onHer(solid("M478,155 C490,110 505,68 550,68 C604,70 634,110 624,144 C623,168 642,190 642,217 C642,246 596,263 546,263 C496,263 450,246 450,217 C450,194 466,174 478,155Z", c.skin, { edge: THIN })), size: .99, headLift: 7,
   faces: SUNGLASSES_FACES, fitFace: onHer,
-  hairBehindClothes: 257, hairBehindJaw: color => onHer(paint("M442,216 H500 V272 H442Z M585,216 H630 L650,240 V272 H585Z", color)),
+  hairBehindClothes: 176, hairBehindJaw: color => onHer(paint("M442,216 H500 V272 H442Z M585,216 H630 L650,240 V272 H585Z", color)),
   hatRoom: look => look.hat || look.hair === "ponytail" ? 8 : 4,
 };
 

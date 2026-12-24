@@ -89,7 +89,8 @@ onTap($("wear"), () => { Sound.play("tap"); openLevels(); });
 onTap($("back"), () => { Sound.play("tap"); openPicker(); });
 onTap($("doll"), doTrick);
 const changeLook = () => { Sound.play("tap"); if (canDressUp(character)) openDressUp(); else openPicker(); };
-const sayAndChange = () => { sayAnything(character, .1); changeLook(); };      // for buttons with the character on them
+let justWon = false;                                       // a new outfit is on show: tapping whoever is playing stays quiet
+const sayAndChange = () => { if (!justWon) sayAnything(character, .1); changeLook(); };      // for buttons with the character on them
 
 onTap($("levelsBack"), changeLook);
 onTap($("puzzlesBack"), () => { Sound.play("tap"); openLevels(); });
@@ -891,6 +892,7 @@ async function playPart(number) {
 
 /* Clear everything and paint a fresh background */
 function setScene(place) {
+  justWon = false;
   show("game");
   $("tray").innerHTML = $("after").innerHTML = $("steps").innerHTML = "";
   friend.here = false;
@@ -983,6 +985,7 @@ async function openPresent(level, button) {
   blob.draw();
   $("effects").innerHTML = "";
   const { who, outfit } = winPrize(level);
+  justWon = true;
   const prop = makeProp("gift", button);
   $("after").innerHTML = "";
   blob.mood("wow");
@@ -1022,7 +1025,7 @@ function afterParty() {
 onTap($("home"), sayAndChange);
 
 /* Tap anyone in the puzzle to hear them, even a friend who is stuck */
-onTap($("blob"), () => sayAnything(character));
+onTap($("blob"), () => { if (!justWon) sayAnything(character); });
 for (const id of ["friend", "obstacle", "front"]) onTap($(id), () => { if (friend.here) sayAnything(friend.who); });
 
 /* ---------- Lets the game open without internet after the first visit ---------- */
