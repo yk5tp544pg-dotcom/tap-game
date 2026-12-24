@@ -130,7 +130,7 @@ function buildOf(who, look = {}) {
 /* Tilts just the head, with the hair, hat, and glasses, from the neck. The dogs tilt all over instead. */
 function tipHead(el, who, degrees) {
   const { neck } = buildOf(who);
-  for (const part of el.querySelectorAll(".tip")) if (degrees) part.setAttribute("transform", `rotate(${degrees.toFixed(2)} ${MIDDLE} ${neck})`); else part.removeAttribute("transform");
+  for (const part of el.querySelectorAll(".tip")) if (part.closest(".underneath")) continue; else if (degrees) part.setAttribute("transform", `rotate(${degrees.toFixed(2)} ${MIDDLE} ${neck})`); else part.removeAttribute("transform");
 }
 /* Keeps every black outline the same thickness, however big the drawing under it gets */
 const inkLine = new RegExp(`stroke="${INK}" stroke-width="([\\d.]+)"`, "g");

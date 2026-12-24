@@ -14,6 +14,7 @@
      size, squash, flip               flip goes to -1 to face left
      face     any face from stares.js
      hands, things, behind            little drawings, in the same units as the characters (224 is the middle, 505 is the floor)
+     glasses  how far the glasses slide down, for a look over the top
      z        who is in front
    ============================================================ */
 
@@ -104,7 +105,7 @@ const SKITS = [
   } },
 
   /* Too loud. Under the chair she goes */
-  { from: 37, to: 46.2, play(t, { aussie: dog, goatee: boss }, gap) {
+  { from: 37, to: 46.2, play(t, { aussie: dog, goatee: boss, stubble: him }, gap) {
     const to = gap("aussie", "goatee").x, run = part01(t, 2.1, 2.9) - part01(t, 7.2, 8), low = part01(t, 1, 1.8) - part01(t, 8, 8.7), under = t > 2.85 && t < 7.25;
     dog.x = to * run + (low > .5 && !run ? 1.3 * Math.sin(t * 40) : 0);
     dog.y = run > 0 && run < 1 ? -5 * Math.abs(Math.sin(t * Math.PI * 5)) : 0;
@@ -114,7 +115,21 @@ const SKITS = [
     dog.behind = move(tailArt, mix(318, 300, low), mix(420, 438, low), mix(wag, 200, low), 1 - .1 * low);        // up and wagging, then down and tucked
     Object.assign(boss, { on: boss.on * .55, size: 1.14, z: 3 });                 // he just keeps on dancing, a little
     boss.face = t < 4.4 ? "smug" : t < 5.4 ? "down" : t < 6.4 ? "proud" : "smug";
-    if (under) boss.under = { side: innerWidth > innerHeight ? 1 : -1, out: between(t, 3.6, 4.9, .35) * .75 + between(t, 5.3, 7, .4), face: t < 4.3 ? "peekL" : t < 5.3 ? "peekR" : t < 6.1 ? "peekL" : "stare" };
+    if (under) boss.under = { side: innerWidth > innerHeight ? 1 : -1, out: between(t, 3.6, 4.9, .35) * .75 + between(t, 5.3, 7, .4), face: "peekL" };
+
+    /* He sees her go, looks down at her over his glasses, and out she peeks. "No!" She ducks. She tries again. "No, no!" Oh... he means it. Back under */
+    const way = Math.sign(gap("stubble", "goatee").x) || 1, side = way > 0 ? "R" : "L";
+    const sees = between(t, 2.5, 8.2, .5), no1 = between(t, 4.1, 5.2, .3), no2 = between(t, 5.7, 7.3, .35), no = no1 + no2, shake = Math.sin((t - 4.1) * Math.PI * 2);
+    Object.assign(him, { on: between(t, 2.3, 9, .6), size: 1.1, z: no > 0 ? 6 : 4 });
+    him.turn = way * (3 * sees + 9 * no); him.tip = way * (6 * sees + 5 * no) + 2.5 * shake * no; him.x = way * 7 * no;
+    him.glasses = 34 * sees;
+    him.face = t < 2.5 ? null : t < 3.2 ? "side" + side : no > .3 ? (shake > 0 ? "scold" : "scoldNo") + side : t < 7.3 ? "scold" + side : t < 8.1 ? "sigh" : "friendly";
+    const finger = [330, 352 - 8 * shake, 14 + 20 * shake, 1.2 * no];
+    him.hands = way > 0 ? hand("stubble", "point", ...finger) : otherHand("stubble", "point", ...finger);
+    if (under) {                                          // she looks around, until she notices who is looking at her
+      const out = innerWidth > innerHeight ? 1 : -1, atHim = -way === out ? "L" : "R";              // her drawing is turned around on the right side of the chair
+      boss.under.face = t < 4.05 ? "peekL" : t < 5.4 ? "sorry" + atHim : t < 5.95 ? "peekL" : "sorry" + atHim;
+    }
   } },
 ];
 const SKIT_CAST = SKITS.map(({ play }) => [...play.toString().match(/\{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]));
@@ -136,10 +151,14 @@ const left = el => el.offsetLeft;
 
 /* ---------- Putting it on the stage ---------- */
 
+const ownGlasses = el => [...el.querySelectorAll(".layer-glasses")].find(glasses => !glasses.closest(".underneath"));
+/* Their own face, and not the one of somebody hiding under their chair */
+const ownFace = el => [...el.querySelectorAll(".layer-face")].find(face => !face.closest(".underneath"));
+
 function showFace(el, who, face) {
   if (el.dataset.face === face) return;
   el.dataset.face = face;
-  el.querySelector(".layer-face").innerHTML = faceLayer(who, looks[who], face);
+  ownFace(el).innerHTML = faceLayer(who, looks[who], face);
 }
 
 /* Hands, flowers, and hearts go in two see-through pictures: one behind the character and one in front */
@@ -155,6 +174,7 @@ function dressSet(el, who, pose) {
     for (const svg of el.querySelectorAll(".prop")) svg.remove();
     el.style.zIndex = el.style.opacity = "";
     tipHead(el, who, 0);
+    ownGlasses(el).removeAttribute("transform");
     const under = el.querySelector(".underneath");
     if (under) under.innerHTML = "";
     delete el.dataset.busy;
@@ -166,6 +186,7 @@ function dressSet(el, who, pose) {
   el.style.zIndex = pose.z;
   el.style.opacity = pose.hidden ? 0 : "";
   tipHead(el, who, pose.tip);
+  if (pose.glasses) ownGlasses(el).setAttribute("transform", `translate(0,${pose.glasses.toFixed(1)})`); else ownGlasses(el).removeAttribute("transform");
   if (pose.face) showFace(el, who, pose.face);
   const under = el.querySelector(".underneath");
   if (under) crouch(under, pose.under);

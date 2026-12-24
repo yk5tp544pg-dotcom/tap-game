@@ -41,6 +41,12 @@ const EXPRESSIONS = {
   glareUp:  { look: [-.8, -.8], lids: [.3, .3],  brows: [0, 0],     worry: -.7, mouth: "flat" },
   glareDown: { look: [.9, .8],  lids: [.42, .42], brows: [0, 0],    worry: -.7, mouth: "flat" },
   away:     { look: [0, 0],     lids: [1, 1],    brows: [.6, .6],   mouth: "flat" },
+  scoldR:   { look: [.9, .9],   lids: [.36, .36], brows: [-.1, -.1], worry: -.9, mouth: "flat" },
+  scoldL:   { look: [-.9, .9],  lids: [.36, .36], brows: [-.1, -.1], worry: -.9, mouth: "flat" },
+  scoldNoR: { look: [.9, .9],   lids: [.36, .36], brows: [.1, .1],  worry: -.9, mouth: "small" },
+  scoldNoL: { look: [-.9, .9],  lids: [.36, .36], brows: [.1, .1],  worry: -.9, mouth: "small" },
+  sorryL:   { look: [-1, -.7],  lids: [.15, .15], brows: [.4, .4],  worry: 1.1, mouth: "wavy" },
+  sorryR:   { look: [1, -.7],   lids: [.15, .15], brows: [.4, .4],  worry: 1.1, mouth: "wavy" },
   kiss:     { look: [0, 0],     lids: [1, 1],    brows: [.4, .4],   mouth: "pucker" },
   sigh:     { look: [0, .9],    lids: [.6, .6],  brows: [.2, .2],   worry: .4, mouth: "small" },
 };

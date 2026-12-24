@@ -90,10 +90,17 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 #options button { width: var(--opt); height: var(--opt); padding: calc(var(--opt) * .04); border-radius: 28px; }
 #options .left button, #options .right button { width: var(--mini); height: var(--mini); padding: 3px; border-width: 4px; border-radius: 18px; box-shadow: 0 4px 0 var(--ink); }
 #options .group.left button.on, #options .group.right button.on { box-shadow: 0 0 0 3px var(--ring), 0 0 0 7px var(--ink); z-index: 1; }
-/* They may lean past their picture, but never past their card */
-#options button { overflow: hidden; }
-#options button svg { overflow: visible; }
-#options button.huff svg { animation: huff 1.6s ease-in-out infinite; transform-origin: 50% 95%; }
+/* The card never moves, only the character drawn on it does. The drawing is see-through around them, and it may reach
+   past its own edges, up to the rounded inside of the card but never onto the dark outline. --room is the card's
+   padding, and --inside is how round the outline is on the inside (its corner minus its thickness). */
+#options button { --room: calc(var(--opt) * .04); --inside: 23px; }
+#options .left button, #options .right button { --room: 3px; --inside: 14px; }
+#options button svg { display: block; overflow: visible; clip-path: inset(calc(var(--room) * -1) round var(--inside)); }
+/* The outline is drawn once more on top of everything, so nothing can ever cover it */
+#options button { position: relative; }
+#options button::after { content: ""; position: absolute; inset: -5px; border: 5px solid var(--ink); border-radius: 28px; pointer-events: none; }
+#options .left button::after, #options .right button::after { inset: -4px; border-width: 4px; border-radius: 18px; }
+#options button.huff svg > g { animation: huff 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 97%; }
 @keyframes huff { 0%, 100% { transform: rotate(0); } 15%, 80% { transform: rotate(var(--away)) scale(.92); } }
 #options [data-name="catglasses"] { --away: -13deg; }
 #options [data-name="jolly"] { --away: 13deg; }
