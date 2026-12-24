@@ -17,14 +17,14 @@ const curlyEye = (d, x, y, size) => solid(d, "#fffaf0", { edge: 5, inside: dot(x
 const curlyLashes = paint("M142,159 C134,157 129,152 129,146 C133,150 136,151 139,151 C136,149 135,146 137,142 C141,148 146,152 150,153Z M235,157 C240,155 241,153 242,149 C245,152 246,155 244,157 C247,156 249,155 251,152 C253,158 250,161 247,163 C250,163 252,162 255,160 C253,168 246,170 240,169Z", INK);
 const curlyLids = pen("M140,162 C145,151 165,148 176,161", INK, 7) + pen("M193,167 C202,152 230,150 242,164", INK, 7.5);
 const curlyBrows = lift => pen(`M143,${138 - lift} C149,${131 - lift} 164,${131 - lift} 173,${140 - lift}`, INK, 5) + pen(`M204,${140 - lift} C214,${134 - lift} 231,${136 - lift} 240,${146 - lift}`, INK, 5);
-const curlyNose = pen("M164,185 C157,196 162,204 176,203 Q182,202 185,198", CURL_LINE, 4);
+const curlyNose = pen("M164,185 C157,196 162,204 176,203 Q182,202 185,198", skinOf("curly").skinLine, 4);
 const dimples = pen("M134,212 Q136,204 142,202 M219,201 Q228,203 231,211", INK, 4.5);
 const curlyGrinEyes = pen("M141,170 C146,153 170,153 176,170 M194,176 C202,157 232,155 241,172", INK, 7) + curlyLashes;
 
 const CURLY_FACES = {
   smirk: c => curlyEye(ROUND_EYE_L, 167, 169, 9) + curlyEye(ROUND_EYE_R, 228, 171, 10) +
     `<g class="blink">${paint(ROUND_EYE_L + ROUND_EYE_R, c.skin, `stroke="${c.skin}" stroke-width="6"`)}${pen("M141,167 C148,178 170,178 176,166 M194,172 C204,184 232,184 241,170", INK, 5)}</g>` + curlyLids + curlyLashes + curlyBrows(0) + curlyNose +
-    solid("M152,218 C172,224 200,220 221,207 C215,228 200,242 183,242 C168,242 158,230 152,218Z", "#fffaf0", { edge: THIN }) + pen("M137,205 C150,222 196,222 224,204", INK, 6) + dimples + pen("M168,250 Q181,257 194,252", CURL_LINE, 2.5),
+    solid("M152,218 C172,224 200,220 221,207 C215,228 200,242 183,242 C168,242 158,230 152,218Z", "#fffaf0", { edge: THIN }) + pen("M137,205 C150,222 196,222 224,204", INK, 6) + dimples + pen("M168,250 Q181,257 194,252", c.skinLine, 2.5),
 
   happy: c => curlyGrinEyes + curlyBrows(3) + curlyNose +
     solid("M145,210 C170,222 200,218 225,204 C222,232 204,250 184,250 C164,250 148,232 145,210Z", INK, { edge: THIN, inside: paint("M156,240 C170,226 198,226 212,236 L200,262 H168Z", "#d2453c") + paint("M138,200 C170,222 206,216 232,196 L222,220 C200,232 166,232 149,223Z", "#fffaf0") }) + dimples,
@@ -52,7 +52,7 @@ function curlyHair(color, hat) {
 }
 
 CHARACTER_LAYERS.curly = {
-  skin: "#fccf58", hairColor: "#fdd36c", hair: curlyHair,
+  ...skinOf("curly"), hairColor: "#fdd36c", hair: curlyHair,
   head: c => onCurly(solid("M131,131 C160,64 262,80 268,140 C264,150 264,164 267,174 C271,192 284,204 284,226 C284,256 238,275 189,275 C140,275 96,256 96,226 C96,206 101,192 106,180 C122,168 128,150 131,131Z", c.skin, { edge: THIN })), size: .99, headLift: 7,
   faces: CURLY_FACES, fitFace: onCurly,
   hairBehindClothes: 193, hairBehindJaw: color => onCurly(paint("M84,238 L98,226 H150 V285 H84Z M230,226 H282 L297,240 V285 H230Z", color)),

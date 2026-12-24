@@ -10,7 +10,7 @@
    size    = 1 is normal, smaller is shorter
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
-  shaggy: { skin: "#bddc9d", eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, head: c => solid(LEAFY_HEAD, c.skin), size: .96, hatRoom: look => look.hat ? 15 : -7 },
+  shaggy: { ...skinOf("shaggy"), eyes: "#0a86bd", hairColor: "#9b602c", hair: shaggyHair, head: c => solid(LEAFY_HEAD, c.skin), size: .96, hatRoom: look => look.hat ? 15 : -7 },
 };
 
 /* ---------- Flat cartoon drawing tools ---------- */
@@ -48,7 +48,7 @@ const bodyArt = c => solid(BODY, c.skin);
 
 /* A small, simple nose in a darker shade of the skin */
 const smallNose = (x, y, size, color) => move(pen("M-1,-10 C-10,0 -9,10 2,10 Q9,10 13,4", color, 6), x, y, 0, size);
-const leafyNose = c => c.lids ? "" : smallNose(214, 222, 1, "#5f8a45");                          // face paint has its own nose
+const leafyNose = c => c.lids ? "" : smallNose(214, 222, 1, c.skinLine);                          // face paint has its own nose
 
 const EYE_L = "M124,180 C124,206 140,221 163,221 C186,221 201,207 201,182 C180,172 145,172 124,180Z";
 const EYE_R = "M233,182 C234,207 249,220 272,220 C297,219 314,206 312,172 C290,166 255,170 233,182Z";

@@ -17,19 +17,25 @@ const LETTERS = {
   s: [34, "M33,-41 Q28,-49 17,-48 Q2,-47 3,-35 Q4,-27 18,-25 Q35,-22 34,-11 Q32,1 16,0 Q4,0 0,-9"],
   "'": [4, "M4,-82 L0,-64"],
 };
-const LETTER_COLORS = [CORAL, BUTTER, TEAL, ORANGE, BLUE, MINT];
+const LETTER_COLORS = [BRAND.grapefruit, BRAND.shortbread, BRAND.ocean];
 
 /* Lay out one word, with room between the letters */
 function lettering(word, x, y, size) {
   let art = "", color = word.length;
   for (const letter of word) {
     const [width, path] = LETTERS[letter];
-    art += `<g transform="translate(${x},${y}) scale(${size})"><g class="letter">${line(path, INK, 31)}${line(path, LETTER_COLORS[color++ % LETTER_COLORS.length], 16)}</g></g>`;
+    art += `<g transform="translate(${x},${y}) scale(${size})"><g class="letter">${line(path, SLATE, 31)}${line(path, LETTER_COLORS[color++ % LETTER_COLORS.length], 16)}</g></g>`;
     x += (width + 31) * size;
   }
   return art;
 }
 $("title").innerHTML = `<svg viewBox="-22 -92 686 236" role="img" aria-label="The Legwee'ers">${lettering("The", 232, -10, .8)}${lettering("Legwee'ers", 4, 102, 1)}</svg>`;
+
+/* ---------- The shore behind them: a low sun, two rows of waves, and the sand ----------
+   It is paler than everything in front of it on purpose. */
+const waveLine = (y, wide, high) => { let d = `M-1200,${y}`; for (let x = -1200; x < 1200; x += wide * 2) d += ` q${wide / 2},${-high} ${wide},0 t${wide},0`; return d + " V1400 H-1200Z"; };
+$("start").insertAdjacentHTML("afterbegin", `<svg id="shore" viewBox="-600 0 1200 460" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${
+  circle(0, 0, 190, "#F8DDB4") + shape("M-1200,0 H1200 V1400 H-1200Z", "#CFE1DF") + shape(waveLine(62, 60, 16), "#BBD5D8") + shape(waveLine(132, 80, 20), WHITE) + shape(waveLine(146, 80, 20), "#F3E2B8")}</svg>`);
 
 /* ---------- The band ---------- */
 

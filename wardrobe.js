@@ -105,7 +105,7 @@ const WARDROBE = {
       { name: "sunnies",      shape: "topsunnies",  main: "#d4651a", lens: "#1d1310" },
       { name: "brownsquare",  shape: "bigsquare",   main: "#8a4a26", lens: "#1d1310" },
       { name: "redcateye",    shape: "cateye",      main: "#ee4a30", lens: "#1d1310" },
-      { name: "orangeframes", shape: "clearframes", main: "#f2702a", lens: "#8a5a1e", clear: true },
+      { name: "orangeframes", shape: "clearframes", main: "#a83c1c", lens: "#8a5a1e", clear: true },
       { name: "shield",       shape: "shield",      main: "#ffd00a", trim: "#ff7a0d" },
     ],
     shoes: [
@@ -209,7 +209,7 @@ const WARDROBE = {
   /* ---------- the cat-glasses blob ---------- */
   catglasses: {
     outfit: [
-      { name: "zip",      shape: "zipjacket",     main: "#dcdc33", trim: "#1f4f9e", hat: "leopardband", glasses: "leopard" },
+      { name: "zip",      shape: "zipjacket",     main: "#dccb4b", trim: "#1f4f9e", hat: "leopardband", glasses: "leopard" },
       { name: "sailor",   shape: "sailorstripes", main: "#fdf6e6", trim: "#1d1918", hat: "whitecap", glasses: "leopard" },
       { name: "waves",    shape: "wavysweater",   main: "#3cc0c2", trim: "#fdf6e6", glasses: "leopard" },
       { name: "shapes",   shape: "geometric",     main: "#fdf6e6", trim: "#1f4fa8", glasses: "leopard" },
@@ -367,7 +367,7 @@ const WARDROBE = {
   /* ---------- the jolly blob ---------- */
   jolly: {
     outfit: [
-      { name: "stripes",  shape: "bellshirt",  main: "#86b4f6", trim: "#fdf0d6", pattern: "thinstripes", hang: { frame: "#2a2829", lens: "#c4d6ee", tilt: -14 }, buttons: [] },
+      { name: "stripes",  shape: "bellshirt",  main: "#b9d2ec", trim: "#fdf0d6", pattern: "thinstripes", hang: { frame: "#2a2829", lens: "#c4d6ee", tilt: -14 }, buttons: [] },
       { name: "redzip",   shape: "bellzip",    main: "#f22a22", trim: "#fdf0d6", arms: "#fdf0d6", zip: "#f58a5c", hat: "ringcap" },
       { name: "bluegrid", shape: "bellshirt",  main: "#fdf0d6", trim: "#86aeea", pattern: "windowpane", polo: true, button: "#c9a878", collarPattern: false, hat: "bluecap", glasses: "sunnies" },
       { name: "diamonds", shape: "bellshirt",  main: "#fdf0d6", trim: "#1c2c50", pattern: "diamonds", collarPattern: false, buttons: [376] },
@@ -380,7 +380,7 @@ const WARDROBE = {
     ],
     hat: [
       { name: "ringcap",  shape: "ringedcap",   main: "#353335", trim: "#f8d432" },
-      { name: "bluecap",  shape: "ringedcap",   main: "#86aef6" },
+      { name: "bluecap",  shape: "ringedcap",   main: "#3e63a0" },
       { name: "dinerhat", shape: "dinerhat",    main: "#fffaf0" },
       { name: "trailhat", shape: "trailhat",    main: "#e3b467", trim: "#8a5a2a" },
       { name: "strawhat", shape: "strawboater", main: "#f3c767", trim: "#16306e" },

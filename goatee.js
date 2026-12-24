@@ -61,7 +61,7 @@ const rollHair = (color, hat) => onRoller(
   bigShape("M690,196 C660,130 600,92 540,96 C450,106 452,202 392,246 C340,262 300,240 304,204 C262,228 254,290 282,330 C268,362 290,412 360,420 C440,425 492,362 497,290 C470,230 500,160 580,152 C630,152 662,172 690,196Z", BLONDE, pen("M430,285 C410,330 350,352 285,335", INK, 14) + pen("M470,200 Q440,260 400,285", "#c9922e", 9), 24) + "</g>");
 
 CHARACTER_LAYERS.goatee = {
-  skin: "#f7902c", hair: rollHair, rolls: true, size: .98,
+  ...skinOf("goatee"), hair: rollHair, rolls: true, size: .98,
   body: c => onRoller(chairBack + bigShape(ROLL_HEAD, c.skin)),
   feet: () => "", front: () => onRoller(chairFront),
   faces: ROLL_FACES, fitFace: onRoller,

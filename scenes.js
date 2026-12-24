@@ -19,7 +19,7 @@ function addScene(name, { half, art, friend, front, tall, solve }) {
   SOLVE[name] = solve;
 }
 
-const FUZZ = "#9c86c4", ALIEN_GREEN = "#9ed36a", STRAW = "#d9a94e", STEELY = "#c9d3d8", PINK = "#f7a8a0", WATER = "#8fcbd6";
+const FUZZ = "#9c86c4", ALIEN_GREEN = "#9ed36a", STRAW = "#d9a94e", STEELY = "#c9d3d8", PINK = "#f7a8a0";
 
 /* ---------- Pieces used more than once ---------- */
 
@@ -57,7 +57,7 @@ const batBody = happy => ellipse(0, -14, 14, 16, FUZZ) + shape("M-19,-30 L-18,-5
   shape("M-4,-22 h3 l-1.5,4Z M2,-22 h3 l-1.5,4Z", WHITE, FLAT);
 const batWings = shape("M-10,-20 Q-30,-42 -48,-26 Q-42,-22 -40,-12 Q-32,-18 -27,-9 Q-20,-15 -10,-8Z M10,-20 Q30,-42 48,-26 Q42,-22 40,-12 Q32,-18 27,-9 Q20,-15 10,-8Z", "#7d68a8");
 const thought = inside => `<g class="sad">${circle(20, -112, 3.5, WHITE, 'stroke-width="2.5"') + circle(29, -121, 5.5, WHITE, 'stroke-width="2.5"')}${ellipse(44, -144, 27, 20, WHITE)}<g transform="translate(44,-144)">${inside}</g></g>`;
-const bigTear = (x, y, s) => `<g transform="translate(${x},${y})"><g class="tear" style="animation-delay:-${s}s">${shape("M0,-8 Q7,2 0,6 Q-7,2 0,-8Z", TEAL, 'stroke-width="2.5"')}</g></g>`;
+const bigTear = (x, y, s) => `<g transform="translate(${x},${y})"><g class="tear" style="animation-delay:-${s}s">${shape("M0,-8 Q7,2 0,6 Q-7,2 0,-8Z", WATER, 'stroke-width="2.5"')}</g></g>`;
 
 /* ---------- New objects to choose from (each about 100 x 100, centered) ---------- */
 
@@ -72,7 +72,6 @@ Object.assign(ITEMS, {
   lifering: ringArt,
   remote: `<g transform="rotate(16)">${tube("M10,-34 V-50", BLUE, 3, 5)}${circle(10, -52, 5, RED)}${box(-22, -38, 44, 84, NAVY, 10)}${circle(0, -18, 12, RED)}${[[-9, 6, BUTTER], [9, 6, TEAL], [-9, 24, MINT], [9, 24, CORAL]].map(([x, y, c]) => circle(x, y, 6, c, 'stroke-width="3"')).join("")}</g>`,
 });
-PLACES.beach = { far: BLUE, near: TEAL, ground: "#f0cf8e", light: ORANGE };
 
 /* ---------- Little moves the endings share ---------- */
 

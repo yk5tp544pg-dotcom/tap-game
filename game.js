@@ -297,7 +297,7 @@ const SOLVE = {
     await prop.move({ x: OBSTACLE_X - 34, y: -135, size: .8 }, .6);
     await prop.move({ turn: 115 }, .35);
     Sound.play("splash");
-    burst(OBSTACLE_X, -115, 22, [TEAL, WHITE], { fast: 45, fall: 420, seconds: .8 });
+    burst(OBSTACLE_X, -115, 22, [WATER, WHITE], { fast: 45, fall: 420, seconds: .8 });
     await wait(.35);
     Sound.play("sizzle");
     burst(OBSTACLE_X, -40, 14, [WHITE, CREAM], { fast: 45, fall: -120, seconds: 1.3, size: 11 });
@@ -409,7 +409,7 @@ const SOLVE = {
     await prop.move({ x: left, y: -90, size: .85 }, .6);
     await prop.move({ y: -14 }, .3);
     Sound.play("splash");
-    burst(left, 0, 14, [TEAL, WHITE], { fast: 70, fall: 300, seconds: .7 });
+    burst(left, 0, 14, [WATER, WHITE], { fast: 70, fall: 300, seconds: .7 });
     await wait(.3);
     $("obstacle").append(prop.el);                     // the blob stands in front of the sail
     const front = addEffect(inked(`<g transform="scale(.85)">${BOAT_FRONT}</g>`, 4.5));
@@ -818,7 +818,7 @@ const SILLY = {
     await prop.move({ x: blob.x - 14, y: -140 - blob.hatRoom, size: .75 }, .6);
     await prop.move({ turn: 115 }, .3);
     Sound.play("splash");
-    burst(blob.x, -110, 26, [TEAL, WHITE], { fast: 60, fall: 400, seconds: .8 });
+    burst(blob.x, -110, 26, [WATER, WHITE], { fast: 60, fall: 400, seconds: .8 });
     blob.mood("wow");
     const x = blob.x;
     await animate(.9, t => { blob.x = x + Math.sin(t * 70) * 5 * (1 - t); blob.draw(); });

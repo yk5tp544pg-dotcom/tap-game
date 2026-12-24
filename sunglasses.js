@@ -21,7 +21,7 @@ const herBrows = lift => pen(`M486,${112 - lift} C494,${102 - lift} 516,${106 - 
 const lashes = paint(LASH_L + LASH_R, INK);
 const herEye = (d, x, y) => solid(d, CREAMY, { edge: 6, inside: dot(x, y, 10, "#0c5a60") + dot(x + 3, y - 5, 6.5, INK) });
 const herSmileEyes = pen("M486,152 C492,134 522,134 532,154 M552,154 C562,132 598,130 608,150", INK, 8) + lashes;
-const herNose = smallNose(543, 174, .62, "#b8382c");
+const herNose = smallNose(543, 174, .62, skinOf("sunglasses").skinLine);
 const HER_MOUTH = "M504,201 C530,206 566,200 594,183 C586,212 566,230 542,230 C522,230 510,214 504,201Z";
 
 const SUNGLASSES_FACES = {
@@ -54,7 +54,7 @@ function sunglassesHair(color, hat) {
 }
 
 CHARACTER_LAYERS.sunglasses = {
-  skin: "#ff7d66", hairColor: "#fbdb82", hair: sunglassesHair,
+  ...skinOf("sunglasses"), hairColor: "#fbdb82", hair: sunglassesHair,
   head: c => onHer(solid("M478,155 C490,110 505,68 550,68 C604,70 634,110 624,144 C623,168 642,190 642,217 C642,246 596,263 546,263 C496,263 450,246 450,217 C450,194 466,174 478,155Z", c.skin, { edge: THIN })), size: .99, headLift: 7,
   faces: SUNGLASSES_FACES, fitFace: onHer,
   hairBehindClothes: 176, hairBehindJaw: color => onHer(paint("M442,216 H500 V272 H442Z M585,216 H630 L650,240 V272 H585Z", color)),

@@ -7,7 +7,7 @@
 
 const NANA_SIZE = .3, NANA_X = 20, NANA_Y = -17;
 const onNana = art => `<g transform="translate(${NANA_X},${NANA_Y}) scale(${NANA_SIZE})">${art}</g>`;
-const SILVER = "#cfc4c0", SKIN_LINE = "#a82236", TEAL_EYE = "#1c8a94";
+const SILVER = "#cfc4c0", SKIN_LINE = skinOf("catglasses").skinLine, TEAL_EYE = "#1c8a94";
 const acrossBoth = art => art + `<g transform="translate(1356,0) scale(-1,1)">${art}</g>`;          // the same on the left and right
 
 /* ---------- Faces (her head is part of the face, in front of her hair) ---------- */
@@ -42,7 +42,7 @@ const nanaHair = () => onNana(
   bigShape("M775,322 C850,335 890,390 925,460 C975,535 1040,542 1088,548 C1050,572 1005,582 965,572 C1005,612 1062,622 1074,668 C1012,650 950,625 922,575 C882,505 850,420 775,322Z", SILVER, pen("M830,360 C890,410 920,520 1000,555 M900,520 C930,570 980,610 1040,635", "#8b7f7c", 10), 12));
 
 CHARACTER_LAYERS.catglasses = {
-  skin: "#ea4a5c", hair: nanaHair, hairBehindClothes: true, size: 1, plump: 1.18, headSize: [1.24, 1],
+  ...skinOf("catglasses"), hair: nanaHair, hairBehindClothes: true, size: 1, plump: 1.18, headSize: [1.24, 1],
   body: c => onNana(bigShape(NANA_TOP, c.skin)),
   feet: () => nanaShoes("#fff6e6", "#fff6e6"),
   faces: NANA_FACES, fitFace: onNana,
