@@ -6,7 +6,7 @@
    ============================================================ */
 
 /* A character = colors + hair. The others are added in mustache.js, sunglasses.js,
-   curly.js, chihuahua.js, goatee.js, and catglasses.js.
+   curly.js, chihuahua.js, goatee.js, catglasses.js, and heads.js.
    size    = 1 is normal, smaller is shorter
    hatRoom = extra space above the head in the puzzles */
 const CHARACTER_LAYERS = {
@@ -113,7 +113,7 @@ function faceLayer(character, look, face) {
 function blobArt(character, look, face = "smirk") {
   const c = CHARACTER_LAYERS[character], item = slot => findItem(character, slot, look[slot]);
   const outfit = item("outfit") || PLAIN_OUTFIT[character], hat = item("hat"), shoes = item("shoes");
-  let hair = c.hair(c.hairColor, hat);
+  let hair = c.hair(c.hairColor, hat, item("hair"));
   if (hat && TUCKS_HAIR[hat.shape]) {
     const id = "clip" + ++clipCount;
     hair = `<clipPath id="${id}"><path d="${TUCKS_HAIR[hat.shape]}"/></clipPath><g clip-path="url(#${id})">${hair}</g>`;
@@ -121,14 +121,15 @@ function blobArt(character, look, face = "smirk") {
   const layer = (name, art) => `<g class="layer-${name}">${art}</g>`;
   const hairdo = item("hair"), tuckedBehind = hairdo && DRAWN_BEHIND.has(hairdo.shape);
   const back = (hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : "") + (tuckedBehind ? drawItem(hairdo) : "");
-  const clothes = layer("outfit", drawItem(outfit)), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
+  const clothes = layer("outfit", drawItem(outfit, c.skin)), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
+  const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
   const size = c.size || 1;                                   // grows from the feet up
   return `<g transform="translate(${224 * (1 - size)},${505 * (1 - size)}) scale(${size}) translate(0,${shoes && !c.feet ? 0 : 29})">` +
-    layer("shoes", shoes ? drawItem(shoes, c.skin) : (c.feet || feetArt)(c)) +
+    layer("shoes", !shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin)) +
     layer("body", back + (c.body || bodyArt)(c)) +
     (c.hairBehindClothes ? hairArt + faceArt + clothes : clothes + faceArt + hairArt) +
     layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
-    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache"))) + (c.front ? layer("front", c.front()) : "") + "</g>";
+    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache"))) + (c.front ? layer("front", c.front()) : "") + (slippers ? layer("shoes", drawItem(shoes)) : "") + "</g>";
 }
 
 /* The whole blob. Everyone uses the same zoom, so their sizes match. */

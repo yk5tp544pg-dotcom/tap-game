@@ -52,23 +52,25 @@ $("map").innerHTML = SYMBOLS.map;
 
 function openPicker() {
   show("pick");
-  $("options").innerHTML = "";
-  for (const name of [...MAIN_CAST, ...EXTRAS]) {
-    const b = addButton($("options"), name, characterPicture(name), () => {
+  $("options").innerHTML = groupedCast(() => "");
+  for (const name of EVERYONE) {
+    addButton($("options").querySelector("." + (CHARACTERS[name].extra || "main")), name, characterPicture(name), () => {
       character = name;
       saveCharacter();
       Sound.play("boing");
       speak(name, pick(["heck", "huh", "grunt"]), .2);
       markPicked();
     });
-    b.classList.toggle("extra", EXTRAS.includes(name));
   }
   markPicked();
 }
 
-/* The chosen one gets a bright card and dances */
+/* The chosen one gets a bright card and dances. If that one has a rival, the rival turns away in a huff. */
 function markPicked() {
-  for (const b of $("options").children) b.classList.toggle("on", b.dataset.name === character);
+  for (const b of $("options").querySelectorAll("button")) {
+    b.classList.toggle("on", b.dataset.name === character);
+    b.classList.toggle("huff", b.dataset.name === rivalOf(character));
+  }
 }
 
 function addButton(parent, name, art, action) {

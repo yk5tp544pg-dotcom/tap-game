@@ -9,7 +9,8 @@
    ============================================================ */
 
 /* The one outfit each character owns from the start */
-const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar", goatee: "stripes", catglasses: "zip" };
+const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar", goatee: "stripes", catglasses: "zip",
+                       beard: "blackpolo", golfer: "clubpolo", wavy: "hoodie", stubble: "rocket", redhead: "sundress", jolly: "redzip" };
 
 /* ---------- Remember it all on this device ----------
    solved  how many puzzles have been solved, in order
@@ -66,9 +67,12 @@ function markSolved(puzzle) {
 const partsOf = puzzle => [puzzle, ...[puzzle.then || []].flat().map(part => ({ place: puzzle.place, snack: puzzle.snack, ...part }))];
 
 /* Who needs rescuing: never the one you are playing as, and a different friend in each level.
-   The main characters go first, then one of the extras. */
+   The main characters go first, then the extras, starting with a different one for each character.
+   The very last rescue is a rival, for anyone who has one. */
 function friendFor(puzzle) {
-  const friends = [...MAIN_CAST, ...EXTRAS].filter(who => who !== character), level = Math.max(0, levelOf(puzzle));
+  const level = Math.max(0, levelOf(puzzle)), rival = rivalOf(character), start = EVERYONE.indexOf(character) * 2 % EXTRAS.length;
+  const friends = [...MAIN_CAST, ...EXTRAS.slice(start), ...EXTRAS.slice(0, start)].filter(who => who !== character && who !== rival);
+  if (rival) friends.splice(levelCount - 1, 0, rival);
   const friend = friends[level % friends.length];
   const upTree = CHARACTER_LAYERS[friend].rolls && partsOf(LEVELS[puzzle]).some(part => part.obstacle === "tree");      // no wheelchairs up trees
   return upTree ? friends[(level + 2) % friends.length] : friend;

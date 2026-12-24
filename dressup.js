@@ -10,7 +10,8 @@
 /* ---------- Remember what each blob is wearing on this device ---------- */
 
 const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses", curly: "snack-blob-dressup-curly", chihuahua: "snack-blob-dressup-chihuahua",
-                    goatee: "snack-blob-dressup-goatee", catglasses: "snack-blob-dressup-catglasses" };
+                    goatee: "snack-blob-dressup-goatee", catglasses: "snack-blob-dressup-catglasses",
+                    beard: "snack-blob-dressup-beard", golfer: "snack-blob-dressup-golfer", wavy: "snack-blob-dressup-wavy", stubble: "snack-blob-dressup-stubble", redhead: "snack-blob-dressup-redhead", jolly: "snack-blob-dressup-jolly" };
 const looks = {};
 for (const who in WARDROBE) {
   looks[who] = { ...FIRST_LOOK[who] };

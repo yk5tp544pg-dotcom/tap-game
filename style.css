@@ -34,18 +34,23 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 #start {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh;
   padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 14px);
-  --singer: min(38vw, 19.5vh, 250px); --backup: calc(var(--singer) * .64);
+  --singer: min(38vw, 17.5vh, 250px); --backup: min(21.5vw, 11vh, 150px);
 }
 #title { width: min(94vw, 78vh, 760px); }
 #title svg { width: 100%; height: auto; overflow: visible; }
 #title svg > g { animation: letterin .5s cubic-bezier(.3,1.6,.6,1) backwards; }
 #title svg > g > .letter { animation: none; }
-/* The main characters stand two by two, with the extras smaller and behind */
-#band { display: grid; grid-template-columns: repeat(6, calc(var(--singer) / 3 + .6vw)); justify-items: center; row-gap: 1vh; }
-#band div { grid-column: span 3; z-index: 1; width: var(--singer); height: var(--singer); transform-origin: 50% 96%; animation: bounce .94s ease-in-out infinite; }
-#band div:nth-child(even) { animation-delay: -.47s; }
-#band .extra { grid-column: span 2; grid-row: 1; z-index: 0; width: var(--backup); height: var(--backup); margin-bottom: calc(var(--backup) * -.2); }
-.singing #band div { animation: none; }
+/* The main characters stand two by two. The extras are smaller, behind them, in a left group and a right group. */
+#band { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; column-gap: 5vw; }
+#band .group { display: flex; flex-wrap: wrap; justify-content: center; }
+#band .main { grid-column: 1 / 3; grid-row: 2; z-index: 1; width: calc(var(--singer) * 2 + 4vw); gap: 1vh 1.5vw; }
+#band .left { width: calc(var(--backup) * 2.55); }
+#band .right { width: calc(var(--backup) * 1.7); }
+#band .left, #band .right { margin-bottom: calc(var(--backup) * -.14); }
+#band .singer { width: var(--singer); height: var(--singer); transform-origin: 50% 96%; animation: bounce .94s ease-in-out infinite; }
+#band .singer:nth-child(even) { animation-delay: -.47s; }
+#band .left .singer, #band .right .singer { width: var(--backup); height: var(--backup); margin: 0 calc(var(--backup) * -.08) calc(var(--backup) * -.12); }
+.singing #band .singer { animation: none; }
 #band svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 #start .huge { width: min(30vw, 16vh, 150px); height: min(30vw, 16vh, 150px); padding: min(5.5vw, 3vh, 27px); }
 .singing #play { width: 78px; height: 78px; padding: 13px; border-width: 5px; margin: calc((min(30vw, 16vh, 150px) - 78px) / 2); }
@@ -56,10 +61,25 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(4vh, 34px);
   padding: calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);
 }
-#options { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 14px; width: calc(var(--opt) * 2 + 16px); --opt: min(43vw, calc((100vh - 240px) / 2.64), 260px); }
+/* The main characters are big. The extras are on two cards below them, one for each group. */
+#options {
+  display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; gap: 18px 8px;
+  --mini: min(calc((100vw - 92px) / 5), 11vh, 128px); --opt: min(43vw, calc((100vh - 268px - var(--mini) * 2) / 2), 260px);
+}
+#options .group { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+#options .main { grid-column: 1 / 3; width: calc(var(--opt) * 2 + 16px); gap: 14px; }
+#options .left, #options .right { padding: 7px 6px 11px; border: 4px solid var(--ink); border-radius: 24px; background: #6fbba6; box-sizing: content-box; }
+#options .right { background: #f3a65a; }
+#options .left { width: calc(var(--mini) * 3 + 12px); }
+#options .right { width: calc(var(--mini) * 2 + 6px); }
 #options button { width: var(--opt); height: var(--opt); padding: calc(var(--opt) * .04); border-radius: 28px; }
-#options .extra { width: calc((var(--opt) * 2 - 16px) / 3); height: calc((var(--opt) * 2 - 16px) / 3); border-radius: 22px; }
-#options button.on { background: #f8cd6b; box-shadow: 0 0 0 5px #d9472f, 0 0 0 10px var(--ink); }
+#options .left button, #options .right button { width: var(--mini); height: var(--mini); padding: 3px; border-width: 4px; border-radius: 18px; box-shadow: 0 4px 0 var(--ink); }
+#options .group.left button.on, #options .group.right button.on { box-shadow: 0 0 0 3px #d9472f, 0 0 0 7px var(--ink); z-index: 1; }
+#options button.huff svg { animation: huff 1.6s ease-in-out infinite; transform-origin: 50% 95%; }
+@keyframes huff { 0%, 100% { transform: rotate(0); } 15%, 80% { transform: rotate(var(--away)) scale(.92); } }
+#options [data-name="catglasses"] { --away: -13deg; }
+#options [data-name="jolly"] { --away: 13deg; }
+#options .group button.on { background: #f8cd6b; box-shadow: 0 0 0 5px #d9472f, 0 0 0 10px var(--ink); }
 #options button.on img { transform-origin: 50% 100%; animation: pickdance 1.1s ease-in-out infinite; }
 @keyframes bounce { 0%, 100% { transform: scale(1.06, .94); } 50% { transform: translateY(-7%) scale(.97, 1.03) rotate(2deg); } }
 .turned .gaze { transform: translateX(-98px); }
@@ -137,20 +157,22 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 
 /* Turned sideways: characters in one row */
 @media (orientation: landscape) {
-  #start { gap: 4vh; --singer: min(18vw, 35vh, 270px); --backup: calc(var(--singer) * .7); padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
+  #start { gap: 4vh; --singer: min(18vw, 34vh, 270px); --backup: min(9.6vw, 25vh, 150px); padding-bottom: calc(env(safe-area-inset-bottom) + 6px); }
   #title { width: min(74vw, 108vh, 900px); }
-  #band { grid-template-columns: repeat(8, calc(var(--singer) / 2 + .3vw)); margin-right: min(20vw, 26vh, 150px); }
-  #band div { grid-column: span 2; }
-  #band .extra { margin-bottom: calc(var(--backup) * -.45); }                                             /* they peek out between the others */
-  #band .extra:nth-child(5) { grid-column: 2 / 4; }
-  #band .extra:nth-child(6) { grid-column: 4 / 6; }
-  #band .extra:nth-child(7) { grid-column: 6 / 8; }
+  #band { margin-right: min(20vw, 26vh, 150px); column-gap: 3.5vw; }
+  #band .main { width: auto; flex-wrap: nowrap; gap: .6vw; }
+  #band .left, #band .right { width: auto; flex-wrap: nowrap; margin-bottom: calc(var(--backup) * -.2); }                    /* they peek out between the others */
   #start #play { position: absolute; right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 22px); margin: 0; }
   #start .huge { width: min(16vw, 27vh, 140px); height: min(16vw, 27vh, 140px); padding: min(3vw, 5vh, 25px); }
   .singing #play.huge { width: 78px; height: 78px; padding: 13px; }
   #pick { flex-direction: row; gap: 20px; }
-  #options { width: calc(var(--opt) * 4 + 44px); --opt: min(calc((86vw - 110px) / 4), 42vh, 260px); }
-  #options .extra { width: calc(var(--opt) * .72); height: calc(var(--opt) * .72); }
+  #options {
+    gap: 10px 16px;
+    --mini: min(calc((100vh - 92px) / 3), calc((86vw - 150px - env(safe-area-inset-left) - env(safe-area-inset-right)) / 6), 150px); --opt: calc(var(--mini) * 1.5 + 18px);
+  }
+  #options .main { grid-column: 1; grid-row: 1 / 3; }
+  #options .left, #options .right { grid-column: 2; }
+  #options .right { width: calc(var(--mini) * 3 + 12px); }
   #pick #go { width: min(14vw, 26vh, 140px); height: min(14vw, 26vh, 140px); padding: min(2.6vw, 5vh, 25px); }
   .chooser { padding: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 84px); }
   .cards { --size: min(calc((100vw - 110px - env(safe-area-inset-left) - env(safe-area-inset-right)) / var(--side-cols) - 16px), calc((100vh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / var(--side-rows) - 14px), 300px); gap: 14px 16px; grid-template-columns: repeat(var(--side-cols), var(--size)); }

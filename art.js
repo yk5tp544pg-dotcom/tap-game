@@ -2,7 +2,7 @@
    THE PICTURES.
    The characters are drawn in blob.js, mustache.js,
    sunglasses.js, curly.js, chihuahua.js, goatee.js, and
-   catglasses.js. Everything else is drawn here from simple shapes
+   catglasses.js, and heads.js. Everything else is drawn here from simple shapes
    (SVG) in the same style: thick black outlines and flat, warm colors.
    ============================================================ */
 
@@ -16,16 +16,31 @@ const CHARACTERS = {
   sunglasses: { file: "blob-sunglasses.png", size: [500, 524], edges: [14, 14, 486, 510] },
   mustache:   { file: "blob-mustache.png",   size: [503, 532], edges: [14, 14, 489, 518] },
   chihuahua:  {},                              // drawn in layers only, so there is no picture file
-  /* "extra" characters are smaller on the title and picking screens. They can still do everything. */
-  curly:      { extra: true, file: "blob-curly.png", size: [562, 530], edges: [14, 14, 548, 516] },
-  goatee:     { extra: true },
-  catglasses: { extra: true },
+  /* "extra" characters are smaller on the title and picking screens. They can still do everything.
+     They stand in two groups, "left" and "right", in the order listed here. */
+  curly:      { extra: "left", file: "blob-curly.png", size: [562, 530], edges: [14, 14, 548, 516] },
+  beard:      { extra: "left" },
+  golfer:     { extra: "left" },
+  wavy:       { extra: "left" },
+  stubble:    { extra: "left" },
+  redhead:    { extra: "left" },
+  catglasses: { extra: "right" },
+  jolly:      { extra: "right" },
+  goatee:     { extra: "right" },
 };
-const MAIN_CAST = Object.keys(CHARACTERS).filter(who => !CHARACTERS[who].extra), EXTRAS = Object.keys(CHARACTERS).filter(who => CHARACTERS[who].extra);
+const EVERYONE = Object.keys(CHARACTERS), MAIN_CAST = EVERYONE.filter(who => !CHARACTERS[who].extra), EXTRAS = EVERYONE.filter(who => CHARACTERS[who].extra);
+
+/* These two are always side by side, and always annoyed about it */
+const RIVALS = ["catglasses", "jolly"];
+const rivalOf = who => RIVALS.includes(who) ? RIVALS.find(other => other !== who) : null;
+
+/* The cast in its groups: the main characters, then the extras on the left and on the right */
+const groupedCast = draw => [["main", MAIN_CAST], ...["left", "right"].map(side => [side, EXTRAS.filter(who => CHARACTERS[who].extra === side)])]
+  .map(([group, cast]) => `<div class="group ${group}">${cast.map(draw).join("")}</div>`).join("");
 const TALL = 92;                               // character height in the puzzle scene
 
 /* Blobs drawn in layers can be dressed up (blob.js, mustache.js,
-   sunglasses.js, curly.js, chihuahua.js, goatee.js, catglasses.js, wardrobe.js). A character without a wardrobe
+   sunglasses.js, curly.js, chihuahua.js, goatee.js, catglasses.js, heads.js, wardrobe.js). A character without a wardrobe
    would show as its picture file instead. */
 const canDressUp = name => name in CHARACTER_LAYERS;
 

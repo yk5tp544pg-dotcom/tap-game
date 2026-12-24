@@ -33,8 +33,8 @@ $("title").innerHTML = `<svg viewBox="-22 -92 686 236" role="img" aria-label="Th
 
 /* ---------- The band ---------- */
 
-const BAND = [...MAIN_CAST, ...EXTRAS];
-$("band").innerHTML = BAND.map(who => `<div${EXTRAS.includes(who) ? ' class="extra"' : ""}>${characterPicture(who)}</div>`).join("");
+const BAND = EVERYONE;
+$("band").innerHTML = groupedCast(who => `<div class="singer">${characterPicture(who)}</div>`);
 $("play").innerHTML = SYMBOLS.play;
 
 const BEAT = 60 / 128, SONG_BEATS = 64;                // 64 beats at 128 a minute is 30 seconds
@@ -44,7 +44,7 @@ function startShow() {
   showing = true;
   $("play").innerHTML = SYMBOLS.next;
   $("start").classList.add("singing");
-  const begin = showBegan = performance.now(), letters = [...$("title").querySelectorAll(".letter")], singers = [...$("band").children];
+  const begin = showBegan = performance.now(), letters = [...$("title").querySelectorAll(".letter")], crowd = [...$("band").querySelectorAll(".singer")];
   let lastBeat = -1;
   Sound.startTheme();
   (function frame() {
@@ -52,14 +52,29 @@ function startShow() {
     const beat = (performance.now() - begin) / 1000 / BEAT, bar = Math.floor(beat / 4);
     if (beat > SONG_BEATS + 2) return openPicker();    // the song is over: on to the game
     letters.forEach((el, i) => el.setAttribute("transform", `translate(0,${-13 * Math.max(0, Math.sin(beat * Math.PI - i * .5))})`));
-    singers.forEach((el, i) => { el.style.transform = danceMove(beat, bar, i); });
+    crowd.forEach((el, i) => { el.style.transform = danceMove(beat, bar, i); });
     if (Math.floor(beat) !== lastBeat) {               // new faces on every beat
       lastBeat = Math.floor(beat);
       const dancing = bar >= 8 && bar < 12;
-      singers.forEach((el, i) => { el.querySelector(".layer-face").innerHTML = faceLayer(BAND[i], looks[BAND[i]], dancing || (lastBeat + i) % 2 ? "happy" : "surprised"); });
+      crowd.forEach((el, i) => { el.querySelector(".layer-face").innerHTML = faceLayer(BAND[i], looks[BAND[i]], rivalFace(BAND[i], lastBeat) || (dancing || (lastBeat + i) % 2 ? "happy" : "surprised")); });
     }
     requestAnimationFrame(frame);
   })();
+}
+
+/* The two rivals have to sing side by side. They lean away from each other, and every four beats
+   one of them bumps the other. They take turns. */
+const bumping = (who, beat) => RIVALS[Math.floor(beat / 4) % 2] === who;
+function rivalMove(who, beat, hop) {
+  const toward = who === RIVALS[0] ? 1 : -1, moment = beat % 4;
+  if (moment < 2) return [-7 * toward, -4 * hop, -9 * toward];                                             // leaning away
+  if (bumping(who, beat)) { const push = Math.sin((moment - 2) * Math.PI / 2); return [toward * (30 * push - 7), -6 * push, toward * (22 * push - 9)]; }
+  const shove = Math.max(0, Math.sin((moment - 2.5) * Math.PI / 1.5));
+  return [-toward * (7 + 20 * shove), -14 * shove, -toward * (9 + 20 * shove)];                            // bumped!
+}
+function rivalFace(who, beat) {
+  if (!rivalOf(who) || beat >= 62) return null;
+  return beat % 4 < 2 ? "smirk" : bumping(who, beat) ? "happy" : "surprised";
 }
 
 /* Where each singer is at this moment of the song */
@@ -67,6 +82,7 @@ function danceMove(beat, bar, i) {
   const hop = Math.abs(Math.sin(beat * Math.PI)), sway = Math.sin(beat * Math.PI / 2);
   const at = (x, y, turn, size = 1) => `translate(${x.toFixed(1)}%,${y.toFixed(1)}%) rotate(${turn.toFixed(1)}deg) scale(${size.toFixed(3)})`;
   if (beat >= 62) return at(0, -22 * Math.max(0, Math.sin((beat - 62) * Math.PI / 2)), 0, 1.08);             // ta-da!
+  if (rivalOf(BAND[i])) return at(...rivalMove(BAND[i], beat, hop));
   if (i >= MAIN_CAST.length) return at(5 * sway, -6 * hop, sway * 9);                                      // the backup singers sway together
   if (bar >= 4 && bar < 8) return i === bar - 4 ? at(0, -15 * hop, sway * 10, 1.1) : at(0, -4 * hop, sway * 5, .94);   // each main character gets a turn
   if (bar === 11) return at(0, -12 * Math.sin((beat % 4) * Math.PI / 4), 360 * smooth(Math.min(1, (beat % 4) / 3)));     // spin!
