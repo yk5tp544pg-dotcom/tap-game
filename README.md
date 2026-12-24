@@ -34,7 +34,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
-| `voices.js` | Who has recorded sounds, and what they say at each obstacle |
+| `voices.js` | Who has recorded sounds, and when they say them |
 | `voices/` | The recordings, named like `mustache-heck.mp3` |
 | `game.js` | The rules: tapping, bouncing, right and wrong answers |
 | `manifest.webmanifest`, `icon-180.png`, `icon-512.png` | Home Screen name and icon |

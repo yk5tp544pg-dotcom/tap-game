@@ -65,7 +65,7 @@ CHARACTER_LAYERS.sunglasses = {
 
 /* The shared body with narrower shoulders, so her hair shows beside them */
 const HER_NECK = "M101,284 C152,310 296,310 345,284";
-const HER_TOP = HER_NECK + " C378,312 408,352 424,394 Q434,428 404,434 C350,441 290,447 222,447 C150,447 90,441 40,434 Q12,428 22,394 C38,352 68,312 101,284Z";
+const HER_TOP = HER_NECK + " C376,308 402,336 416,366 C436,410 412,432 366,438 C320,444 274,447 223,447 C172,447 126,444 80,438 C34,432 10,410 30,366 C44,336 70,308 101,284Z";
 
 const curve = y => `M-10,${y} C140,${y + 34} 308,${y + 34} 458,${y}`;
 const stripe = (y, color, width) => pen(curve(y), color, width);
@@ -82,7 +82,7 @@ const petals = (x, y, size = 1) => move([45, 135, 225, 315].map(a => `<ellipse c
 const zigzag = (x, y, color, turn = 0, size = 1) => move(paint("M10,-40 L-18,4 L-2,2 L-16,40 L20,-8 L4,-6 L24,-40Z", color), x, y, turn, size);
 
 /* One side of an open jacket. "both" makes the other side. */
-const JACKET = "M101,284 C136,300 188,328 212,380 V424 C140,422 74,412 26,398 C40,352 68,312 101,284Z";
+const JACKET = "M101,284 C136,300 188,328 212,380 V426 C150,426 104,421 66,412 C28,404 22,388 34,362 C46,334 70,308 101,284Z";
 const eyewear = (dx, dy, frame, lenses, { main, lens, clear }, arm = "", fit = onHer) => fit(arm +
   `<path d="${frame} ${lenses}" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="${lenses}" fill="${lens}" ${clear ? 'fill-opacity=".62"' : ""}/><path d="${frame} ${lenses}" fill="${main}" fill-rule="evenodd"/><path d="${lenses}" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`, dx, dy);
 const glare = (d, dx, dy) => onHer(paint(d, "#fff", 'opacity=".2"'), dx, dy);
@@ -92,12 +92,12 @@ Object.assign(SHAPES, {
 
   shearling: ({ main, trim }) =>
     solid(HER_TOP, "#fbcf6c", { inside: [[300, "#f9532f", 10], [318, "#fff0c9", 9], [334, "#f9532f", 11], [352, "#fb8a0c", 9]].map(s => stripe(...s)).join("") + jeans("#1f5a8c") }) +
-    both(solid(JACKET, main, { inside: pen("M60,330 q14,-10 24,2 M150,404 q16,-10 26,0 M58,376 q10,10 22,2 M160,350 q10,-10 20,2", "#5e3112", 4) }) + daisy(112, 354, 1.05) + fluff(along(11, [104, 294], [174, 316], [208, 380]), 14, trim) + fluff(along(11, [38, 394], [110, 418], [202, 418]), 13, trim)) +
+    both(solid(JACKET, main, { inside: pen("M60,330 q14,-10 24,2 M150,404 q16,-10 26,0 M58,376 q10,10 22,2 M160,350 q10,-10 20,2", "#5e3112", 4) }) + daisy(112, 354, 1.05) + fluff(along(11, [104, 294], [174, 316], [208, 380]), 14, trim) + fluff(along(11, [46, 398], [110, 420], [202, 420]), 13, trim)) +
     solid("M212,386 H236 V430 H212Z", "#3a2a18", { edge: 8 }) + pen("M224,392 V430", "#f3b93a", 12, 'stroke-dasharray="4 5" style="stroke-linecap:butt"') + solid("M216,370 Q224,360 232,370 L236,398 H212Z", "#f3b93a", { edge: 7 }),
 
   cardigan: ({ main, trim }) =>
     solid(HER_TOP, "#262425", { inside: both(petals(122, 306) + petals(154, 322, 1.1) + petals(186, 346)) + petals(224, 332, 1.1) }) +
-    both(solid("M92,296 C126,308 180,330 192,364 L194,414 C130,412 74,402 26,388 C40,350 70,314 92,296Z", main, { edge: 9, inside: pen("M70,330 q14,-12 26,0 t26,2 M52,366 q14,-12 26,0 t26,2 M126,352 q14,-12 26,0 M112,394 q14,-12 26,0 M150,384 q10,-10 22,0", "#4f4c50", 4) }) + pen("M42,410 L48,424 M66,416 L71,432 M92,420 L96,437 M118,423 L121,440 M144,425 L146,441 M170,427 L171,442", trim, 4)) +
+    both(solid("M92,296 C126,308 180,330 192,364 L194,418 C146,417 102,411 64,402 C30,394 22,380 34,356 C46,330 66,310 92,296Z", main, { edge: 9, inside: pen("M70,330 q14,-12 26,0 t26,2 M52,366 q14,-12 26,0 t26,2 M126,352 q14,-12 26,0 M112,394 q14,-12 26,0 M150,384 q10,-10 22,0", "#4f4c50", 4) }) + pen("M42,410 L48,424 M66,416 L71,432 M92,420 L96,437 M118,423 L121,440 M144,425 L146,441 M170,427 L171,442", trim, 4)) +
     both(pen("M224,368 L172,356", INK, 19) + pen("M224,372 C200,376 176,394 184,408 C196,416 214,396 224,376 M224,372 L208,430", INK, 19)) + both(pen("M224,368 L172,356", trim, 9) + pen("M224,372 C200,376 176,394 184,408 C196,416 214,396 224,376 M224,372 L208,430", trim, 9)) + dot(224, 370, 11, trim, 6) + dot(224, 370, 3, INK) + both(dot(168, 355, 7, trim, 6)),
 
   plaintop: ({ main, denim }) => solid(HER_TOP, main, { inside: jeans(denim) + pen("M84,304 C150,336 298,336 362,304", INK, 6) }),
@@ -113,7 +113,7 @@ Object.assign(SHAPES, {
     const holes = y => [...Array(11)].map((_, i) => { const x = 30 + i * 39, t = (x - 224) / 224; return move([0, 60, 120].map(a => pen("M0,-7 V7", trim, 3.5, `transform="rotate(${a})"`)).join(""), x, y + 26 * (1 - t * t)); }).join("");
     const scallops = (y, size, fill, edge) => along(12, [-6, y], [224, y + 54], [454, y]).map(([x, b]) => dot(x, b, size, fill, edge)).join("");
     const tier = y => scallops(y, 22, main, 15) + paint(curve(y) + ` V${y - 70} H-10Z`, main) + scallops(y, 21, main);
-    return fluff(along(12, [40, 424], [224, 446], [408, 424]), 19, main) + solid(HER_TOP, main, { inside: holes(396) + tier(364) + holes(346) + tier(312) + holes(286) + pen(curve(324), INK, 30) + pen(curve(324), main, 20) }) +
+    return fluff(along(12, [62, 422], [224, 448], [386, 422]), 19, main) + solid(HER_TOP, main, { inside: holes(396) + tier(364) + holes(346) + tier(312) + holes(286) + pen(curve(324), INK, 30) + pen(curve(324), main, 20) }) +
       both(solid("M286,366 L262,420 L292,428 L300,372Z", main, { edge: 9 })).replace("translate(448,0)", "translate(600,0)") + both(solid("M296,356 C276,330 244,330 242,350 C240,374 276,380 296,366Z", main, { edge: 9, inside: pen("M284,358 Q268,350 258,354", trim, 5) })).replace("translate(448,0)", "translate(600,0)") + solid("M286,344 H314 V376 H286Z", main, { edge: 9 });
   },
 
@@ -124,7 +124,7 @@ Object.assign(SHAPES, {
   },
 
   vest: ({ main, trim }) =>
-    solid(HER_TOP, "#fff1d2") + both(solid("M101,284 C126,296 154,304 178,310 L188,340 V392 Q184,416 160,414 C110,412 66,404 24,390 C38,350 68,312 101,284Z", main, { inside: pen("M22,378 C66,392 112,400 156,401 Q174,400 176,384 V366", "#fff3dc", 5, 'stroke-dasharray="13 9"') }) + badgeStar(116, 366, 25, trim, 5) +
+    solid(HER_TOP, "#fff1d2") + both(solid("M101,284 C126,296 154,304 178,310 L188,340 V392 Q184,416 160,414 C122,413 92,409 64,402 C30,394 22,380 34,356 C46,330 70,306 101,284Z", main, { inside: pen("M22,378 C66,392 112,400 156,401 Q174,400 176,384 V366", "#fff3dc", 5, 'stroke-dasharray="13 9"') }) + badgeStar(116, 366, 25, trim, 5) +
       fluff(along(5, [92, 306], [130, 338], [172, 324]), 15) + paint("M101,288 C126,300 154,308 184,310 L178,330 C140,336 106,322 84,306Z", "#fff3dc") + [[96, 308], [108, 320], [126, 330], [150, 333], [170, 328]].map(([x, y]) => dot(x, y, 2.5, INK)).join("")) + pen("M101,284 C152,310 296,310 345,284", INK, 11) +
     solid("M160,306 C200,314 248,314 288,306 C270,334 248,344 224,344 C200,344 178,334 160,306Z", trim, { edge: 9 }) + both(solid("M220,350 C186,344 160,366 166,404 C194,400 220,382 224,356Z", trim, { edge: 9 }) + pen("M208,364 Q194,374 190,386", INK, 5)) + dot(224, 348, 13, trim, 8),
 

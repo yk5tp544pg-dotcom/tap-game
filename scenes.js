@@ -7,7 +7,6 @@
        friend  only for rescues: where the friend is stuck
        front   only for rescues: what is drawn over the friend
        tall    true if it needs a bigger window on the puzzle cards
-       sees    what they might say when they walk up (voices.js)
        solve   what happens when the right object is picked
      });
 
@@ -15,9 +14,8 @@
    levels.js. The new objects to choose from are at the top.
    ============================================================ */
 
-function addScene(name, { half, art, friend, front, tall, sees = ["huh"], solve }) {
+function addScene(name, { half, art, friend, front, tall, solve }) {
   OBSTACLES[name] = { half, art, friend, front, tall };
-  SEES[name] = sees;
   SOLVE[name] = solve;
 }
 
@@ -105,7 +103,7 @@ async function shakeDry(who = friend, x = who.x) {
    ============================================================ */
 
 addScene("clown", {
-  half: 50, sees: ["huh", "uhoh"],
+  half: 50,
   art: () => `<g class="kid">
     ${ellipse(-24, -7, 24, 9, RED) + ellipse(24, -7, 24, 9, RED)}
     ${shape("M-32,-14 C-40,-44 -24,-62 0,-62 C24,-62 40,-44 32,-14 Q0,-4 -32,-14Z", BUTTER)}${[[-19, -28, CORAL], [18, -40, TEAL], [2, -22, BLUE], [-10, -46, TEAL], [22, -20, CORAL]].map(([x, y, c]) => circle(x, y, 5, c, FLAT)).join("")}
@@ -134,7 +132,7 @@ addScene("clown", {
 });
 
 addScene("alien", {
-  half: 46, tall: true, sees: ["heck", "huh"],
+  half: 46, tall: true,
   art: () => `<g class="kid">
     ${tube("M-9,-20 V-3 H-15 M9,-20 V-3 H15", ALIEN_GREEN, 7, 6)}${shape("M-18,-52 Q-24,-16 0,-14 Q24,-16 18,-52Z", TEAL)}${circle(0, -34, 6, BUTTER, 'stroke-width="2.5"')}
     ${tube("M-17,-46 Q-30,-38 -26,-24", ALIEN_GREEN, 6, 6)}
@@ -163,7 +161,7 @@ addScene("alien", {
 });
 
 addScene("pirate", {
-  half: 54, sees: ["heck", "uhoh"],
+  half: 54,
   art: () => `<g class="kid">
     ${box(-22, -18, 17, 17, NAVY, 4) + tube("M14,-18 V-3", TAN, 7, 6)}
     ${shape("M-31,-16 Q-38,-62 0,-64 Q38,-62 31,-16Z", RED)}${shape("M-13,-62 H13 L16,-17 H-16Z", WHITE)}${line("M-14,-50 H14 M-15,-38 H15 M-15,-26 H15", BLUE, 5)}${box(-32, -26, 64, 9, BROWN, 2) + box(-7, -28, 14, 13, BUTTER, 2)}
@@ -204,7 +202,7 @@ addScene("pirate", {
 
 const HORNS = shape("M-30,-104 Q-46,-112 -42,-130 Q-30,-124 -18,-112Z", CREAM) + shape("M30,-104 Q46,-112 42,-130 Q30,-124 18,-112Z", CREAM);
 addScene("monster", {
-  half: 66, sees: ["heck", "uhoh"],
+  half: 66,
   art: () => `<g class="kid">
     <g class="up">${ellipse(-20, -7, 19, 9, FUZZ) + ellipse(20, -7, 19, 9, FUZZ)}
       ${HORNS}${shape("M-46,-12 L-52,-24 L-46,-32 L-54,-46 L-46,-54 L-50,-70 L-42,-76 Q-42,-118 0,-118 Q42,-118 42,-76 L50,-70 L46,-54 L54,-46 L46,-32 L52,-24 L46,-12 Q0,-2 -46,-12Z", FUZZ)}${ellipse(0, -34, 28, 23, "#c4b3e0", FLAT)}
@@ -248,7 +246,7 @@ addScene("monster", {
 
 const tubDuck = `<g transform="scale(.34)">${ITEMS.duck}</g>`;
 addScene("toilet", {
-  half: 66, sees: ["heck", "uhoh"],
+  half: 66,
   art: () => `<g class="kid">
     <g class="flood">${shape("M-70,2 Q-72,-10 -48,-10 Q-20,-15 4,-11 Q36,-15 50,-9 Q74,-8 68,3 Q30,11 0,8 Q-44,11 -70,2Z", WATER)}</g>
     ${box(-36, -122, 72, 46, WHITE, 8)}${box(-41, -130, 82, 13, WHITE, 5)}${tube("M-26,-108 H-14", STEELY, 4, 5)}
@@ -289,7 +287,7 @@ addScene("toilet", {
 
 const eggAt = (x, y) => `<g transform="translate(${x},${y})">${shape("M0,0 C-15,0 -17,-14 -13,-24 C-9,-35 9,-35 13,-24 C17,-14 15,0 0,0Z", WHITE)}${circle(-4, -20, 2.5, TAN, FLAT) + circle(5, -12, 2.5, TAN, FLAT) + circle(5, -25, 2, TAN, FLAT)}</g>`;
 addScene("hen", {
-  half: 52, sees: ["huh", "uhoh"],
+  half: 52,
   art: () => `
     <g class="mama"><g class="sad">${chickenArt("worried")}</g><g class="glad" visibility="hidden">${chickenArt()}</g></g>
     <g class="nestspot"></g>
@@ -339,7 +337,7 @@ addScene("hen", {
 });
 
 addScene("sink", {
-  half: 64, sees: ["huh", "uhoh"],
+  half: 64,
   art: () => `<g class="kid">
     ${shape("M-14,-38 H14 L20,-2 H-20Z", WHITE)}${tube("M44,-84 V-116 Q44,-132 28,-132 Q14,-132 14,-120", STEELY, 9, 7)}${tube("M36,-96 H54", STEELY, 6, 6)}
     ${ellipse(0, -84, 64, 14, WHITE)}${ellipse(0, -83, 54, 10, WATER, 'stroke-width="3"')}
@@ -391,7 +389,7 @@ addScene("sink", {
 const BALLOONS = [[-46, -112, CORAL], [-17, -138, BUTTER], [17, -136, TEAL], [47, -110, BLUE]];
 const HANG = -52;
 addScene("balloons", {
-  half: 52, friend: [0, HANG], tall: true, sees: ["huh", "heck"],
+  half: 52, friend: [0, HANG], tall: true,
   art: () => `<g class="bunch" transform="translate(0,${HANG})">${BALLOONS.map(([x, y, c], i) => `<g class="b${i}">${line(`M0,-36 Q${x * .9},-62 ${x},${y + 22}`, INK, 3)}${shape(`M${x - 5},${y + 26} L${x + 5},${y + 26} L${x},${y + 17}Z`, c, 'stroke-width="3"')}${ellipse(x, y, 17, 21, c)}${line(`M${x - 8},${y - 4} Q${x - 8},${y - 12} ${x - 2},${y - 14}`, WHITE, 3.5)}</g>`).join("")}</g>`,
   front: () => `<g class="knot" transform="translate(0,${HANG})">${line("M-31,-40 Q0,-26 31,-38 M-34,-26 Q0,-16 34,-30 M-30,-30 Q4,-44 31,-26", INK, 3)}${circle(0, -33, 4.5, INK, FLAT)}</g>`,
   async solve(prop) {
@@ -420,7 +418,7 @@ addScene("balloons", {
 /* The sea spreads out toward us, all the way down the screen */
 const seaShore = "C100,34 170,44 280,62 C420,84 600,96 1500,110 V2000 H-1500 V110 C-600,96 -420,84 -280,62 C-170,44 -100,34 -84,14Z";
 addScene("ocean", {
-  half: 78, friend: [0, 30], sees: ["heck", "uhoh"],
+  half: 78, friend: [0, 30],
   art: () => `<g class="sea">${ellipse(0, 26, 82, 40, WATER)}</g>`,
   front: () => `<g class="sea"><g class="ripple">${shape("M-84,14 Q-74,2 -62,10 Q-50,20 -38,10 Q-26,0 -14,10 Q-2,20 10,10 Q22,0 34,10 Q46,20 58,10 Q72,0 84,14 " + seaShore, WATER)}</g>${line("M-52,34 q8,-8 16,0 q8,8 16,0 M14,42 q8,-8 16,0 q8,8 16,0 M-18,56 q8,-8 16,0" + [[-150, 84], [120, 96], [-60, 112], [40, 140], [-130, 158], [150, 176], [-20, 196], [90, 226], [-120, 240], [0, 270]].map(([x, y]) => ` M${x},${y} q8,-8 16,0 q8,8 16,0`).join(""), WHITE, 3.5)}
     <g transform="translate(52,30) scale(.8)"><g class="hover">${shape("M-14,0 Q0,-13 15,0 Q0,13 -14,0Z M13,0 L25,-9 V9Z", CORAL, 'stroke-width="3"')}${circle(-6, -2, 2.4, INK, FLAT)}</g></g></g>`,
@@ -462,7 +460,7 @@ addScene("ocean", {
 
 const beamShape = "M-26,-150 H26 L56,2 H-56Z";
 addScene("ufo", {
-  half: 60, friend: [0, -34], tall: true, sees: ["heck", "uhoh"],
+  half: 60, friend: [0, -34], tall: true,
   art: () => `<g class="beam">${shape(beamShape, "#d8f0a8", 'fill-opacity=".75" stroke-width="2.5"')}<g class="rays">${[0, 1, 2, 3].map(i => `<g class="ray" style="animation-delay:-${i * .4}s">${line("M-46,-4 Q0,8 46,-4", WHITE, 5)}</g>`).join("")}</g></g>`,
   front: () => `<g class="ship" transform="translate(0,-160)">${saucerArt(smallAlien)}</g>`,
   async solve(prop) {

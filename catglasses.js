@@ -42,7 +42,7 @@ const nanaHair = () => onNana(
   bigShape("M775,322 C850,335 890,390 925,460 C975,535 1040,542 1088,548 C1050,572 1005,582 965,572 C1005,612 1062,622 1074,668 C1012,650 950,625 922,575 C882,505 850,420 775,322Z", SILVER, pen("M830,360 C890,410 920,520 1000,555 M900,520 C930,570 980,610 1040,635", "#8b7f7c", 10), 12));
 
 CHARACTER_LAYERS.catglasses = {
-  skin: "#ea4a5c", hair: nanaHair, hairBehindClothes: true, size: .99, plump: 1.14,
+  skin: "#ea4a5c", hair: nanaHair, hairBehindClothes: true, size: 1, plump: 1.18, headSize: [1.24, 1],
   body: c => onNana(bigShape(NANA_TOP, c.skin)),
   feet: () => nanaShoes("#fff6e6", "#fff6e6"),
   faces: NANA_FACES, fitFace: onNana,
@@ -51,7 +51,7 @@ CHARACTER_LAYERS.catglasses = {
 
 /* ---------- Her clothes ---------- */
 
-const NANA_BASE = "C1090,960 1200,1120 1242,1240 C1272,1360 1200,1440 1080,1480 C900,1520 800,1530 680,1530 C560,1530 456,1520 276,1480 C156,1440 84,1360 114,1240 C156,1120 266,960 350,868";
+const NANA_BASE = "C1150,930 1248,1070 1276,1220 C1300,1370 1226,1452 1090,1488 C960,1518 820,1532 678,1532 C536,1532 396,1518 266,1488 C130,1452 56,1370 80,1220 C108,1070 206,930 350,868";
 const NANA_COLLAR = "M350,868 C430,955 560,990 680,990 C800,990 920,955 1006,868", NANA_TOP = NANA_COLLAR + NANA_BASE + "Z";
 const NANA_VEE = "M350,868 C450,940 590,1000 680,1120 C770,1000 910,940 1006,868", NANA_V = NANA_VEE + NANA_BASE + "Z";
 const belly = y => `M40,${y - 110} C300,${y + 30} 1056,${y + 30} 1316,${y - 110}`;                       // a line that wraps around her belly

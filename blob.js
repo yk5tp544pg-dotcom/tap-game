@@ -137,7 +137,9 @@ function blobArt(character, look, face = "smirk") {
   const plump = art => c.plump ? `<g transform="translate(${224 * (1 - c.plump)},0) scale(${c.plump},1)">${art}</g>` : art;      // a wider body, with the same head
   const back = (hat && BEHIND_HAIR[hat.shape] ? BEHIND_HAIR[hat.shape](hat) : "") + (tuckedBehind ? drawItem(hairdo) : "");
   /* "head" is a round head with a jaw. It sits a little higher than the body, with everything on it. */
-  const up = art => c.head ? `<g transform="translate(0,${-(c.headLift ?? HEAD_LIFT)})">${art}</g>` : art;
+  /* "headSize" makes a head wider and taller, with everything on it. It grows from the chin. */
+  const grown = art => c.headSize ? `<g transform="translate(${224 * (1 - c.headSize[0])},${290 * (1 - c.headSize[1])}) scale(${c.headSize})">${art}</g>` : art;
+  const up = art => c.headSize ? grown(art) : c.head ? `<g transform="translate(0,${-(c.headLift ?? HEAD_LIFT)})">${art}</g>` : art;
   const clothes = layer("outfit", plump(drawItem(outfit, c.skin))), faceArt = layer("face", faceLayer(character, look, face)), hairArt = layer("hair", hair);
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
   const size = c.size || 1;                                   // grows from the feet up
@@ -145,7 +147,7 @@ function blobArt(character, look, face = "smirk") {
     layer("shoes", plump(!shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
     layer("body", up(back) + (c.head ? solid(TORSO, c.skin) : plump((c.body || bodyArt)(c)))) +
     (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(FACE_PAINT[outfit.shape] ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
-     c.hairBehindClothes ? hairArt + faceArt + clothes : clothes + faceArt + hairArt) +
+     c.hairBehindClothes ? grown(hairArt + faceArt) + clothes : clothes + faceArt + hairArt) +
     up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
     layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? layer("front", c.front()) : "") + (slippers ? layer("shoes", drawItem(shoes)) : "") + "</g>";
 }

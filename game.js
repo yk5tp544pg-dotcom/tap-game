@@ -884,7 +884,7 @@ async function playPart(number) {
   await blob.hopTo(OBSTACLE_X - info.half - 50);
   blob.mood("worried");
   blob.face("surprised");
-  const reaction = speak(character, pick(SEES[level.obstacle] || ["huh"]));       // voices.js
+  const reaction = sayFirstLook(character);       // voices.js
   if (info.friend) speak(friend.who, "uhoh", reaction + .15);             // "over here!"
   await wait(Math.max(.5, reaction));
   blob.face("smirk");

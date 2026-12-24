@@ -36,7 +36,7 @@ const crumbs = (x, y = -25) => burst(x, y, 8, [TAN, CREAM, CORAL], { fast: 70, s
 async function chewUp(bite) {
   blob.mood("chew");
   Sound.play(bite);
-  speak(character, "yum", .4);
+  say(character, "yum", .3);
   crumbs(blob.x);
   await blob.squish(.75);
 }
@@ -76,7 +76,7 @@ const EATS = {
     }
     treat.gone();
     Sound.play(bite);
-    speak(character, "yum", .1);
+    say(character, "yum", .1);
     await blob.squish(.4);
   },
 
@@ -127,7 +127,8 @@ const EATS = {
     treat.gone();
     blob.mood("chew");
     Sound.play(bite);
-    await animate(.9, t => { blob.wide = 1 + .3 * smooth(t); blob.tall = 1 + .08 * smooth(t); blob.draw(); });
+    say(character, "yum", .1);
+    await animate(1.1, t => { blob.wide = 1 + .3 * smooth(t); blob.tall = 1 + .08 * smooth(t); blob.draw(); });
     blob.mood("wow");
     Sound.play("burp");
     burst(blob.x + 30, -48, 6, [MINT, WHITE], { fast: 60, fall: -90, seconds: 1, size: 8 });
@@ -156,7 +157,7 @@ async function shareTreat(name) {
   bite.remove();
   friend.mood("chew");
   Sound.play(biteSound(name));
-  speak(friend.who, "yum", .3);
+  say(friend.who, "yum", .3);
   crumbs(friend.x);
   await friend.squish(.7);
 }
