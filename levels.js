@@ -8,7 +8,7 @@
    A theme:
      name      only for us, it never shows
      places    the backgrounds, taking turns through the level (they are in theme.js):
-               meadow  canyon  garden  dusk  night  snow  beach
+               meadow  canyon  garden  dusk  night  snow  beach  oddroom  oddhall
      outfits   leave it empty for now, and each level wins the next outfit in wardrobe.js.
                To pick one to match the theme, write who and its name: { shaggy: "space" }
      puzzles   five of them, in order. Each one has:
@@ -20,7 +20,7 @@
                objects that don't work: ["campfire", "sock", "banana"]
        places  only if this puzzle needs its own backgrounds, one for each thing in the way
 
-   The last thing in the last puzzle is always a rescue: tree  mud  ice  cage  balloons  ocean  ufo
+   The last thing in the last puzzle is always a rescue: tree  mud  ice  cage  balloons  ocean  ufo  couch
 
    The game decides where each button goes, so the order of the objects doesn't matter.
    Too many objects? The extra ones are left out. Too few? It adds safe ones by itself.
@@ -77,6 +77,11 @@ const ANSWERS = {
   toilet:   { answer: "plunger",    maybe: "broom bucket rope duck soap tissue boat umbrella nest lifering" },
   hen:      { answer: "nest",       maybe: "pillow bucket teddy sock carrot pizzabox tissue chest" },
   sink:     { answer: "pizzabox",   maybe: "plunger umbrella broom bucket soap duck tissue boat nest banana carrot flashlight" },
+  foot:     { answer: "sock",       maybe: "soap bucket pillow scissors bottle umbrella boat" },
+  door:     { answer: "key",        maybe: "bridge ladder rocket scissors digger rope balloon saucer remote" },
+  plant:    { answer: "bucket",     maybe: "bottle umbrella sun scissors digger bone pizzabox banana carrot teddy" },
+  skeleton: { answer: "bone",       maybe: "sock pillow broom teddy nose" },
+  tv:       { answer: "remote",     maybe: "battery key pillow flashlight bucket clock scissors rocket saucer" },
   /* rescues */
   tree:     { answer: "ladder",     maybe: "rope balloon rocket umbrella saucer bridge digger scissors pillow broom" },
   mud:      { answer: "rope",       maybe: "ladder lifering bridge digger soap bucket boat broom balloon umbrella rocket plunger" },
@@ -85,6 +90,7 @@ const ANSWERS = {
   balloons: { answer: "scissors",   maybe: "pillow ladder rope digger umbrella rocket" },
   ocean:    { answer: "lifering",   maybe: "boat rope bridge duck balloon ladder saucer rocket bucket umbrella", place: "beach" },
   ufo:      { answer: "remote",     maybe: "ladder rope rocket saucer balloon battery scissors umbrella key" },
+  couch:    { answer: "pizzabox",   maybe: "banana carrot bone teddy pillow bottle broom rope scissors trumpet clock balloon flashlight flower soap plunger" },
 };
 
 const THEMES = [
@@ -98,14 +104,14 @@ const THEMES = [
       { snack: "grapes",     path: [["bear", "scissors", "soap", "pillow"], ["tree", "bucket", "sock"]] },
     ] },
 
-  /* Around the House: everyday disasters */
-  { name: "house", places: ["garden", "dusk"], outfits: {},
+  /* The Strange House: stripes, slime, and crooked doors (oddhouse.js) */
+  { name: "oddhouse", places: ["oddroom", "oddhall"], outfits: {},
     puzzles: [
-      { snack: "cookie",     path: [["toilet", "teddy", "flashlight"]] },
-      { snack: "pancakes",   path: [["baby", "wheel", "key"], ["wall", "boat", "tissue"]] },
-      { snack: "cheese",     path: [["dog", "umbrella", "nose"], ["car", "broom", "flower"]] },
-      { snack: "pizza",      path: [["gate", "bone", "trumpet"], ["sink", "remote", "digger"], ["robot", "flower", "bridge", "broom"]] },
-      { snack: "cake",       path: [["monster", "plunger", "digger", "saucer"], ["balloons", "sun", "lifering"]] },
+      { snack: "donut",      path: [["foot", "duck", "wheel"]] },
+      { snack: "grapes",     path: [["door", "banana", "tissue"], ["sink", "clock", "bone"]] },
+      { snack: "cheese",     path: [["skeleton", "flower", "bucket"], ["toilet", "teddy", "trumpet"]] },
+      { snack: "lollipop",   path: [["clown", "ladder", "battery"], ["plant", "clock", "wheel"], ["tv", "duck", "boat", "nest"]] },
+      { snack: "cake",       path: [["monster", "plunger", "key", "carrot"], ["couch", "wheel", "umbrella"]] },
     ] },
 
   /* Beach Day: sand, water, and seaside visitors */

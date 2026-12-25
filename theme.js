@@ -91,7 +91,8 @@ const deeper = (color, amount = .16) => "#" + [1, 3, 5].map(i => Math.round(pars
 
 /* ---------- Backgrounds: pages from one picture book ----------
    sky, rays = the sky and its soft sunbeams.  far, near = the hills.  light = the sun or moon.
-   shape = "mesas" or "sea" instead of round hills */
+   shape = "mesas" or "sea" instead of round hills, or "room" for a crooked room indoors: far and near are the
+           panels along the wall, ground and tile are the floor, and curtain is the two colors of its stripes */
 const PLACES = {
   meadow: { sky: "#DFEBE1", rays: "#E9F1E6", far: "#C2D3A3", near: "#A4BC82", ground: "#8A9F5E", light: BUTTER },                       // a fresh morning
   canyon: { sky: "#FAE4C8", rays: "#FCECD6", far: "#EDBE94", near: "#DF9C76", ground: "#CB7D55", light: BRAND.grapefruit, shape: "mesas" },   // hot red rock
@@ -100,6 +101,8 @@ const PLACES = {
   night:  { sky: "#7188AB", rays: "#788FB1", far: "#5B7196", near: "#4F6588", ground: "#435878", light: BUTTER, moon: true },
   snow:   { sky: "#D5E4EA", rays: "#DFEBEF", far: "#B4CCD9", near: "#F8F6EF", ground: "#D0DFE3", light: BUTTER },
   beach:  { sky: "#FBE6D0", rays: "#FDEEDD", far: "#8DB9C9", near: "#6FA3BE", ground: BRAND.shortbread, light: BRAND.grapefruit, shape: "sea" },
+  oddroom: { sky: "#D3E0A8", rays: "#DCE7B8", far: "#A893BF", near: "#9680B0", ground: "#6F6084", tile: "#85769A", light: BUTTER, shape: "room", curtain: ["#4A4256", "#EFE7DA"] },      // slimy green
+  oddhall: { sky: "#CDBEDB", rays: "#D6C9E2", far: "#A9BF72", near: "#98AF62", ground: "#5F6B52", tile: "#77855F", light: BUTTER, shape: "room", curtain: ["#4A4256", "#EFE7DA"] },      // pale purple
 };
 
 /* ---------- Give the colors to the screens ---------- */
