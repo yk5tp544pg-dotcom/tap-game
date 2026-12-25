@@ -350,7 +350,7 @@ function cue(actor, more = {}) {
     hold(seconds) { return this.go(seconds, () => {}); },
     face(name) {
       if (!scene.live || mine !== run) return;
-      if (actor.rolls) name = name.replace(/[LR]$/, side => FLIPPED[side]);          // he is drawn facing the other way
+      if (actor.turned) name = name.replace(/[LR]$/, side => FLIPPED[side]);          // he is drawn facing the other way
       const face = el.querySelector(".layer-face");
       if (face) face.innerHTML = faceLayer(who, looks[who], name);
       if (name in EXPRESSIONS && hidesEyes(who, looks[who])) el.querySelector(".layer-glasses").setAttribute("transform", "translate(0,34)");       // a look over the top of the glasses

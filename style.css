@@ -90,20 +90,16 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 #options button { width: var(--opt); height: var(--opt); padding: calc(var(--opt) * .04); border-radius: 28px; }
 #options .left button, #options .right button { width: var(--mini); height: var(--mini); padding: 3px; border-width: 4px; border-radius: 18px; box-shadow: 0 4px 0 var(--ink); }
 #options .group.left button.on, #options .group.right button.on { box-shadow: 0 0 0 3px var(--ring), 0 0 0 7px var(--ink); z-index: 1; }
-/* The card never moves, only the character drawn on it does. The drawing is see-through around them, and it may reach
-   past its own edges, up to the rounded inside of the card but never onto the dark outline. --room is the card's
-   padding, and --inside is how round the outline is on the inside (its corner minus its thickness). */
-#options button { --room: calc(var(--opt) * .04); --inside: 23px; }
-#options .left button, #options .right button { --room: 3px; --inside: 14px; }
-#options button svg { display: block; overflow: visible; clip-path: inset(calc(var(--room) * -1) round var(--inside)); }
-/* The outline is drawn once more on top of everything, so nothing can ever cover it */
+/* Each card is three layers, and only the middle one ever changes:
+     1. the button itself: its color, outline, and shadow
+     2. .actor: the character, see-through all around. "will-change" gives it a sheet of its own to be drawn on. Without that,
+        every step a character takes makes the phone paint a square piece of the whole card again, corners and all
+     3. .frame: the dark outline once more, on a sheet above the character */
 #options button { position: relative; }
-#options button::after { content: ""; position: absolute; inset: -5px; border: 5px solid var(--ink); border-radius: 28px; pointer-events: none; }
-#options .left button::after, #options .right button::after { inset: -4px; border-width: 4px; border-radius: 18px; }
-#options button.huff svg > g { animation: huff 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 97%; }
-@keyframes huff { 0%, 100% { transform: rotate(0); } 15%, 80% { transform: rotate(var(--away)) scale(.92); } }
-#options [data-name="catglasses"] { --away: -13deg; }
-#options [data-name="jolly"] { --away: 13deg; }
+#options .actor { display: block; width: 100%; height: 100%; will-change: transform; pointer-events: none; }
+#options .actor svg { display: block; overflow: visible; }
+#options .frame { position: absolute; inset: -5px; border: 5px solid var(--ink); border-radius: 28px; will-change: transform; pointer-events: none; }
+#options .left .frame, #options .right .frame { inset: -4px; border-width: 4px; border-radius: 18px; }
 #options .group button.on { background: var(--shortbread); box-shadow: 0 0 0 5px var(--ring), 0 0 0 10px var(--ink); }
 #options button.on img { transform-origin: 50% 100%; animation: pickdance 1.1s ease-in-out infinite; }
 @keyframes bounce { 0%, 100% { transform: scale(1.06, .94); } 50% { transform: translateY(-7%) scale(.97, 1.03) rotate(2deg); } }
@@ -172,6 +168,13 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 }
 #tray button:nth-child(2) { animation-delay: .12s; }
 #tray button:nth-child(3) { animation-delay: .24s; }
+#tray button:nth-child(4) { animation-delay: .36s; }
+/* Four choices: two rows of two, and just as big (a little smaller only if the screen is very short) */
+#tray.four {
+  display: grid; grid-template-columns: repeat(2, var(--card)); gap: 14px 5vw;
+  --card: min(29vw, max(30vh, 92px), 170px, max(23vh, 80px));
+  min-height: calc(var(--card) * 2 + 36px + env(safe-area-inset-bottom));
+}
 #tray button svg { transition: opacity .15s; }
 #tray button.used svg { opacity: 0; }
 #tray button.hint { background: var(--shortbread); box-shadow: 0 0 0 5px var(--ring), 0 0 0 10px var(--ink); animation: hint .8s ease-in-out infinite; }
@@ -219,6 +222,11 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
     --card: min(calc((100vh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 3), 170px);
     min-width: calc(var(--card) + 30px + env(safe-area-inset-right));
     padding: calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) 14px;
+  }
+  #tray.four {
+    grid-template-columns: repeat(2, var(--card)); align-content: center; gap: 18px 14px;
+    --card: min(calc((100vh - 62px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 3), 170px);
+    min-height: 0; min-width: calc(var(--card) * 2 + 44px + env(safe-area-inset-right));
   }
   #map { right: auto; left: calc(env(safe-area-inset-left) + 10px); top: calc(env(safe-area-inset-top) + 82px); }
 }

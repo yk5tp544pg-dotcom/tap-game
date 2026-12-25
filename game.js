@@ -57,7 +57,7 @@ function openPicker() {
   cards = {};
   greeted = null;
   for (const name of PICK_ORDER) {
-    const b = addButton($("options").querySelector("." + (CHARACTERS[name].extra || (CHARACTERS[name].star ? "stars" : "second"))), name, characterPicture(name), () => {
+    const b = addButton($("options").querySelector("." + (CHARACTERS[name].extra || (CHARACTERS[name].star ? "stars" : "second"))), name, `<span class="actor">${characterPicture(name)}</span><span class="frame"></span>`, () => {
       character = name;
       saveCharacter();
       Sound.play("boing");
@@ -65,7 +65,7 @@ function openPicker() {
       markPicked();
       const before = cards[greeted];
       greeted = name;
-      startCameos(CALM.least);                             // hush, everyone: someone was picked (cameos.js)
+      startCameos(rivalOf(name));                          // hush, everyone: someone was picked (cameos.js)
       before?.rest();
       cards[name].rest();
     });
@@ -75,11 +75,10 @@ function openPicker() {
   startCameos();
 }
 
-/* The chosen one gets a bright card and dances. If that one has a rival, the rival turns away in a huff. */
+/* The chosen one gets a bright card. If that one has a rival, the rival turns away in a huff (cameos.js). */
 function markPicked() {
   for (const b of $("options").querySelectorAll("button")) {
     b.classList.toggle("on", b.dataset.name === character);
-    b.classList.toggle("huff", b.dataset.name === rivalOf(character));
   }
 }
 
@@ -156,14 +155,15 @@ const blob = {
   x: 0, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0,
   start(x = view.left - 60, y = 0) {
     Object.assign(this, { x, y, wide: 1, tall: 1, tilt: 0, flip: 0 });
-    $(this.el).innerHTML = `<g>${this.rolls ? `<g class="turned" transform="scale(-1,1)">${characterArt(this.who)}</g>` : characterArt(this.who)}</g>`;      // the chair faces forward
+    $(this.el).innerHTML = `<g>${this.turned ? `<g class="turned" transform="scale(-1,1)">${characterArt(this.who)}</g>` : characterArt(this.who)}</g>`;      // the chair faces forward
     this.draw();
   },
   draw() {
     $(this.el).firstChild.setAttribute("transform", `translate(${this.x},${this.y}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-this.height / 2}) scale(${this.wide},${this.tall})`);
-    if (this.rolls) $(this.el).querySelector(".rim").setAttribute("transform", `rotate(${this.x * -3.4})`);      // his wheels turn as he goes
+    if (this.rolls) $(this.el).querySelector(".rim").setAttribute("transform", `rotate(${this.x * (this.turned ? -3.4 : 3.4)})`);      // his wheels turn as he goes
   },
   get rolls() { return CHARACTER_LAYERS[this.who].rolls; },
+  get turned() { return this.rolls; },                  // he is drawn facing left, so he is turned around to go right
   /* Each mood is a little looping movement in style.css */
   mood(name) {
     $(this.el).querySelector(".act").setAttribute("class", "act " + name);
@@ -172,9 +172,9 @@ const blob = {
   /* The layered blob also changes his face. The pictures can't, so they skip this. */
   face(name) { if (canDressUp(this.who)) $(this.el).querySelector(".layer-face").innerHTML = faceLayer(this.who, looks[this.who], name); },
   /* A straight face, looking left (-1), right (1), or at the player (0) */
-  look(way) { this.face(["stareL", "stare", "stareR"][(this.rolls ? -way : way) + 1]); },
+  look(way) { this.face(["stareL", "stare", "stareR"][(this.turned ? -way : way) + 1]); },
   /* Stuck, and looking back at whoever is coming to help */
-  pleading() { this.face(this.rolls ? "peekR" : "peekL"); },
+  pleading() { this.face(this.turned ? "peekR" : "peekL"); },
   /* Extra room above his head, so things land on top of a hat */
   get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(looks[this.who]) + this.height - 100 : 0; },
   /* How tall this one is, and where the waist and mouth are, so ropes and food go in the right place */
@@ -228,9 +228,11 @@ function addEffect(art) {
 /* An object that has been picked: it can move, turn, and grow */
 function makeProp(name, button) {
   const r = button.getBoundingClientRect(), scale = (view.right - view.left) / $("game").clientWidth;
+  return newProp(name, view.left + (r.left + r.width / 2) * scale, view.top + (r.top + r.height / 2) * scale, r.width * scale / 112);
+}
+function newProp(name, x, y, size) {
   const prop = {
-    x: view.left + (r.left + r.width / 2) * scale, y: view.top + (r.top + r.height / 2) * scale,
-    size: r.width * scale / 112, turn: 0, el: addEffect(itemArt(name)),
+    x, y, size, turn: 0, el: addEffect(itemArt(name)),
     draw() { this.el.setAttribute("transform", `translate(${this.x},${this.y}) rotate(${this.turn}) scale(${this.size})`); },
     move(to, seconds = .5, jump = 0) {
       const from = { x: this.x, y: this.y, size: this.size, turn: this.turn };
@@ -881,13 +883,15 @@ let levelNumber = 0, partNow = "", misses = 0, busy = true;
 
 const playLevel = number => { levelNumber = number; return playPart(0); };
 
-/* Some puzzles have one part. Longer ones have signs pointing on to the treat. */
+/* Every level's first puzzle has one part. Longer ones have signs pointing on to the treat. */
 async function playPart(number) {
   misses = 0;
   busy = true;
   const parts = partsOf(LEVELS[levelNumber]), level = { ...parts[number], more: number + 1 < parts.length ? number + 1 : 0 };
   const info = obstacleInfo(level.obstacle);
-  setScene(level.place);
+  level.helper = level.canCall && !info.friend ? whoCanHelp(levelNumber) : null;       // helpers.js. Never when a friend is stuck
+  const others = level.helper ? [...level.wrong, level.helper] : level.wrong;
+  setScene(level.place, others.length + 1);
   partNow = level.obstacle;
   $("obstacle").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.art()}</g>`;
   $("front").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.front()}</g>`;
@@ -907,25 +911,22 @@ async function playPart(number) {
   if (info.friend) speak(friend.who, "uhoh", reaction + .15);             // "over here!"
   await Promise.all([wait(reaction), perform(blob, wonder)]);             // what's this? (acting.js)
 
-  const names = [level.answer, ...level.wrong];
-  for (let i = names.length - 1; i > 0; i--) {        // shuffle
-    const j = Math.floor(Math.random() * (i + 1));
-    [names[i], names[j]] = [names[j], names[i]];
-  }
-  for (const name of names) {
-    const b = addButton($("tray"), name, itemPicture(name), () => choose(level, name, b));
+  /* They stay where they are until the puzzle is solved */
+  for (const name of arrange(level.answer, others)) {
+    const b = addButton($("tray"), name, name === level.helper ? homePicture(name) : itemPicture(name), () => choose(level, name, b));
   }
   busy = false;
   startIdling();                                      // acting.js
 }
 
 /* Clear everything and paint a fresh background */
-function setScene(place) {
+function setScene(place, choices = 3) {
   justWon = false;
   show("game");
   $("tray").innerHTML = $("after").innerHTML = $("steps").innerHTML = "";
+  $("tray").classList.toggle("four", choices === 4);
   friend.here = false;
-  for (const id of ["obstacle", "snack", "friend", "front", "effects"]) $(id).innerHTML = "";
+  for (const id of ["obstacle", "snack", "friend", "front", "helper", "effects"]) $(id).innerHTML = "";
   $("background").innerHTML = backgroundArt(place);
   $("home").innerHTML = homePicture(character);
   fitScene();
@@ -937,22 +938,9 @@ async function choose(level, name, button) {
   stopIdling();
   Sound.play("tap");
   button.classList.add("used");
+  if (name === level.helper) return callOver(level, button);         // helpers.js
   const prop = makeProp(name, button);
-
-  if (name === level.answer) {
-    $("tray").innerHTML = "";
-    if (!level.more) markSolved(levelNumber);
-    blob.mood("wow");
-    await (SOLVE[level.obstacle] || SOLVE.other)(prop);
-    friend.stuck = false;
-    blob.mood("happy");
-    await wait(.2);
-    await celebrateRight();
-    if (level.obstacle === "campfire") await blob.hopTo(OBSTACLE_X + 74, true);   // hops over the logs
-    if (!level.more) return celebrate(level);
-    await blob.hopTo(view.right + 60);                // follow the sign to the next part
-    return playPart(level.more);
-  }
+  if (name === level.answer) return solved(level, prop);
 
   /* Wrong: be silly, then put the object back and try again */
   const reaction = pickReaction(name);                // reactions.js
@@ -960,6 +948,27 @@ async function choose(level, name, button) {
   if (reaction.after !== "nothing") blob.mood("giggle");
   if (reaction.after === "both") speak(character, deal("oops", OOPS));
   if (prop.el.isConnected) prop.vanish();
+  return tryAgain(level, button);
+}
+
+/* The right object, picked by the player or brought by a helper */
+async function solved(level, prop) {
+  $("tray").innerHTML = "";
+  if (!level.more) markSolved(levelNumber);
+  blob.mood("wow");
+  await (SOLVE[level.obstacle] || SOLVE.other)(prop);
+  friend.stuck = false;
+  blob.mood("happy");
+  await wait(.2);
+  await celebrateRight();
+  if (level.obstacle === "campfire") await blob.hopTo(OBSTACLE_X + 74, true);   // hops over the logs
+  if (!level.more) return celebrate(level);
+  await blob.hopTo(view.right + 60);                  // follow the sign to the next part
+  return playPart(level.more);
+}
+
+/* That didn't work, and it doesn't matter. Everything is back where it was. */
+async function tryAgain(level, button) {
   await wait(.6);
   button.classList.remove("used");
   misses++;
