@@ -428,9 +428,11 @@ const softly = color => `stroke="${deeper(color)}"`;
 const mesa = (x, w, h, color) => shape(`M${x - w},8 L${x - w * .78},${-h * .45} L${x - w * .56},${-h * .5} L${x - w * .5},${-h} H${x + w * .42} L${x + w * .5},${-h * .62} L${x + w * .76},${-h * .55} L${x + w},8Z`, color, softly(color));
 const swell = (y, color) => { let d = `M-1500,${y}`; for (let x = -1500; x < 1900; x += 50) d += ` q12.5,-7 25,0 t25,0`; return shape(d + " V20 H-1500Z", color, softly(color)); };
 
-/* What stands behind the path. */
-function sceneryArt(p, from, to) {
+/* What stands behind the path: the hills, and then whatever the place has in front of them (places.js) */
+const sceneryArt = (p, from, to) => hillsArt(p, from, to) + landmarksOf(p, from, to);
+function hillsArt(p, from, to) {
   let art = "";
+  if (p.shape === "tent") return "";
   const row = (start, draw) => { for (let x = start; x < to; x += 300) if (x > from) art += draw(x); };
   if (p.shape === "sea") return swell(-62, p.far) + swell(-34, p.near);
   if (p.shape === "mesas") { row(-900, x => mesa(x + 20, 120, 92, p.far)); row(-750, x => mesa(x, 105, 52, p.near)); return art; }
@@ -449,13 +451,13 @@ function roomArt(p, from, to) {
   for (let r = 0; r < rows.length - 1; r++) for (let k = -30; k < 30; k++) if ((r + k) % 2 && +at(k + 1, rows[r]) > from && +at(k, rows[r]) < to) art += shape(`M${at(k, rows[r])},${rows[r]} L${at(k + 1, rows[r])},${rows[r]} L${at(k + 1, rows[r + 1])},${rows[r + 1]} L${at(k, rows[r + 1])},${rows[r + 1]}Z`, p.tile, FLAT);
   return art;
 }
-/* A crooked window with the moon in it, some crooked pictures, and a striped curtain across the top */
+/* A crooked window with the moon in it (or the sun, if the place has a "glass" color), some crooked pictures, and a striped curtain across the top */
 function roomWalls(p) {
   const wood = p.near, hang = (x, y, turn, inside) => `<g transform="translate(${x},${y}) rotate(${turn})">${inside}</g>`;
-  const window = shape("M-34,40 L-28,-44 Q2,-58 34,-40 L30,42Z", wood, softly(wood)) + shape("M-25,31 L-20,-37 Q2,-46 25,-33 L22,33Z", "#5B6A8E", softly(wood)) + shape("M6,-22 A15,15 0 1 0 13,2 A12,12 0 1 1 6,-22Z", p.light, FLAT) + line("M0,-46 L-1,34 M-23,-2 L24,0", wood, 5);
+  const lean = p.straight ? .25 : 1, window = shape("M-34,40 L-28,-44 Q2,-58 34,-40 L30,42Z", wood, softly(wood)) + shape("M-25,31 L-20,-37 Q2,-46 25,-33 L22,33Z", p.glass || "#5B6A8E", softly(wood)) + (p.glass ? circle(6, -8, 11, p.light, FLAT) : shape("M6,-22 A15,15 0 1 0 13,2 A12,12 0 1 1 6,-22Z", p.light, FLAT)) + line("M0,-46 L-1,34 M-23,-2 L24,0", wood, 5);
   const frame = (w, h) => shape(`M${-w},${h} L${-w + 4},${-h} L${w},${-h - 4} L${w - 3},${h + 3}Z`, wood, softly(wood)) + shape(`M${-w + 8},${h - 8} L${-w + 11},${-h + 7} L${w - 8},${-h + 4} L${w - 10},${h - 5}Z`, p.rays, softly(wood));
   let art = "";
-  for (let x = -1080; x < 1300; x += 360) art += hang(x + 300, -205, 7, window) + hang(x + 62, -205, -9, frame(25, 31) + line("M-9,10 Q0,-26 9,10 M-13,10 H13", deeper(p.sky), 4)) + hang(x + 172, -255, 6, frame(19, 16) + circle(0, 0, 5, deeper(p.sky), FLAT));
+  for (let x = -1080; x < 1300; x += 360) art += hang(x + 300, -205, 7 * lean, window) + (p.behind ? "" : hang(x + 62, -205, -9, frame(25, 31) + line("M-9,10 Q0,-26 9,10 M-13,10 H13", deeper(p.sky), 4))) + hang(x + 172, -255, 6 * lean, frame(19, 16) + circle(0, 0, 5, deeper(p.sky), FLAT));
   for (let i = 0, x = -1020; x < 1300; i++, x += 30) art += shape(`M${x},-2000 V${-322 + 12 * Math.sin(i * 1.7)} q15,22 30,0 V-2000Z`, p.curtain[i % 2], softly(p.curtain[i % 2]));
   return art;
 }
@@ -467,10 +469,15 @@ function backgroundArt(name) {
     const at = d => `${(180 - 2500 * Math.cos(d * Math.PI / 180)).toFixed(0)},${(-2500 * Math.sin(d * Math.PI / 180)).toFixed(0)}`;
     art += shape(`M180,0 L${at(a)} L${at(a + 10)}Z`, p.rays, FLAT);
   }
-  if (p.shape === "room") return inked(art + roomWalls(p) + roomArt(p, -1000, 1300), 3.5);
+  if (p.shape === "room") return inked(art + roomWalls(p) + roomArt(p, -1000, 1300) + landmarksOf(p, -1000, 1300), 3.5);
   const glow = softly(p.light);
-  if (p.moon) {
-    art += shape("M306,-226 A27,27 0 1 0 322,-186 A22,22 0 1 1 306,-226Z", p.light, glow);
+  if (p.shape === "tent") {                                 // little flags across the top
+    for (let i = 0, x = -1020; x < 1300; i++, x += 30) { const y = -300 + 26 * Math.sin((x + 1020) % 180 / 180 * Math.PI); art += shape(`M${x},${y} h26 l-13,28Z`, ["#E3934A", "#6BA89C", "#F0C868", "#6FA3BE"][i % 4], softly("#c08a58")); }
+  } else if (p.bigmoon) {
+    art += circle(285, -205, 44, p.light, glow) + [[270, -220, 9], [300, -190, 7], [298, -224, 5]].map(([x, y, r]) => circle(x, y, r, deeper(p.light, .1), FLAT)).join("");
+    for (const [x, y] of [[40, -165], [120, -235], [95, -290], [190, -270], [-90, -190], [-190, -150], [450, -180], [540, -240]]) art += star(x, y, 7, p.light, FLAT);
+  } else if (p.moon) {
+    art += p.space ? "" : shape("M306,-226 A27,27 0 1 0 322,-186 A22,22 0 1 1 306,-226Z", p.light, glow);
     for (const [x, y] of [[40, -165], [150, -215], [235, -168], [95, -262], [215, -290], [330, -300], [-90, -190], [-190, -150], [450, -180], [540, -140]]) art += star(x, y, 8, p.light, FLAT);
   } else {
     const cloud = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><g class="drift">${shape("M-34,12 Q-46,-8 -24,-10 Q-20,-30 2,-26 Q20,-34 26,-12 Q46,-10 36,12Z", WHITE, softly(p.sky))}</g></g>`;
@@ -479,7 +486,7 @@ function backgroundArt(name) {
   art += sceneryArt(p, -1000, 1300) + box(-1500, 0, 3400, 2000, p.ground, 0, softly(p.ground));
   for (let i = 0; i < 60; i++) {                            // little tufts
     const x = -700 + (i * 211) % 1800, y = 26 + (i * 67) % 330;
-    if (Math.abs(x - 192) > 75 || y > 85) art += line(`M${x - 6},${y - 5} L${x - 2},${y} M${x + 6},${y - 5} L${x + 2},${y}`, deeper(p.ground, .24), 2.5);
+    if (Math.abs(x - 192) > 75 || y > 85) art += p.space ? (i % 3 ? "" : ellipse(x, y + 20, 17, 6, deeper(p.ground, .12), softly(p.ground))) : line(`M${x - 6},${y - 5} L${x - 2},${y} M${x + 6},${y - 5} L${x + 2},${y}`, deeper(p.ground, .24), 2.5);
   }
   return inked(art, 3.5);
 }
@@ -492,7 +499,7 @@ function sceneCard(puzzle) {
   const level = partsOf(puzzle).find(part => obstacleInfo(part.obstacle).friend) || puzzle, info = obstacleInfo(level.obstacle);
   const stuck = info.friend ? `<g transform="translate(${info.friend})">${characterArt(friendFor(LEVELS.indexOf(puzzle)), "peekL", "worried")}</g>` : "";
   const p = PLACES[level.place] || PLACES.meadow;
-  return `<svg class="view" viewBox="${info.tall ? "-118 -212 236 236" : "-86 -146 172 172"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.sky, 0, FLAT) + (p.shape === "room" ? "" : p.moon ? shape("M54,-131 A13,13 0 1 0 64,-111 A11,11 0 1 1 54,-131Z", p.light, softly(p.light)) : circle(58, -118, 13, p.light, softly(p.light))) + (p.shape === "room" ? roomArt(p, -200, 200) : p.shape === "sea" ? sceneryArt(p) : p.shape === "mesas" ? mesa(-50, 90, 66, p.far) + mesa(62, 78, 40, p.near) : ellipse(-60, 14, 110, 62, p.far, softly(p.far)) + ellipse(60, 14, 90, 42, p.near, softly(p.near))) + (p.shape === "room" ? "" : box(-300, 0, 600, 300, p.ground, 0, softly(p.ground))), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
+  return `<svg class="view" viewBox="${info.tall ? "-118 -212 236 236" : "-86 -146 172 172"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.sky, 0, FLAT) + (p.shape === "room" || p.shape === "tent" || p.space ? "" : p.bigmoon ? circle(66, -150, 26, p.light, softly(p.light)) : p.moon ? shape("M54,-131 A13,13 0 1 0 64,-111 A11,11 0 1 1 54,-131Z", p.light, softly(p.light)) : circle(58, -118, 13, p.light, softly(p.light))) + (p.shape === "room" ? roomArt(p, -200, 200) : p.shape === "tent" ? "" : p.shape === "sea" ? hillsArt(p) : p.shape === "mesas" ? mesa(-50, 90, 66, p.far) + mesa(62, 78, 40, p.near) : ellipse(-60, 14, 110, 62, p.far, softly(p.far)) + ellipse(60, 14, 90, 42, p.near, softly(p.near))) + landmarksOf(p, -260, 260) + (p.shape === "room" ? "" : box(-300, 0, 600, 300, p.ground, 0, softly(p.ground))), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
 }
 const starRow = (count, total) => `<span class="stars">${Array.from({ length: total }, (_, i) => picture(star(0, 0, 40, i < count ? BUTTER : "#d9ccb0", `stroke="${SLATE}" stroke-width="9" stroke-linejoin="round"`), "-48 -48 96 96")).join("")}</span>`;
 const LOCK = `<span class="lockbadge">${picture(circle(0, 0, 66, BRAND.ocean, `stroke="${SLATE}" stroke-width="7"`) + inked(tube("M-17,-4 V-20 Q-17,-38 0,-38 Q17,-38 17,-20 V-4", CREAM, 7, 9) + box(-31, -8, 62, 50, BRAND.shortbread, 10) + shape("M-5,16 L-8,32 H8 L5,16Z", INK, FLAT) + circle(0, 12, 8, INK, FLAT), 6), "-71 -71 142 142")}</span>`;

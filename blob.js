@@ -106,7 +106,7 @@ const drawItem = (item, skin) => item ? SHAPES[item.shape](item, skin) : "";
 function faceLayer(character, look, face) {
   const outfit = findItem(character, "outfit", look.outfit) || PLAIN_OUTFIT[character], mask = FACE_PAINT[outfit.shape];
   const c = { ...CHARACTER_LAYERS[character] };
-  if (mask) c.lids = "#fffaf0";
+  if (mask) c.lids = outfit.shape === "skeleton" ? "#fffaf0" : "#8a7a96";
   const art = (mask ? mask(face) : "") + (c.faces || FACES)[face](c);
   return evenLines(c.fitFace ? c.fitFace(art) : art, buildOf(character).head);
 }
@@ -165,7 +165,7 @@ function blobArt(character, look, face = "smirk") {
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
   const art = onBody(layer("shoes", !shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
     `<g class="layer-body">${up(back)}${c.behind ? onChair(c.behind()) : ""}${c.head ? onBody(solid(TORSO, c.skin)) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>${c.rolls ? `<g class="underneath"></g>` : ""}` +
-    (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(FACE_PAINT[outfit.shape] ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
+    (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(outfit.shape === "skeleton" ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
      c.hairBehindClothes ? up(hairArt + faceArt) + clothes : clothes + up(faceArt + hairArt)) +
     up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
     layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? onChair(layer("front", c.front())) : "") + (slippers ? onBody(layer("shoes", drawItem(shoes))) : "");

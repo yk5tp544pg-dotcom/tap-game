@@ -92,7 +92,9 @@ const deeper = (color, amount = .16) => "#" + [1, 3, 5].map(i => Math.round(pars
 /* ---------- Backgrounds: pages from one picture book ----------
    sky, rays = the sky and its soft sunbeams.  far, near = the hills.  light = the sun or moon.
    shape = "mesas" or "sea" instead of round hills, or "room" for a crooked room indoors: far and near are the
-           panels along the wall, ground and tile are the floor, and curtain is the two colors of its stripes */
+           panels along the wall, ground and tile are the floor, and curtain is the two colors of its stripes.
+           "tent" is inside the big top
+   behind = what stands behind the path: a name from places.js, how far along, and its size */
 const PLACES = {
   meadow: { sky: "#DFEBE1", rays: "#E9F1E6", far: "#C2D3A3", near: "#A4BC82", ground: "#8A9F5E", light: BUTTER },                       // a fresh morning
   canyon: { sky: "#FAE4C8", rays: "#FCECD6", far: "#EDBE94", near: "#DF9C76", ground: "#CB7D55", light: BRAND.grapefruit, shape: "mesas" },   // hot red rock
@@ -103,6 +105,26 @@ const PLACES = {
   beach:  { sky: "#FBE6D0", rays: "#FDEEDD", far: "#8DB9C9", near: "#6FA3BE", ground: BRAND.shortbread, light: BRAND.grapefruit, shape: "sea" },
   oddroom: { sky: "#D3E0A8", rays: "#DCE7B8", far: "#A893BF", near: "#9680B0", ground: "#6F6084", tile: "#85769A", light: BUTTER, shape: "room", curtain: ["#4A4256", "#EFE7DA"] },      // slimy green
   oddhall: { sky: "#CDBEDB", rays: "#D6C9E2", far: "#A9BF72", near: "#98AF62", ground: "#5F6B52", tile: "#77855F", light: BUTTER, shape: "room", curtain: ["#4A4256", "#EFE7DA"] },      // pale purple
+  camp:     { sky: "#DFEBE1", rays: "#E9F1E6", far: "#B4C99E", near: "#98B27C", ground: "#7F9660", light: BUTTER, leaf: "#86A47C", behind: [["pine", 18, 1.15], ["tent", 118, .95], ["pine", 268, 1], ["pine", 332, 1.25]] },      // pine trees and a tent
+  campnight: { sky: "#6F86A6", rays: "#778DAC", far: "#5A7488", near: "#4F6B74", ground: "#4A6459", light: BUTTER, moon: true, leaf: "#4C6B66", behind: [["pine", 30, 1.3], ["pine", 92, .9], ["tent", 262, .9], ["pine", 340, 1.1]] },
+  farm:     { sky: "#DDEBEA", rays: "#E9F2EC", far: "#D9CF96", near: "#A9C084", ground: "#93A862", light: BUTTER, behind: [["silo", 22, 1], ["barn", 92, 1], ["fence", 225, 1], ["hay", 318, 1.05]] },
+  farmdusk: { sky: "#F6D3B6", rays: "#F9DEC6", far: "#E3B48C", near: "#C9A56E", ground: "#A98C5C", light: BRAND.grapefruit, behind: [["hay", 34, 1.1], ["fence", 130, 1], ["barn", 290, 1.05]] },
+  island:   { sky: "#D6EAEA", rays: "#E3F1EE", far: "#8DB9C9", near: "#6FA3BE", ground: BRAND.shortbread, light: BUTTER, shape: "sea", behind: [["palm", 30, 1.2], ["ship", 170, .8], ["palm", 330, 1]] },
+  cove:     { sky: "#F7D9B8", rays: "#FAE4CA", far: "#7FAFC0", near: "#6296B0", ground: "#E4C48E", light: BRAND.grapefruit, shape: "sea", behind: [["ship", 92, 1.35], ["palm", 336, 1.15], ["ship", 236, .7]] },      // where the pirate ships are
+  jungle:   { sky: "#E6EBC6", rays: "#EFF1D6", far: "#A9C48A", near: "#8CB07A", ground: "#7C9A5C", light: BUTTER, behind: [["palm", 12, 1.35], ["palm", 120, .9], ["palm", 300, 1.2]] },
+  bigtop:   { sky: "#E7B196", rays: "#F8E7CC", far: "#D39A74", near: "#E0B089", ground: "#C99A62", light: BUTTER, shape: "tent", behind: [["stands", 180, 1]] },      // inside the circus tent
+  fair:     { sky: "#F3CDB6", rays: "#F7DAC7", far: "#D7A29A", near: "#B9909B", ground: "#94809A", light: BRAND.grapefruit, behind: [["bigtent", 60, 1], ["wheel", 300, .95]] },
+  parknight: { sky: "#6C6796", rays: "#75709E", far: "#8A6F98", near: "#775F88", ground: "#665577", light: BUTTER, moon: true, behind: [["bigtent", 60, 1], ["wheel", 300, .95]] },      // the park when the lights come on
+  blockland: { sky: "#BFDDE8", rays: "#CBE4EC", far: "#A9CB8C", near: "#8DB673", ground: "#7FA65A", light: BUTTER, behind: [["blocks", 62, 1.25], ["fence", 188, .9], ["blocks", 318, 1]] },      // bright hills and blocks
+  castle:   { sky: "#A69BB5", rays: "#AFA4BD", far: "#84768F", near: "#746680", ground: "#6B5F74", light: BRAND.grapefruit, behind: [["silo", 22, 1.2], ["haunted", 96, 1.05], ["silo", 300, 1.05], ["silo", 346, 1.3]] },
+  snowwoods: { sky: "#CFE0E8", rays: "#DAE8EE", far: "#B4CCD9", near: "#F8F6EF", ground: "#D0DFE3", light: BUTTER, leaf: "#8FB0A6", snowy: true, behind: [["pine", 24, 1.2], ["igloo", 126, .9], ["pine", 330, 1.1]] },
+  snownight: { sky: "#7E97B8", rays: "#879FBE", far: "#8FA9C2", near: "#C6D6E0", ground: "#B2C6D3", light: BUTTER, moon: true, leaf: "#6F8F94", snowy: true, behind: [["pine", 40, 1.1], ["pine", 100, .8], ["igloo", 300, 1]] },
+  bedroom:  { sky: "#CFE2E6", rays: "#D8E8EB", far: "#EBC48F", near: "#E2B57C", ground: "#C98F78", tile: "#D7A089", light: BUTTER, glass: "#E6F2F2", straight: true, shape: "room", curtain: ["#E08B70", "#F7EBD4"], behind: [["shelf", 66, 1], ["blocks", 30, .9], ["toybox", 330, .9]] },      // a sunny kid's room
+  playroom: { sky: "#F2DFA9", rays: "#F6E7BC", far: "#9CC0B4", near: "#8AB2A5", ground: "#7E9DB0", tile: "#8FAEBF", light: BUTTER, glass: "#E6F2F2", straight: true, shape: "room", curtain: ["#6BA89C", "#F7EBD4"], behind: [["shelf", 70, 1], ["toybox", 36, .85], ["blocks", 326, 1]] },
+  haunted:  { sky: "#8579A8", rays: "#8D82AF", far: "#6C5F8E", near: "#5E527D", ground: "#51486B", light: "#F3DC9A", moon: true, bigmoon: true, behind: [["haunted", 70, 1], ["deadtree", 330, 1.1]] },      // a cozy Halloween night
+  pumpkins: { sky: "#E9A97F", rays: "#EDB68F", far: "#A87A86", near: "#8A6A80", ground: "#6F5870", light: "#F6DFA6", moon: true, bigmoon: true, behind: [["deadtree", 26, 1.2], ["patch", 105, 1], ["patch", 322, 1.1]] },
+  moon:     { sky: "#4F5D86", rays: "#56648D", far: "#8C93AE", near: "#A2A8BE", ground: "#B4B8C8", light: BUTTER, moon: true, space: true, behind: [["ringworld", 285, 1.15], ["crater", 40, 1], ["base", 330, .85]] },      // gray moon dust
+  mars:     { sky: "#6B4F74", rays: "#73577B", far: "#C07A62", near: "#D08A68", ground: "#D79A72", light: BUTTER, moon: true, space: true, behind: [["ringworld", 60, .9], ["crater", 320, 1.05], ["crater", 100, .7]] },
 };
 
 /* ---------- Give the colors to the screens ---------- */

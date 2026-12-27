@@ -82,6 +82,15 @@ async function waddleOff(name, seconds = 1.8) {
   const far = view.right - OBSTACLE_X + 90;
   await animate(seconds, t => posePart(name, far * t, -10 * smooth(Math.min(1, t * 4)) - 7 * Math.abs(Math.sin(t * Math.PI * 7)), 7 * Math.sin(t * Math.PI * 7)));
 }
+/* A face that is sad now, and glad once it is helped (cheerUp switches them). "apart" is from the middle to each eye. */
+const moodFace = (x, y, apart = 12, r = 5, mouth = 16) => `<g transform="translate(${x},${y})"><g class="sad">${[-apart, apart].map(e => circle(e, 0, r, INK, FLAT) + circle(e + r * .35, -r * .4, r * .36, WHITE, FLAT)).join("")}${line(`M${-apart - r},${-r * 1.9} L${-apart + r * .8},${-r * 2.6} M${apart + r},${-r * 1.9} L${apart - r * .8},${-r * 2.6}`, INK, 3)}${line(`M${-r * 1.3},${mouth + 2} Q0,${mouth - 5} ${r * 1.3},${mouth + 2}`, INK, 3)}</g>
+  <g class="glad" visibility="hidden">${[-apart, apart].map(e => line(`M${e - r * 1.3},2 Q${e},${-r * 2} ${e + r * 1.3},2`, INK, 3.5)).join("")}${shape(`M${-r * 2},${mouth - 5} Q0,${mouth} ${r * 2},${mouth - 5} Q${r * 1.6},${mouth + 7} 0,${mouth + 7} Q${-r * 1.6},${mouth + 7} ${-r * 2},${mouth - 5}Z`, RED, 'stroke-width="3"')}</g></g>`;
+/* The object goes over there, and is used up */
+async function handOver(prop, to, seconds = .7, jump = 50) { await prop.move(to, seconds, jump); prop.el.remove(); }
+const hideEvery = name => { for (const it of $("obstacle").querySelectorAll("." + name)) it.setAttribute("visibility", "hidden"); };
+const showEvery = name => { for (const it of $("obstacle").querySelectorAll("." + name)) it.setAttribute("visibility", "visible"); };
+const jumpForJoy = (times = 2, high = 24, tip = 8, seconds = times * .4) => animate(seconds, t => posePart("kid", 0, -high * Math.abs(Math.sin(t * Math.PI * times)), tip * Math.sin(t * Math.PI * times * 2)));
+
 /* A rescued friend: move there, with a wobble. "also" can move something along with them. */
 async function bringFriend(to, seconds, wobble = 0, jump = 0, also = () => {}) {
   const x = friend.x, y = friend.y;

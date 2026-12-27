@@ -23,7 +23,7 @@ const HELPERS = {
   golfer:     { acts: ["fingerGuns"],         brings: "toss" },
   wavy:       { acts: ["coolPose"],           brings: "drop" },
   stubble:    { acts: ["airGuitar"],          brings: "toss" },
-  redhead:    { acts: ["footTap", "joyBurst"], brings: "pop" },
+  mustache:   { acts: ["bossNod"],            brings: "bigButton" },
   sunglasses: { acts: ["hairFlip"],           brings: "pop" },
   shaggy:     { acts: ["getReady"],           brings: "duckDown" },
 
@@ -31,7 +31,7 @@ const HELPERS = {
   jolly:      { flop: "howAnnoying" },
   specs:      { flop: "bigMachine" },
   goatee:     { flop: "grandPlan" },
-  mustache:   { flop: "whyWontItWork" },
+  redhead:    { flop: "notThatOne" },
   aussie:     { flop: "barkAndRun" },
   chihuahua:  { flop: "noThankYou" },
 };
@@ -174,6 +174,17 @@ const BRINGS = {
     me.a.tall = me.a.wide = 1; me.face("happy"); const { x, y } = overhead(me), prop = objectAt(me, x, -30, .2);
     Sound.play("whee"); await Promise.all([hops(me, 1, 24, .45), prop.move({ y, size: .62, turn: 360 }, .45, 30)]); tada(prop); await hops(me, 2, 16, .24); return prop;
   },
+  /* One press of the button, and it is delivered from above */
+  async bigButton(me) {
+    me.face("proud"); const at = { x: me.a.x - 40, y: -44 }, gadget = newProp(oddsAndEnds(me, "remote", "flashlight")[0], at.x, at.y, .01);
+    me.undo.push(() => gadget.el.remove());
+    Sound.play("pop"); await gadget.move({ size: .5, turn: -20 }, .3); await me.hold(.2);
+    Sound.play("beep"); await me.go(.28, t => { gadget.x = at.x - 6 * arc(t); gadget.draw(); me.a.tilt = -4 * arc(t); });
+    me.face("upL"); await me.hold(.35);
+    const { x, y } = overhead(me), prop = objectAt(me, x - 20, view.top - 50, .62);
+    Sound.play("saucer"); await me.go(.9, t => { prop.x = x - 20 * (1 - t) + 9 * Math.sin(t * 9) * (1 - t); prop.y = mix(view.top - 50, y, smooth(t)); prop.draw(); });
+    tada(prop); gadget.vanish(); me.face("wink"); await nod(me, 1); return prop;                                     // of course it worked
+  },
 };
 
 /* ---------- Not so helpful ----------
@@ -245,18 +256,22 @@ const FLOPS = {
     things.forEach(thing => thing.vanish()); me.face("proud"); await nod(me, 1, .6);                // that was the plan all along
   },
 
-  /* It always works at home */
-  async whyWontItWork(me) {
-    me.face("proud"); const at = { x: me.a.x - 40, y: -44 }, gadget = newProp(oddsAndEnds(me, "remote", "flashlight")[0], at.x, at.y, .01);
-    me.undo.push(() => gadget.el.remove());
-    Sound.play("pop"); await gadget.move({ size: .5, turn: -20 }, .3);
-    const press = async hard => { Sound.play(hard ? "locked" : "tap"); await me.go(.28, t => { gadget.x = at.x - (hard ? 9 : 5) * arc(t); gadget.draw(); me.a.tilt = -(hard ? 7 : 4) * arc(t); }); };
-    await press(); me.face("sideL"); await me.hold(.6);
-    me.face("down"); await press(); await press(); me.face("stareL"); await me.hold(.5);
-    me.face("puzzled"); Sound.play("squeak"); await me.go(.7, t => { gadget.turn = -20 + 26 * wave(t, 4); gadget.y = at.y - 8 * bumps(t, 4); gadget.draw(); });      // maybe if he shakes it
-    me.face("scoldL"); say(me.who, "grunt"); await press(true); await press(true); await press(true); await me.hold(.3);
-    me.face("whyMe"); gadget.move({ x: view.right + 60, y: -60, turn: 500 }, .6, 70); await me.hold(.9);
-    me.face("sigh"); await me.go(.8, t => { me.a.tall = 1 - .08 * smooth(t); me.a.wide = 1 + .05 * smooth(t); });
+  /* She has very high standards */
+  async notThatOne(me) {
+    me.face("eyebrow"); await me.go(.9, t => { const tap = bumps(t, 4); me.a.tilt = 2.6 * tap; me.a.tall = 1 + .02 * tap; });
+    const things = oddsAndEnds(me, "trumpet", "sock", "duck", "wheel").slice(0, 3);
+    for (const [i, name] of things.entries()) {
+      const thing = newProp(name, me.a.x + 6, -40, .01);
+      me.undo.push(() => thing.el.remove());
+      Sound.play("pop"); await thing.move({ x: me.a.x - 46, y: -66, size: .5, turn: -10 }, .28, 14);
+      me.face(["stareL", "eyebrow", "scoldL"][i]); await me.hold([.55, .4, .3][i]);
+      if (i === 1) say(me.who, "huh");
+      shakeHead(me, 1); await me.hold(.36);                     // no.
+      Sound.play("whee"); thing.move({ x: view.right + 60, y: -90, turn: 420 }, .55, 60).then(() => thing.el.remove());     // over the shoulder
+      me.face("sideL"); await me.hold(.25);
+    }
+    me.face("sigh"); await me.go(.7, t => { me.a.tall = 1 - .08 * smooth(t); me.a.wide = 1 + .05 * smooth(t); });
+    me.face("away"); Sound.play("locked"); await me.go(.4, t => { me.a.tilt = 9 * smooth(t); me.a.tall = 1 + .05 * smooth(t); }); await me.hold(.7);
   },
 
   /* She was very brave for almost a second */

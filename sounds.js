@@ -201,6 +201,7 @@ const Sound = (() => {
     saucer: () => [0, 1, 2, 3, 4, 5].forEach(i => note(i % 2 ? 900 : 520, i % 2 ? 520 : 900, i * .14, .15, "sine", .28)),
     squelch: () => { note(130, 420, 0, .16, "sine", .7); puff(600, 0, .14, .6); note(460, 90, .18, .16, "triangle", .6); },
     gurgle: () => { for (let i = 0; i < 11; i++) note(150 + i % 3 * 70 + i * 14, 320 + i % 4 * 60, i * .11, .1, "sine", .5); note(700, 90, 1.15, .3, "sawtooth", .16); },
+    moo:    () => { note(150, 210, 0, .3, "sawtooth", .16); note(210, 130, .28, .7, "sawtooth", .16); },
     cluck:  () => [[0, 480], [.13, 440], [.26, 470], [.42, 760]].forEach(([d, f]) => note(f, f * .72, d, d > .4 ? .22 : .07, "sawtooth", .17)),
     peep:   () => [0, .16].forEach(d => note(1700, 2300, d, .09, "sine", .28)),
     snore:  () => { note(62, 92, 0, .5, "sawtooth", .34); puff(260, 0, .5, .5); note(900, 1300, .6, .38, "sine", .14); puff(3200, .6, .36, .12); },
