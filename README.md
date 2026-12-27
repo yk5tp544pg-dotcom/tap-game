@@ -5,7 +5,7 @@ Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the 
 the one object that solves the problem. Solving puzzles opens more of them, and finishing
 a level wins a new outfit. There are 9 levels, and each character has 9 outfits to win.
 
-Every level has a theme (outdoors, house, beach, farm, carnival, snow, treasure, spooky, space) and the same five puzzles:
+Every level has a theme (outdoors, a strange house, beach, farm, carnival, snow, treasure, spooky, space) and the same five puzzles:
 
 | Puzzle | What is in the way | Choices |
 | --- | --- | --- |
@@ -36,6 +36,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `specs.js` | Draws the blob with clear glasses, and the clothes only he has |
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
 | `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
+| `oddhouse.js` | The strange house level: the giant foot, the door with a face, the thirsty plant, the skeleton, the rude TV, and the hungry couch |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |
 | `acting.js` | The moves themselves, and what decides who does which one, and when |

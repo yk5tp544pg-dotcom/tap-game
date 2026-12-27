@@ -439,6 +439,27 @@ function sceneryArt(p, from, to) {
   return art;
 }
 
+/* A crooked room: panels along the wall, and a floor of tiles that get bigger as they come closer */
+function roomArt(p, from, to) {
+  let art = "";
+  for (let i = 0, x = from; x < to; i++, x += 34) art += shape(`M${x},4 L${x + 9 * Math.sin(i * 2.1)},-50 L${x + 34 + 9 * Math.sin((i + 1) * 2.1)},-50 L${x + 34},4Z`, i % 2 ? p.far : p.near, softly(p.near));
+  for (let i = 0, x = from; x < to; i++, x += 120) art += shape(`M${x - 2},${-50 + 5 * Math.sin(i * 1.9)} L${x + 122},${-50 + 5 * Math.sin((i + 1) * 1.9)} v-9 L${x - 2},${-59 + 5 * Math.sin(i * 1.9)}Z`, p.near, softly(p.near));
+  art += box(-1500, 0, 3400, 2000, p.ground, 0, softly(p.ground));
+  const rows = [0, 20, 46, 82, 130, 194, 280, 394, 546, 750], at = (k, y) => (180 + k * 46 * (y + 150) / 150).toFixed(0);
+  for (let r = 0; r < rows.length - 1; r++) for (let k = -30; k < 30; k++) if ((r + k) % 2 && +at(k + 1, rows[r]) > from && +at(k, rows[r]) < to) art += shape(`M${at(k, rows[r])},${rows[r]} L${at(k + 1, rows[r])},${rows[r]} L${at(k + 1, rows[r + 1])},${rows[r + 1]} L${at(k, rows[r + 1])},${rows[r + 1]}Z`, p.tile, FLAT);
+  return art;
+}
+/* A crooked window with the moon in it, some crooked pictures, and a striped curtain across the top */
+function roomWalls(p) {
+  const wood = p.near, hang = (x, y, turn, inside) => `<g transform="translate(${x},${y}) rotate(${turn})">${inside}</g>`;
+  const window = shape("M-34,40 L-28,-44 Q2,-58 34,-40 L30,42Z", wood, softly(wood)) + shape("M-25,31 L-20,-37 Q2,-46 25,-33 L22,33Z", "#5B6A8E", softly(wood)) + shape("M6,-22 A15,15 0 1 0 13,2 A12,12 0 1 1 6,-22Z", p.light, FLAT) + line("M0,-46 L-1,34 M-23,-2 L24,0", wood, 5);
+  const frame = (w, h) => shape(`M${-w},${h} L${-w + 4},${-h} L${w},${-h - 4} L${w - 3},${h + 3}Z`, wood, softly(wood)) + shape(`M${-w + 8},${h - 8} L${-w + 11},${-h + 7} L${w - 8},${-h + 4} L${w - 10},${h - 5}Z`, p.rays, softly(wood));
+  let art = "";
+  for (let x = -1080; x < 1300; x += 360) art += hang(x + 300, -205, 7, window) + hang(x + 62, -205, -9, frame(25, 31) + line("M-9,10 Q0,-26 9,10 M-13,10 H13", deeper(p.sky), 4)) + hang(x + 172, -255, 6, frame(19, 16) + circle(0, 0, 5, deeper(p.sky), FLAT));
+  for (let i = 0, x = -1020; x < 1300; i++, x += 30) art += shape(`M${x},-2000 V${-322 + 12 * Math.sin(i * 1.7)} q15,22 30,0 V-2000Z`, p.curtain[i % 2], softly(p.curtain[i % 2]));
+  return art;
+}
+
 function backgroundArt(name) {
   const p = PLACES[name] || PLACES.meadow;
   let art = box(-1500, -2000, 3400, 2100, p.sky, 0, FLAT);
@@ -446,6 +467,7 @@ function backgroundArt(name) {
     const at = d => `${(180 - 2500 * Math.cos(d * Math.PI / 180)).toFixed(0)},${(-2500 * Math.sin(d * Math.PI / 180)).toFixed(0)}`;
     art += shape(`M180,0 L${at(a)} L${at(a + 10)}Z`, p.rays, FLAT);
   }
+  if (p.shape === "room") return inked(art + roomWalls(p) + roomArt(p, -1000, 1300), 3.5);
   const glow = softly(p.light);
   if (p.moon) {
     art += shape("M306,-226 A27,27 0 1 0 322,-186 A22,22 0 1 1 306,-226Z", p.light, glow);
@@ -470,7 +492,7 @@ function sceneCard(puzzle) {
   const level = partsOf(puzzle).find(part => obstacleInfo(part.obstacle).friend) || puzzle, info = obstacleInfo(level.obstacle);
   const stuck = info.friend ? `<g transform="translate(${info.friend})">${characterArt(friendFor(LEVELS.indexOf(puzzle)), "peekL", "worried")}</g>` : "";
   const p = PLACES[level.place] || PLACES.meadow;
-  return `<svg class="view" viewBox="${info.tall ? "-118 -212 236 236" : "-86 -146 172 172"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.sky, 0, FLAT) + (p.moon ? shape("M54,-131 A13,13 0 1 0 64,-111 A11,11 0 1 1 54,-131Z", p.light, softly(p.light)) : circle(58, -118, 13, p.light, softly(p.light))) + (p.shape === "sea" ? sceneryArt(p) : p.shape === "mesas" ? mesa(-50, 90, 66, p.far) + mesa(62, 78, 40, p.near) : ellipse(-60, 14, 110, 62, p.far, softly(p.far)) + ellipse(60, 14, 90, 42, p.near, softly(p.near))) + box(-300, 0, 600, 300, p.ground, 0, softly(p.ground)), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
+  return `<svg class="view" viewBox="${info.tall ? "-118 -212 236 236" : "-86 -146 172 172"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.sky, 0, FLAT) + (p.shape === "room" ? "" : p.moon ? shape("M54,-131 A13,13 0 1 0 64,-111 A11,11 0 1 1 54,-131Z", p.light, softly(p.light)) : circle(58, -118, 13, p.light, softly(p.light))) + (p.shape === "room" ? roomArt(p, -200, 200) : p.shape === "sea" ? sceneryArt(p) : p.shape === "mesas" ? mesa(-50, 90, 66, p.far) + mesa(62, 78, 40, p.near) : ellipse(-60, 14, 110, 62, p.far, softly(p.far)) + ellipse(60, 14, 90, 42, p.near, softly(p.near))) + (p.shape === "room" ? "" : box(-300, 0, 600, 300, p.ground, 0, softly(p.ground))), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
 }
 const starRow = (count, total) => `<span class="stars">${Array.from({ length: total }, (_, i) => picture(star(0, 0, 40, i < count ? BUTTER : "#d9ccb0", `stroke="${SLATE}" stroke-width="9" stroke-linejoin="round"`), "-48 -48 96 96")).join("")}</span>`;
 const LOCK = `<span class="lockbadge">${picture(circle(0, 0, 66, BRAND.ocean, `stroke="${SLATE}" stroke-width="7"`) + inked(tube("M-17,-4 V-20 Q-17,-38 0,-38 Q17,-38 17,-20 V-4", CREAM, 7, 9) + box(-31, -8, 62, 50, BRAND.shortbread, 10) + shape("M-5,16 L-8,32 H8 L5,16Z", INK, FLAT) + circle(0, 12, 8, INK, FLAT), 6), "-71 -71 142 142")}</span>`;

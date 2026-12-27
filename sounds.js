@@ -10,20 +10,43 @@ const Sound = (() => {
   /* iPhones stay silent until a finger tap turns sound on. */
   async function unlock() {
     try {
-      if (!audio) {
-        audio = new (window.AudioContext || window.webkitAudioContext)();
-        volume = audio.createGain();
-        volume.gain.value = .35;                     // overall loudness, 0 to 1
-        const limiter = audio.createDynamicsCompressor();  // keeps anything from being too loud
-        volume.connect(limiter);
-        limiter.connect(audio.destination);
-        hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
-        const data = hiss.getChannelData(0);
-        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-        Object.values(clips).forEach(prepare);
-      }
-      if (audio.state !== "running") await audio.resume();
+      if (audio && isStuck()) startOver();
+      if (!audio) build();
+      if (audio.state !== "running") await Promise.race([audio.resume(), new Promise(done => setTimeout(done, 700))]);      // never wait forever
     } catch (e) { /* no sound available: the game still works */ }
+  }
+
+  function build() {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    volume = audio.createGain();
+    volume.gain.value = .35;                         // overall loudness, 0 to 1
+    const limiter = audio.createDynamicsCompressor();  // keeps anything from being too loud
+    volume.connect(limiter);
+    limiter.connect(audio.destination);
+    hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+    const data = hiss.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    Object.values(clips).forEach(clip => { if (!clip.sound) prepare(clip); });
+    lastCheck = null;
+  }
+
+  /* After a call, or after the game was put away, a phone can say that sound is on when nothing comes out.
+     Its clock has stopped then. The cure is to throw the whole thing out and start a new one on the next tap. */
+  let lastCheck = null, wasAway = false;
+  function isStuck() {
+    const now = performance.now(), clock = audio.currentTime, before = lastCheck;
+    if (wasAway || audio.state === "closed" || audio.state === "interrupted") return true;
+    if (before && now - before.now < 300) return false;                              // too soon to tell
+    lastCheck = audio.state === "running" ? { now, clock } : null;
+    return !!(before && lastCheck && clock - before.clock < .05);
+  }
+  function startOver() {
+    stopTheme();
+    for (const who in speaking) delete speaking[who];
+    const old = audio;
+    audio = null;
+    wasAway = false;
+    old.close().catch(() => { /* it was closed already */ });
   }
 
   function fade(node, start, length, loud) {
@@ -71,7 +94,7 @@ const Sound = (() => {
     clips[name] = { file: fetch(file).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) };
   }
   function prepare(clip) {
-    clip.ready = clip.file.then(data => audio.decodeAudioData(data)).then(sound => { clip.sound = sound; }).catch(() => { /* missing file: stay quiet */ });
+    clip.ready = clip.file.then(data => audio.decodeAudioData(data.slice(0))).then(sound => { clip.sound = sound; }).catch(() => { /* missing file: stay quiet */ });
   }
   const voicesReady = () => Promise.all(Object.values(clips).map(clip => clip.ready));
 
@@ -149,7 +172,7 @@ const Sound = (() => {
     if (!theme) return;
     const old = theme;
     theme = null;
-    old.gain.setTargetAtTime(0, audio.currentTime, .08);   // a quick fade
+    old.gain.setTargetAtTime(0, old.context.currentTime, .08);   // a quick fade
     setTimeout(() => old.disconnect(), 600);
   }
 
@@ -214,7 +237,7 @@ const Sound = (() => {
 
   /* Wake sound again after a phone call or switching apps */
   ["touchend", "pointerup", "click"].forEach(e => addEventListener(e, () => { if (audio) unlock(); }, true));
-  document.addEventListener("visibilitychange", () => { if (audio && document.hidden) audio.suspend(); });
+  document.addEventListener("visibilitychange", () => { if (audio && document.hidden) { wasAway = true; audio.suspend(); } });
 
   return { unlock, play, talk, record, voicesReady, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
 })();
