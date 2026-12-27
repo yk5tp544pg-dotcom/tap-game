@@ -8,11 +8,12 @@
    A theme:
      name      only for us, it never shows
      places    the backgrounds, taking turns through the level (they are in theme.js):
-               camp  campnight  farm  farmdusk  island  jungle  bigtop  fair  snowwoods  snownight
-               bedroom  playroom  haunted  pumpkins  moon  mars  oddroom  oddhall
+               camp  campnight  farm  farmdusk  island  jungle  cove  bigtop  fair  parknight  snowwoods
+               snownight  bedroom  playroom  haunted  pumpkins  moon  mars  oddroom  oddhall  blockland  castle
                and the plain ones: meadow  canyon  garden  dusk  night  snow  beach
-     outfits   leave it empty for now, and each level wins the next outfit in wardrobe.js.
-               To pick one to match the theme, write who and its name: { shaggy: "space" }
+     music     nothing yet: an empty spot for this level's own song later. Nothing plays it so far
+     outfits   the outfit each character wins here, by its name in wardrobe.js: { shaggy: "safari", curly: "tulips" }
+               Anyone who isn't listed wins the next outfit in their own list
      puzzles   five of them, in order. Each one has:
        snack   what they eat at the end:
                cookie  strawberry  cupcake  watermelon  donut  popsicle  apple
@@ -122,94 +123,94 @@ const ANSWERS = {
 };
 
 const THEMES = [
-  /* The Camping Trip: tents, pine trees, and hungry raccoons (camping.js) */
-  { name: "camping", places: ["camp", "campnight", "camp"], outfits: {},
-    puzzles: [
-      { snack: "strawberry",   path: [["campfire", "clock", "key"]] },
-      { snack: "apple",        path: [["raccoon", "ladder", "clock"], ["bee", "sock", "key"]] },
-      { snack: "hotdog",       path: [["leaves", "bottle", "balloon"], ["river", "trumpet", "battery"]] },
-      { snack: "watermelon",   path: [["rain", "soap", "wheel"], ["cave", "rope", "banana"], ["vines", "pillow", "duck", "teddy"]] },
-      { snack: "cookie",       path: [["bear", "scissors", "soap", "pillow"], ["tree", "bucket", "sock"]] },
-    ] },
-
-  /* The Strange House: stripes, slime, and crooked doors (oddhouse.js) */
-  { name: "oddhouse", places: ["oddroom", "oddhall"], outfits: {},
-    puzzles: [
-      { snack: "donut",      path: [["foot", "duck", "wheel"]] },
-      { snack: "grapes",     path: [["door", "banana", "tissue"], ["sink", "clock", "bone"]] },
-      { snack: "cheese",     path: [["skeleton", "flower", "bucket"], ["toilet", "teddy", "trumpet"]] },
-      { snack: "lollipop",   path: [["clown", "ladder", "battery"], ["plant", "clock", "wheel"], ["tv", "duck", "boat", "nest"]] },
-      { snack: "cake",       path: [["monster", "plunger", "key", "carrot"], ["couch", "wheel", "umbrella"]] },
-    ] },
-
-  /* The Island: pirates, palm trees, and a volcano with the hiccups (island.js) */
-  { name: "island", places: ["island", "jungle"], outfits: {},
+  /* 1. The Island: crabs, palm trees, and a volcano with the hiccups */
+  { name: "island", places: ["island", "island", "jungle"], music: "", outfits: { shaggy: "tropical" },
     puzzles: [
       { snack: "popsicle",     path: [["crab", "battery", "ladder"]] },
-      { snack: "orange",       path: [["monkey", "rocket", "umbrella"], ["vines", "boat", "clock"]] },
-      { snack: "grapes",       path: [["mamaduck", "battery", "ladder"], ["river", "scissors", "bone"]] },
-      { snack: "taco",         path: [["pirate", "duck", "flower"], ["volcano", "teddy", "key"], ["rain", "chest", "bone", "banana"]] },
-      { snack: "icecream",     path: [["whale", "ladder", "flower", "key"], ["ocean", "banana", "clock"]] },
+      { snack: "orange",       path: [["mamaduck", "battery", "ladder"], ["pig", "nose", "nest"]] },
+      { snack: "grapes",       path: [["dog", "balloon", "lifering"], ["campfire", "clock", "key"]] },
+      { snack: "watermelon",   path: [["leaves", "bottle", "balloon"], ["seal", "scissors", "sock"], ["hen", "remote", "wheel", "umbrella"]] },
+      { snack: "icecream",     path: [["volcano", "teddy", "key", "bone"], ["ocean", "banana", "clock"]] },
     ] },
 
-  /* The Farm: animals with big dreams (camping.js) */
-  { name: "farm", places: ["farm", "farm", "farmdusk"], outfits: {},
+  /* 2. The Jungle Cruise: a river, a rope bridge, and big sleepy animals */
+  { name: "junglecruise", places: ["jungle"], music: "", outfits: { shaggy: "safari" },
     puzzles: [
-      { snack: "corn",         path: [["hen", "remote", "wheel"]] },
-      { snack: "carrot",       path: [["pig", "nose", "nest"], ["gate", "bucket", "pillow"]] },
-      { snack: "strawberry",   path: [["sheep", "key", "boat"], ["bunny", "umbrella", "battery"]] },
-      { snack: "apple",        path: [["dog", "balloon", "lifering"], ["scarecrow", "sock", "boat"], ["cow", "clock", "key", "sock"]] },
-      { snack: "cheese",       path: [["mamaduck", "scissors", "bucket", "carrot"], ["mud", "sock", "clock"]] },
+      { snack: "strawberry",   path: [["monkey", "rocket", "umbrella"]] },
+      { snack: "grapes",       path: [["vines", "boat", "clock"], ["elephant", "battery", "rocket"]] },
+      { snack: "orange",       path: [["river", "trumpet", "battery"], ["rock", "pizzabox", "sock"]] },
+      { snack: "apple",        path: [["bee", "sock", "key"], ["bear", "scissors", "soap"], ["gap", "flower", "plunger", "teddy"]] },
+      { snack: "watermelon",   path: [["lion", "digger", "bridge", "wheel"], ["mud", "sock", "clock"]] },
     ] },
 
-  /* The Circus: clowns, popcorn, and a seal with no ball (circus.js) */
-  { name: "circus", places: ["bigtop", "fair", "bigtop"], outfits: {},
-    puzzles: [
-      { snack: "lollipop",     path: [["clown", "ladder", "broom"]] },
-      { snack: "pretzel",      path: [["lion", "digger", "bridge"], ["monkey", "sun", "saucer"]] },
-      { snack: "hotdog",       path: [["elephant", "battery", "rocket"], ["popcorn", "clock", "key"]] },
-      { snack: "donut",        path: [["car", "banana", "umbrella"], ["seal", "scissors", "sock"], ["hoop", "teddy", "clock", "banana"]] },
-      { snack: "cupcake",      path: [["dog", "wheel", "key", "trumpet"], ["cage", "tissue", "broom"]] },
-    ] },
-
-  /* The Snow Day: igloos, cold noses, and somebody's lost hat (snowday.js) */
-  { name: "snow", places: ["snowwoods", "snowwoods", "snownight"], outfits: {},
-    puzzles: [
-      { snack: "popsicle",     path: [["snowman", "bone", "nest"]] },
-      { snack: "cookie",       path: [["penguin", "broom", "boat"], ["snowdrift", "duck", "clock"]] },
-      { snack: "pancakes",     path: [["walrus", "ladder", "boat"], ["moose", "bucket", "duck"]] },
-      { snack: "donut",        path: [["bear", "rope", "sock"], ["yeti", "key", "wheel"], ["mountain", "bucket", "teddy", "clock"]] },
-      { snack: "icecream",     path: [["elephant", "lifering", "pizzabox", "boat"], ["ice", "pillow", "flower"]] },
-    ] },
-
-  /* The Toy Bedroom: blocks, wind-up toys, and a teddy with a rip (toybox.js) */
-  { name: "toys", places: ["bedroom", "playroom"], outfits: {},
-    puzzles: [
-      { snack: "grapes",       path: [["wall", "trumpet", "duck"]] },
-      { snack: "cupcake",      path: [["robot", "duck", "bone"], ["windup", "banana", "sock"]] },
-      { snack: "pancakes",     path: [["rocker", "key", "broom"], ["bigteddy", "boat", "key"]] },
-      { snack: "pizza",        path: [["car", "nose", "flower"], ["jigsaw", "sock", "banana"], ["baby", "ladder", "bridge", "saucer"]] },
-      { snack: "cake",         path: [["bunny", "clock", "chest", "umbrella"], ["balloons", "plunger", "clock"]] },
-    ] },
-
-  /* The Spooky Night: friendly things that go bump (spooky.js) */
-  { name: "spooky", places: ["haunted", "pumpkins"], outfits: {},
+  /* 3. The Spooky Night: friendly things that go bump */
+  { name: "spooky", places: ["haunted", "pumpkins"], music: "", outfits: { shaggy: "skeleton" },
     puzzles: [
       { snack: "pretzel",      path: [["pumpkin", "sock", "duck"]] },
       { snack: "lollipop",     path: [["ghost", "boat", "carrot"], ["gate", "duck", "nose"]] },
       { snack: "cupcake",      path: [["mummy", "key", "boat"], ["campfire", "banana", "plunger"]] },
-      { snack: "corn",         path: [["witch", "banana", "clock"], ["monster", "trumpet", "carrot"], ["rain", "battery", "pillow", "duck"]] },
+      { snack: "corn",         path: [["witch", "banana", "clock"], ["monster", "trumpet", "carrot"], ["scarecrow", "sock", "boat", "key"]] },
       { snack: "donut",        path: [["skeleton", "flower", "bucket", "clock"], ["web", "duck", "banana"]] },
     ] },
 
-  /* Outer Space: aliens, astronauts, and a planet with no ring (space.js) */
-  { name: "space", places: ["moon", "mars"], outfits: {},
+  /* 4. The Pirates: lost treasure, stormy seas, and a stranded whale */
+  { name: "pirates", places: ["cove", "beach"], music: "", outfits: { shaggy: "pirate" },
+    puzzles: [
+      { snack: "cookie",       path: [["pirate", "duck", "flower"]] },
+      { snack: "taco",         path: [["raccoon", "ladder", "clock"], ["walrus", "ladder", "boat"]] },
+      { snack: "orange",       path: [["cave", "rope", "banana"], ["rain", "chest", "bone"]] },
+      { snack: "pretzel",      path: [["penguin", "broom", "boat"], ["gate", "bucket", "pillow"], ["river", "scissors", "bone", "clock"]] },
+      { snack: "watermelon",   path: [["whale", "ladder", "flower", "key"], ["cage", "tissue", "broom"]] },
+    ] },
+
+  /* 5. Outer Space: aliens, astronauts, and a planet with no ring */
+  { name: "space", places: ["moon", "mars"], music: "", outfits: { shaggy: "alien" },
     puzzles: [
       { snack: "cheese",       path: [["alien", "carrot", "bucket"]] },
       { snack: "icecream",     path: [["fallenstar", "key", "sock"], ["robot", "duck", "bone"]] },
       { snack: "cookie",       path: [["rock", "pizzabox", "sock"], ["planet", "carrot", "banana"]] },
       { snack: "taco",         path: [["astronaut", "banana", "duck"], ["gap", "flower", "plunger"], ["mountain", "bone", "sock", "teddy"]] },
       { snack: "cake",         path: [["toilet", "trumpet", "scissors", "bone"], ["ufo", "nest", "banana"]] },
+    ] },
+
+  /* 6. The Toy Adventure: blocks, wind-up toys, and a teddy with a rip. It ends in the backyard */
+  { name: "toys", places: ["bedroom", "playroom"], music: "", outfits: { shaggy: "space" },
+    puzzles: [
+      { snack: "grapes",       path: [["wall", "trumpet", "duck"]] },
+      { snack: "cupcake",      path: [["robot", "duck", "bone"], ["windup", "banana", "sock"]] },
+      { snack: "pancakes",     path: [["rocker", "key", "broom"], ["bigteddy", "boat", "key"]] },
+      { snack: "pizza",        path: [["car", "nose", "flower"], ["jigsaw", "sock", "banana"], ["baby", "ladder", "bridge", "saucer"]] },
+      { snack: "strawberry",   path: [["bunny", "clock", "chest", "umbrella"], ["tree", "bucket", "sock"]], places: ["garden", "garden"] },
+    ] },
+
+  /* 7. The Strange House: stripes, slime, and crooked doors */
+  { name: "oddhouse", places: ["oddroom", "oddhall"], music: "", outfits: { shaggy: "spooky" },
+    puzzles: [
+      { snack: "donut",        path: [["foot", "duck", "wheel"]] },
+      { snack: "grapes",       path: [["door", "banana", "tissue"], ["sink", "clock", "bone"]] },
+      { snack: "cheese",       path: [["skeleton", "flower", "bucket"], ["toilet", "teddy", "trumpet"]] },
+      { snack: "lollipop",     path: [["clown", "ladder", "battery"], ["plant", "clock", "wheel"], ["tv", "duck", "boat", "nest"]] },
+      { snack: "cake",         path: [["monster", "plunger", "key", "carrot"], ["couch", "wheel", "umbrella"]] },
+    ] },
+
+  /* 8. The Jump-and-Run Game: block walls, star power, a castle on fire, and a world of ice */
+  { name: "jumpgame", places: ["blockland"], music: "", outfits: { shaggy: "overalls" },
+    puzzles: [
+      { snack: "carrot",       path: [["fallenstar", "key", "sock"]] },
+      { snack: "corn",         path: [["gap", "flower", "plunger"], ["wall", "trumpet", "duck"]] },
+      { snack: "hotdog",       path: [["cave", "rope", "banana"], ["hoop", "teddy", "clock"]], places: ["castle", "castle"] },
+      { snack: "donut",        path: [["snowdrift", "duck", "clock"], ["yeti", "key", "wheel"], ["mountain", "bucket", "teddy", "clock"]], places: ["snowwoods", "snowwoods", "snownight"] },
+      { snack: "cake",         path: [["snowman", "bone", "nest", "key"], ["ice", "pillow", "flower"]], places: ["snownight", "snownight"] },
+    ] },
+
+  /* 9. The Theme Park: popcorn, rides, a light parade, and balloons at the end */
+  { name: "themepark", places: ["fair", "bigtop", "parknight"], music: "", outfits: { shaggy: "sorcerer" },
+    puzzles: [
+      { snack: "pretzel",      path: [["popcorn", "clock", "key"]] },
+      { snack: "hotdog",       path: [["car", "banana", "umbrella"], ["clown", "ladder", "broom"]] },
+      { snack: "lollipop",     path: [["rocker", "key", "broom"], ["sheep", "key", "boat"]], places: ["fair", "fair"] },
+      { snack: "icecream",     path: [["ghost", "boat", "carrot"], ["moose", "bucket", "duck"], ["cow", "clock", "key", "sock"]], places: ["haunted", "parknight", "parknight"] },
+      { snack: "cupcake",      path: [["elephant", "lifering", "pizzabox", "boat"], ["balloons", "plunger", "clock"]], places: ["parknight", "parknight"] },
     ] },
 ];
 

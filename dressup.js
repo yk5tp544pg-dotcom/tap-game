@@ -17,7 +17,7 @@ for (const who in WARDROBE) {
   looks[who] = { ...FIRST_LOOK[who] };
   try {
     const saved = JSON.parse(localStorage.getItem(LOOK_SAVE[who])) || {};
-    for (const slot in WARDROBE[who]) if (saved[slot] === null || findItem(who, slot, saved[slot])) looks[who][slot] = saved[slot];
+    for (const slot in WARDROBE[who]) if ((saved[slot] === null && slot !== "outfit") || findItem(who, slot, saved[slot])) looks[who][slot] = saved[slot];
   } catch (e) { /* nothing saved yet */ }
 }
 
@@ -71,12 +71,13 @@ function wear(slot, item) {
   if (takeOff) act(["eyebrow", .9]); else act(["friendly", .5], ["happy", 1.3]);
 }
 
+const shownIn = slot => WARDROBE[character][slot].filter(item => !item.bonus || owns(character, slot, item.name));      // the bonus ones stay a secret until someone has them
 function openTab({ name, lists }) {
   tab = name;
-  const count = lists.reduce((n, slot) => n + WARDROBE[character][slot].length, 0);
+  const count = lists.reduce((n, slot) => n + shownIn(slot).length, 0);
   $("closet").className = name === "outfit" ? "outfit" : count === 2 || count === 4 ? "two" : "three";   // cards in each row
   $("closet").innerHTML = "";
-  for (const slot of lists) for (const item of WARDROBE[character][slot]) {
+  for (const slot of lists) for (const item of shownIn(slot)) {
     const art = slot === "outfit" ? closerPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);
     const open = owns(character, slot, item.name);
     const b = addButton($("closet"), item.name, art + (open ? "" : LOCK), () => open ? wear(slot, item) : sayLocked(b));

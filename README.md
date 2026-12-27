@@ -5,7 +5,9 @@ Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the 
 the one object that solves the problem. Solving puzzles opens more of them, and finishing
 a level wins a new outfit. There are 9 levels, and each character has 9 outfits to win.
 
-Every level has a theme (camping, a strange house, an island, a farm, the circus, snow, a toy bedroom, a spooky night, space) and the same five puzzles:
+The levels, in order: the island, the jungle cruise, the spooky night, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, and the theme park.
+
+Every level has the same five puzzles:
 
 | Puzzle | What is in the way | Choices |
 | --- | --- | --- |
@@ -19,13 +21,14 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 
 | File | What it does |
 | --- | --- |
-| `levels.js` | The plan every level follows, the nine themes, and their puzzles. **Edit this one to change what is in a level, its backgrounds, its treats, or its outfits.** |
-| `wardrobe.js` | The list of outfits, hats, and shoes. **Edit this one to add clothes.** |
+| `levels.js` | The plan every level follows, the nine themes, and their puzzles. **Edit this one to change what is in a level, its backgrounds, its treats, or its outfits.** There is an empty spot for each level's own music too, but nothing plays it yet |
+| `wardrobe.js` | The list of outfits, hats, and shoes. **Edit this one to add clothes.** The ones marked `bonus` are put away for later |
 | `index.html` | The page itself: the six screens and their buttons |
 | `style.css` | Sizes, colors, and layout of the screens |
 | `blob-*.png` | The original character pictures that the drawings are based on |
 | `blob.js` | Draws the shaggy blob in layers, with his faces |
 | `mustache.js` | Draws the mustache blob, his faces, and his clothes |
+| `costumes.js` | Draws the shaggy blob's costumes: the explorer, the pirate, the alien, the striped suit, and the sorcerer's robe |
 | `sunglasses.js` | Draws the sunglasses blob, her faces, and her clothes |
 | `curly.js` | Draws the curly blob, her faces, and her clothes |
 | `chihuahua.js` | Draws the little dog with the big ears, with faces and clothes |
@@ -37,7 +40,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
 | `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
 | `oddhouse.js` | The strange house level: the giant foot, the door with a face, the thirsty plant, the skeleton, the rude TV, and the hungry couch |
-| `camping.js` | The raccoon for the camping trip, and the sheep, the scarecrow, and the cow for the farm |
+| `camping.js` | The raccoon, the sheep, the scarecrow, and the cow |
 | `island.js` | The hermit crab, the whale, and the volcano |
 | `circus.js` | The seal, the popcorn machine, and the hot hoop |
 | `snowday.js` | The walrus, the moose, the yeti, and the snowdrift |

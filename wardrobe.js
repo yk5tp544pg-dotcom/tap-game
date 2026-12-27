@@ -10,6 +10,7 @@
    shape  which drawing to use (they are further down this file)
    main   the biggest color
    trim   the detail color
+   bonus  no level wins it. It is kept for later, and for anyone who already has it
    hat, hair, glasses, shoes   what comes with an outfit (names from the lists below)
    ============================================================ */
 
@@ -18,29 +19,44 @@ const WARDROBE = {
   /* ---------- the shaggy blob ---------- */
   shaggy: {
     outfit: [
-      { name: "skeleton", shape: "skeleton", main: "#1d1b1c", trim: "#cdebf0" },
-      { name: "racer",    shape: "racer",    main: "#dc3a28", trim: "#fff3d9", hat: "wizard" },
-      { name: "monsters", shape: "monsters", main: "#fbf4e2", trim: "#6b9a3e" },
-      { name: "space",    shape: "space",    main: "#fbf4e2", trim: "#7d4fa3", hat: "helmet" },
-      { name: "gator",    shape: "gator",    main: "#d2c7c0", trim: "#ea6a3f", hat: "horns" },
-      { name: "camo",     shape: "camo",     main: "#8a7638", trim: "#fff3d9", shoes: "bluesneakers" },
-      { name: "snowcoat", shape: "snowcoat", main: "#5c7f36", trim: "#7ea2d8", hat: "snowhat" },
-      { name: "overalls", shape: "overalls", main: "#2f63a9", trim: "#dd3627", hat: "redcap", shoes: "redsneakers" },
-      { name: "soccer",   shape: "soccer",   main: "#2147a9", trim: "#fff8ea", shoes: "cleats" },
+      /* what he starts with, and then the outfit from each level, 1 to 9 (levels.js says which) */
+      { name: "tunic",    shape: "tunic",    main: "#908b38", trim: "#d9a441" },
       { name: "tropical", shape: "tropical", main: "#1a2434", trim: "#fa7a57", shoes: "clogs" },
+      { name: "safari",   shape: "safari",   main: "#d9b57c", trim: "#e0452f", dark: "#8a6436", hat: "pithhelmet", shoes: "brownboots" },
+      { name: "skeleton", shape: "skeleton", main: "#1d1b1c", trim: "#cdebf0", shoes: "blackshoes" },
+      { name: "pirate",   shape: "pirate",   main: "#fbf0dc", trim: "#4a7fae", vest: "#2f2c2f", gold: "#e0a23c", hat: "pirathat", shoes: "brownboots" },
+      { name: "alien",    shape: "alien",    main: "#3aa5a5", trim: "#c4d63c", dark: "#247c82", hat: "alienhood", shoes: "blackshoes" },
+      { name: "space",    shape: "space",    main: "#fbf4e2", trim: "#7d4fa3", hat: "helmet", shoes: "spaceboots" },
+      { name: "spooky",   shape: "spookysuit", main: "#f5efe0", trim: "#2b292c", shirt: "#fffaf0", shoes: "blackshoes" },
+      { name: "overalls", shape: "overalls", main: "#2f63a9", trim: "#dd3627", hat: "redcap", shoes: "redsneakers" },
+      { name: "sorcerer", shape: "robe",     main: "#dc4a32", trim: "#f3d9a0", hat: "wizard", shoes: "robeshoes" },
+      /* put away for later. "bonus" means no level wins it, and it only shows for someone who already has it */
+      { name: "racer",    shape: "racer",    main: "#dc3a28", trim: "#fff3d9", hat: "wizard", bonus: true },
+      { name: "monsters", shape: "monsters", main: "#fbf4e2", trim: "#6b9a3e", bonus: true },
+      { name: "gator",    shape: "gator",    main: "#d2c7c0", trim: "#ea6a3f", hat: "horns", bonus: true },
+      { name: "camo",     shape: "camo",     main: "#8a7638", trim: "#fff3d9", shoes: "bluesneakers", bonus: true },
+      { name: "snowcoat", shape: "snowcoat", main: "#5c7f36", trim: "#7ea2d8", hat: "snowhat", bonus: true },
+      { name: "soccer",   shape: "soccer",   main: "#2147a9", trim: "#fff8ea", shoes: "cleats", bonus: true },
     ],
     hat: [
-      { name: "wizard",   shape: "wizard",   main: "#2447ad", trim: "#f6c23c" },
+      { name: "pithhelmet", shape: "pithhelmet", main: "#dcb981", trim: "#8a6436" },
+      { name: "pirathat",  shape: "pirathat",  main: "#2f2c2f", trim: "#dca650", scarf: "#e0452f" },
+      { name: "alienhood", shape: "alienhood", main: "#3aa5a5", trim: "#c4d63c", dark: "#247c82" },
       { name: "helmet",   shape: "helmet",   main: "#7d4fa3", trim: "#fff3d9" },
-      { name: "horns",    shape: "horns",    main: "#dc3a28", trim: "#ffffff" },
-      { name: "snowhat",  shape: "snowhat",  main: "#fff3d9", trim: "#2f63b5" },
       { name: "redcap",   shape: "cap",      main: "#e2432a", trim: "#fff3d9", letter: "C" },
+      { name: "wizard",   shape: "wizard",   main: "#2447ad", trim: "#f6c23c" },
+      { name: "horns",    shape: "horns",    main: "#dc3a28", trim: "#ffffff", bonus: true },
+      { name: "snowhat",  shape: "snowhat",  main: "#fff3d9", trim: "#2f63b5", bonus: true },
     ],
     shoes: [
-      { name: "bluesneakers", shape: "sneakers", main: "#2a86b8", trim: "#c9d84a" },
-      { name: "redsneakers",  shape: "sneakers", main: "#dd3627", trim: "#2f63a9" },
-      { name: "cleats",       shape: "sneakers", main: "#dd3627", trim: "#fff8ea", socks: "#2f63a9" },
       { name: "clogs",        shape: "clogs",    main: "#8fc3ee", trim: "#1a2434" },
+      { name: "brownboots",   shape: "explorerboots", main: "#8a5230", trim: "#5c351d" },
+      { name: "blackshoes",   shape: "dressshoes", main: "#2d2b2e", trim: "#8b8890" },
+      { name: "spaceboots",   shape: "sneakers", main: "#fbf4e2", trim: "#b3cb22", socks: "#7d4fa3" },
+      { name: "redsneakers",  shape: "sneakers", main: "#dd3627", trim: "#2f63a9" },
+      { name: "robeshoes",    shape: "sneakers", main: "#c9442e", trim: "#8a5230" },
+      { name: "bluesneakers", shape: "sneakers", main: "#2a86b8", trim: "#c9d84a", bonus: true },
+      { name: "cleats",       shape: "sneakers", main: "#dd3627", trim: "#fff8ea", socks: "#2f63a9", bonus: true },
     ],
   },
 
@@ -447,7 +463,7 @@ const WARDROBE = {
 
 /* What each one wears the very first time, and when an outfit is taken off */
 const FIRST_LOOK = {
-  shaggy:   { outfit: null, hat: null, shoes: null },
+  shaggy:   { outfit: "tunic", hat: null, shoes: null },
   mustache: { outfit: "flowers", hat: "navycap", mustache: "mustache", glasses: null, shoes: null },
   sunglasses: { outfit: "sunset", hat: null, hair: null, glasses: "sunnies", shoes: null },
   curly: { outfit: "folk", hat: null, glasses: null, shoes: null },
@@ -466,7 +482,7 @@ const FIRST_LOOK = {
 
 /* The shirt for when no outfit is picked */
 const PLAIN_OUTFIT = {
-  shaggy: { name: "tunic", shape: "tunic", main: "#908b38", trim: "#d9a441" },
+  shaggy: WARDROBE.shaggy.outfit[0],
   mustache: WARDROBE.mustache.outfit[0],
   sunglasses: WARDROBE.sunglasses.outfit[3],
   curly: WARDROBE.curly.outfit[0],
@@ -486,9 +502,9 @@ const PLAIN_OUTFIT = {
 /* The tabs. "picture" is the item shown on the tab, "lists" is what is inside. */
 const TABS = {
   shaggy: [
-    { name: "outfit", picture: "racer", lists: ["outfit"] },
+    { name: "outfit", picture: "safari", lists: ["outfit"] },
     { name: "hat", picture: "redcap", lists: ["hat"] },
-    { name: "shoes", picture: "bluesneakers", lists: ["shoes"] },
+    { name: "shoes", picture: "redsneakers", lists: ["shoes"] },
   ],
   mustache: [
     { name: "outfit", picture: "flowers", lists: ["outfit"] },
@@ -681,7 +697,7 @@ const SHAPES = {
   /* ---------- hats ---------- */
   wizard: ({ main, trim }) =>
     solid("M118,80 C156,30 168,-54 214,-78 C262,-100 338,-66 346,-18 C348,8 326,10 320,-8 C314,-28 294,-34 278,-28 C302,0 318,40 332,80Z", main) + badgeStar(224, -40, 25, "#ffe9a8") + badgeStar(182, 14, 24, "#ffe9a8") + paint("M268,-6 A27,27 0 1 0 292,36 A23,23 0 0 1 268,-6Z", "#ffe08a", `stroke="${INK}" stroke-width="5" stroke-linejoin="round"`) +
-    pompom(66, 54, 36, "#2b2829", "#4b4648") + pompom(382, 54, 36, "#2b2829", "#4b4648") +
+    both(dot(66, 54, 40, "#2b2829", 11) + pen("M44,42 Q50,30 62,26", "#575055", 6)) +
     solid("M24,170 C14,98 120,60 224,60 C328,60 434,98 424,170 C404,118 316,96 224,96 C132,96 44,118 24,170Z", main) +
     `<path d="M116,72 C180,48 268,48 334,72" fill="none" stroke="${INK}" stroke-width="25" stroke-linecap="round"/><path d="M116,72 C180,48 268,48 334,72" fill="none" stroke="${trim}" stroke-width="15" stroke-linecap="round"/>` + [130, 154, 178, 202, 226, 250, 274, 298, 320].map(x => { const y = 72 - (1 - ((x - 225) / 109) ** 2) * 18; return pen(`M${x - 5},${y + 7} L${x + 5},${y - 7}`, "#a86f10", 4); }).join(""),
 
@@ -715,11 +731,12 @@ const SHAPES = {
     [[100, 476], [118, 464], [120, 484], [138, 474], [142, 458], [158, 466], [156, 484]].map(([x, y]) => dot(x, y, 4.5, trim)).join("")),
 };
 
-/* Face paint that comes with an outfit. The dark eye sockets only show when his eyes are open. */
+/* Face paint that comes with an outfit. The dark eye sockets only show around an open eye, so a closed one can still be seen. */
+const eyesOpen = face => ["happy", "sleepy", "chewing"].includes(face) ? [false, false] : (EXPRESSIONS[face]?.lids || [0, 0]).map(closed => closed < 1);
 const FACE_PAINT = {
   skeleton: face => {
     const puffs = [[108, 240], [114, 264], [134, 284], [162, 297], [192, 304], [224, 306], [256, 304], [286, 297], [314, 284], [334, 264], [340, 240]].map(([x, y]) => dot(x, y, 18, "#fffaf0")).join("");
-    const eyes = !["happy", "sleepy", "chewing", "content"].includes(face) ? `<ellipse cx="162" cy="193" rx="51" ry="42" fill="${INK}"/><ellipse cx="274" cy="191" rx="52" ry="42" fill="${INK}"/>` : "";
+    const [left, right] = eyesOpen(face), eyes = (left ? `<ellipse cx="162" cy="193" rx="51" ry="42" fill="${INK}"/>` : "") + (right ? `<ellipse cx="274" cy="191" rx="52" ry="42" fill="${INK}"/>` : "");
     return puffs + paint("M110,90 H338 L340,240 L330,270 L286,298 H162 L118,270 L108,240Z", "#fffaf0") + eyes + paint("M218,206 C210,218 200,232 208,236 Q214,238 218,231 Q222,238 229,236 C237,232 227,218 218,206Z", INK);
   },
 };
@@ -739,6 +756,6 @@ const DRAWN_IN_FRONT = new Set();        // shoes that go in front of the clothe
 
 /* The part of the drawing each button zooms in on */
 const CLOSE_UP = {
-  racer: "4 262 440 196", wizard: "6 -100 436 280", helmet: "-2 -14 452 360", horns: "56 -34 336 170", snowhat: "18 -98 412 270", cap: "4 -58 430 220",
+  racer: "4 262 440 196", safari: "4 262 440 196", wizard: "6 -100 436 280", helmet: "-2 -14 452 360", horns: "56 -34 336 170", snowhat: "18 -98 412 270", cap: "4 -58 430 220",
   sneakers: "68 408 128 104", clogs: "68 408 128 104",
 };

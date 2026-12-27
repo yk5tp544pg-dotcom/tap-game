@@ -9,8 +9,11 @@
    ============================================================ */
 
 /* The one outfit each character owns from the start */
-const START_OUTFIT = { shaggy: "skeleton", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar", goatee: "stripes", catglasses: "zip",
+const START_OUTFIT = { shaggy: "tunic", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar", goatee: "stripes", catglasses: "zip",
                        beard: "canvas", golfer: "dots", wavy: "brown", stubble: "flannel", redhead: "sundress", jolly: "stripes", specs: "palms", aussie: "collar" };
+
+/* When an outfit is changed for a new one, anyone who had won the old one gets the new one too */
+const REPLACED = { shaggy: [["outfit:racer", "outfit:sorcerer"]] };
 
 /* ---------- Remember it all on this device ----------
    solved  how many puzzles have been solved, in order
@@ -28,6 +31,8 @@ const wardrobeSlots = who => Object.keys(WARDROBE[who]);
 function piecesOf(who, outfit) {
   return ["outfit:" + outfit.name, ...wardrobeSlots(who).filter(slot => slot !== "outfit" && outfit[slot]).map(slot => slot + ":" + outfit[slot])];
 }
+/* The outfits that can be won. The "bonus" ones are put away for later, for those who don't already have them. */
+const prizesOf = who => WARDROBE[who].outfit.filter(o => !o.bonus);
 const wearing = look => Object.keys(look).filter(slot => look[slot]).map(slot => slot + ":" + look[slot]);
 
 (function loadProgress() {
@@ -48,7 +53,10 @@ const wearing = look => Object.keys(look).filter(slot => look[slot]).map(slot =>
   for (const who in WARDROBE) {
     const start = piecesOf(who, findItem(who, "outfit", START_OUTFIT[who]));
     const before = saved?.own?.[who];                // the first time, they keep whatever they have on
-    progress.own[who] = [...new Set([...start, ...wearing(FIRST_LOOK[who]), ...(Array.isArray(before) ? before : wearing(looks[who]))])];
+    const mine = [...start, ...wearing(FIRST_LOOK[who]), ...(Array.isArray(before) ? before : wearing(looks[who]))];
+    for (const [had, now] of REPLACED[who] || []) if (mine.includes(had)) mine.push(now);
+    for (const outfit of WARDROBE[who].outfit) if (mine.includes("outfit:" + outfit.name)) mine.push(...piecesOf(who, outfit));      // clothes can get new shoes later
+    progress.own[who] = [...new Set(mine)];
   }
   saveProgress();
 })();
@@ -84,20 +92,20 @@ function friendFor(puzzle) {
   const level = Math.max(0, levelOf(puzzle)), rival = rivalOf(character), start = EVERYONE.indexOf(character) * 2 % EXTRAS.length;
   const friends = [...MAIN_CAST, ...EXTRAS.slice(start), ...EXTRAS.slice(0, start)].filter(who => who !== character && who !== rival);
   if (rival) friends.splice(levelCount - 1, 0, rival);
-  const friend = friends[level % friends.length];
-  const upTree = CHARACTER_LAYERS[friend].rolls && partsOf(LEVELS[puzzle]).some(part => part.obstacle === "tree");      // no wheelchairs up trees
-  return upTree ? friends[(level + 2) % friends.length] : friend;
+  const inTree = LEVELS.findIndex(puzzle => partsOf(puzzle).some(part => part.obstacle === "tree")), up = levelOf(inTree), other = up ? up - 1 : 1;
+  if (inTree >= 0 && CHARACTER_LAYERS[friends[up]].rolls) [friends[up], friends[other]] = [friends[other], friends[up]];      // no wheelchairs up trees, so two friends trade levels
+  return friends[level % friends.length];
 }
 
 /* Every level has its own outfit for each character: the one its theme asks for (levels.js), or level 1 has the first one to win, and so on */
-const outfitFor = level => findItem(character, "outfit", THEMES[level]?.outfits?.[character]) || WARDROBE[character].outfit.filter(o => o.name !== START_OUTFIT[character])[level];
+const outfitFor = level => findItem(character, "outfit", THEMES[level]?.outfits?.[character]) || prizesOf(character).filter(o => o.name !== START_OUTFIT[character])[level];
 
 /* What a level's present holds. Won that one already? Then the next one for whoever is playing, then for the others. */
 function nextPrize(level) {
   const mine = outfitFor(level);
   if (mine && !owns(character, "outfit", mine.name)) return { who: character, outfit: mine };
   for (const who of [character, ...Object.keys(WARDROBE)]) {
-    const outfit = WARDROBE[who].outfit.find(o => !owns(who, "outfit", o.name));
+    const outfit = prizesOf(who).find(o => !owns(who, "outfit", o.name));
     if (outfit) return { who, outfit };
   }
   return null;
