@@ -5,7 +5,7 @@ Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the 
 the one object that solves the problem. Solving puzzles opens more of them, and finishing
 a level wins a new outfit. There are 9 levels, and each character has 9 outfits to win.
 
-Every level has a theme (outdoors, a strange house, beach, farm, carnival, snow, treasure, spooky, space) and the same five puzzles:
+Every level has a theme (camping, a strange house, an island, a farm, the circus, snow, a toy bedroom, a spooky night, space) and the same five puzzles:
 
 | Puzzle | What is in the way | Choices |
 | --- | --- | --- |
@@ -37,6 +37,14 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
 | `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
 | `oddhouse.js` | The strange house level: the giant foot, the door with a face, the thirsty plant, the skeleton, the rude TV, and the hungry couch |
+| `camping.js` | The raccoon for the camping trip, and the sheep, the scarecrow, and the cow for the farm |
+| `island.js` | The hermit crab, the whale, and the volcano |
+| `circus.js` | The seal, the popcorn machine, and the hot hoop |
+| `snowday.js` | The walrus, the moose, the yeti, and the snowdrift |
+| `toybox.js` | The wind-up mouse, the big teddy, the rocking horse, and the jigsaw puzzle |
+| `spooky.js` | The pumpkin, the ghost, the mummy, the witch, and the giant web |
+| `space.js` | The astronaut, the fallen star, and the planet with no ring |
+| `places.js` | The scenery behind the path: barns, tents, palm trees, planets, and more |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |
 | `acting.js` | The moves themselves, and what decides who does which one, and when |
