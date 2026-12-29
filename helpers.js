@@ -239,7 +239,7 @@ const oddsAndEnds = (me, ...names) => names.filter(name => name !== me.answer);
 const FLOPS = {
   /* This is the worst thing that has ever happened */
   async allTheDrama(me) {
-    me.face("aghastL"); say(me.who, "heck"); await me.go(.35, t => { me.a.y = -10 * arc(t); me.a.x = me.home.x + 4 * smooth(t); }); await me.hold(.4);
+    me.face("aghastL"); voice(me.who, "look", { like: "heck" }); await me.go(.35, t => { me.a.y = -10 * arc(t); me.a.x = me.home.x + 4 * smooth(t); }); await me.hold(.4);
     me.face("woe"); await me.go(1.1, t => me.tip(10 * wave(t, 2) * easeOff(t)));
     me.face("whyMe");
     const swoon = on => { me.a.tilt = 13 * on; me.a.tall = 1 - .13 * on; me.a.x = me.home.x - 14 * on; me.tip(9 * on); me.show(mitt(me, "mitt", mix(330, 296, on), mix(400, 168, on), -20, 1.15 * Math.min(1, on * 3))); };
@@ -251,7 +251,7 @@ const FLOPS = {
 
   /* What is this doing here? */
   async howAnnoying(me) {
-    me.face("sideL"); await me.hold(.5); me.face("stareL"); await me.hold(.4); me.face("scoldL"); say(me.who, "huh");
+    me.face("sideL"); await me.hold(.5); me.face("stareL"); await me.hold(.4); me.face("scoldL"); voice(me.who, "look", { like: "huh" });
     await me.go(1.3, t => { const tap = bumps(t, 6); me.a.tilt = -4 * easeOff(t) - 2 * tap; me.a.tall = 1 + .02 * tap; });
     await me.go(1.2, t => { const on = easeOff(t); me.a.tilt = -8 * on; me.show(otherHand(me.who, "point", 330, 350 + 12 * wave(t, 4) * on, -10 + 12 * wave(t, 4) * on, 1.1 * on)); }); me.show("");
     me.face("away"); Sound.play("thud");
@@ -269,7 +269,7 @@ const FLOPS = {
     me.face("proud"); await nod(me, 2); Sound.play("beep"); await me.hold(.4);
     Sound.play("rumble"); await me.go(1.1, t => { place(3 * wave(t, 14) * t, -4 * bumps(t, 9) * t, 7 * wave(t, 9) * t, 1 + .12 * t); if (t > .55) me.face("peekL"); });
     /* The wrong way! */
-    Sound.play("pop"); Sound.play("whee"); say(me.who, "uhoh");
+    Sound.play("pop"); Sound.play("whee"); voice(me.who, "oops", { like: "uhoh" });
     burst(x, -46, 16, [WHITE, CREAM, BUTTER], { fast: 130, fall: 0, seconds: .9, size: 9 });
     const away = view.right + 90 - me.home.x;
     await me.go(1, t => {
@@ -295,7 +295,7 @@ const FLOPS = {
     await me.go(1.1, t => { me.a.tilt = 5 * wave(t, 2) * t; things.forEach((thing, i) => draw(thing, { x: me.a.x + (i + 1) * 8 * wave(t, 2) * t, turn: 12 * wave(t, 2) * t })); if (t > .5) me.face("upR"); });
     me.a.tilt = 0;
     await Promise.all(things.map((thing, i) => thing.move({ x: me.a.x + [-52, 24, -26][i], y: -16, turn: [-200, 260, -340][i] }, .5 + i * .1, 14).then(() => Sound.play("thud"))));
-    say(me.who, "huh"); me.face("stare"); await me.hold(.7); me.face("sideL"); await me.hold(.5);
+    voice(me.who, "look", { like: "huh" }); me.face("stare"); await me.hold(.7); me.face("sideL"); await me.hold(.5);
     things.forEach(thing => thing.vanish()); me.face("proud"); await nod(me, 1, .6);                // that was the plan all along
   },
 
@@ -308,7 +308,7 @@ const FLOPS = {
       me.undo.push(() => thing.el.remove());
       Sound.play("pop"); await thing.move({ x: me.a.x - 46, y: -66, size: .5, turn: -10 }, .28, 14);
       me.face(["stareL", "eyebrow", "scoldL"][i]); await me.hold([.55, .4, .3][i]);
-      if (i === 1) say(me.who, "huh");
+      if (i === 1) voice(me.who, "look", { like: "huh" });
       shakeHead(me, 1); await me.hold(.36);                     // no.
       Sound.play("whee"); thing.move({ x: view.right + 60, y: -90, turn: 420 }, .55, 60).then(() => thing.el.remove());     // over the shoulder
       me.face("sideL"); await me.hold(.25);
@@ -321,7 +321,7 @@ const FLOPS = {
   async barkAndRun(me) {
     me.face("peekL"); await me.hold(.45); me.face("wide"); await me.go(.3, t => { me.a.y = -13 * arc(t); });
     for (let i = 0; i < 2; i++) { Sound.play("woof"); me.face(i ? "peekL" : "aghastL"); await me.go(.5, t => { me.a.x = me.home.x - 9 * bumps(t, 2); me.a.y = -7 * bumps(t, 2); me.a.tilt = -7 * bumps(t, 2); }); }
-    say(me.who, "uhoh"); await me.go(.6, t => { me.a.x = me.home.x + 1.8 * wave(t, 12); me.a.tall = 1 - .14 * smooth(t); });      // it did not go away
+    voice(me.who, "oops", { like: "uhoh" }); await me.go(.6, t => { me.a.x = me.home.x + 1.8 * wave(t, 12); me.a.tall = 1 - .14 * smooth(t); });      // it did not go away
     me.a.tall = 1; me.face("peekR"); Sound.play("whee");
     burst(me.a.x - 20, -8, 8, [WHITE, CREAM], { fast: 60, fall: -10, seconds: .7, size: 7 });
     const away = view.right + 70 - me.home.x;
@@ -345,7 +345,7 @@ const FLOPS = {
     await press(); me.face("sideL"); await me.hold(.6);
     me.face("down"); await press(); await press(); me.face("stareL"); await me.hold(.5);
     me.face("puzzled"); Sound.play("squeak"); await me.go(.7, t => { gadget.turn = -20 + 26 * wave(t, 4); gadget.y = at.y - 8 * bumps(t, 4); gadget.draw(); });      // maybe if he shakes it
-    me.face("scoldL"); say(me.who, "grunt"); await press(true); await press(true); await press(true); await me.hold(.3);
+    me.face("scoldL"); voice(me.who, "effort"); await press(true); await press(true); await press(true); await me.hold(.3);
     me.face("whyMe"); gadget.move({ x: view.right + 60, y: -60, turn: 500 }, .6, 70); await me.hold(.9);
     me.face("sigh"); await me.go(.8, t => { me.a.tall = 1 - .08 * smooth(t); me.a.wide = 1 + .05 * smooth(t); });
   },
@@ -357,7 +357,7 @@ const FLOPS = {
     for (let i = 0; i < 3; i++) { Sound.play("locked"); await me.go(.3, t => { watch.turn = 14 * wave(t, 1); watch.draw(); }); }
     me.face("glareDown"); await me.go(.9, t => { me.a.tilt = -5 - 6 * smooth(t); me.a.x = me.home.x - 10 * smooth(t); }); await me.hold(.6);                        // a little closer
     watch.vanish(); me.face("stare"); await me.go(.4, t => { me.a.tilt = -11 * (1 - smooth(t)); me.a.x = me.home.x - 10 * (1 - smooth(t)); }); await me.hold(.7);
-    say(me.who, "huh"); await MOVES.eyeRoll(me); await MOVES.shrug(me);
+    voice(me.who, "look", { like: "huh" }); await MOVES.eyeRoll(me); await MOVES.shrug(me);
   },
 
   /* What puzzle? This is a concert! */
@@ -367,7 +367,7 @@ const FLOPS = {
     const strum = (seconds, times, wild) => me.go(seconds, t => { me.a.tilt = -8 + wild * wave(t, times); me.a.y = -wild * bumps(t, times); Object.assign(guitar, { x: me.a.x - 8, y: -30 + me.a.y, turn: -58 + 2 * wild * wave(t, times * 2) }); guitar.draw(); });
     await strum(1.2, 3, 6); me.face("happy"); musicNotes(me); await strum(1.2, 5, 14);
     Sound.play("whee"); guitar.move({ x: view.right + 60, y: -170, turn: 700 }, .6, 40); me.a.tilt = me.a.y = 0; await spin(me);                                 // and the crowd goes wild
-    me.face("friendly"); await RIGHT_MOVES.takeABow(me); me.face("sideL"); await me.hold(.5); say(me.who, "uhoh"); me.face("puzzled"); await me.hold(.6); await MOVES.goofyGrin(me);       // oh, right. The puzzle
+    me.face("friendly"); await RIGHT_MOVES.takeABow(me); me.face("sideL"); await me.hold(.5); voice(me.who, "oops", { like: "uhoh" }); me.face("puzzled"); await me.hold(.6); await MOVES.goofyGrin(me);       // oh, right. The puzzle
   },
 
   /* He had it a moment ago */
@@ -378,11 +378,11 @@ const FLOPS = {
       const idea = newProp(name, at.x, at.y, .01); me.undo.push(() => idea.el.remove()); Sound.play("bop"); await idea.move({ size: .34 }, .22); me.face("upL"); await me.hold(.45); me.face("puzzled"); await shakeHead(me, 1); idea.vanish(); await me.hold(.15);
     }
     me.face("wide"); Sound.play("twinkle"); await me.go(.4, t => { me.a.tall = 1 + .06 * arc(t); me.a.tilt = -8 * (1 - t); }); await me.hold(.5);                 // aha!
-    Sound.play("pop"); cloud.remove(); me.face("stare"); await me.hold(.8); say(me.who, "huh"); me.face("puzzled"); await lean(me, 9); await me.hold(.5); me.face("content"); await nod(me, 1);
+    Sound.play("pop"); cloud.remove(); me.face("stare"); await me.hold(.8); voice(me.who, "look", { like: "huh" }); me.face("puzzled"); await lean(me, 9); await me.hold(.5); me.face("content"); await nod(me, 1);
   },
 
   /* For anyone who doesn't have a routine of their own */
-  async oops(me) { me.face("sideL"); await me.hold(.5); await MOVES.think(me); say(me.who, "uhoh"); await MOVES.shrug(me); },
+  async oops(me) { me.face("sideL"); await me.hold(.5); await MOVES.think(me); voice(me.who, "oops", { like: "uhoh" }); await MOVES.shrug(me); },
 };
 
 /* The machine, one piece at a time, sitting on 0,0 */

@@ -199,6 +199,7 @@ addScene("boulder", {
     await wait(.35);
     const lever = turn => prop.el.setAttribute("transform", `translate(${slot.x},-26) rotate(${turn}) translate(0,-46) scale(.9)`);
     Sound.play("creak");
+    effort(blob);
     await animate(.6, t => lever(mix(-24, 34, smooth(t))));      // heave!
     Sound.play("clunk");
     for (const lamp of part$("lamp").children) lamp.setAttribute("fill", GLOW);

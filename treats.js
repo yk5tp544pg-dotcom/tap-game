@@ -35,7 +35,7 @@ const crumbs = (x, y = -25) => burst(x, y, 8, [TAN, CREAM, CORAL], { fast: 70, s
 async function chewUp(bite) {
   blob.mood("chew");
   Sound.play(bite);
-  say(character, "yum", .3);
+  voice(character, "eat", { delay: .3 });
   crumbs(blob.x);
   await blob.squish(.75);
 }
@@ -75,7 +75,7 @@ const EATS = {
     }
     treat.gone();
     Sound.play(bite);
-    say(character, "yum", .1);
+    voice(character, "eat", { delay: .1 });
     await blob.squish(.4);
   },
 
@@ -126,7 +126,7 @@ const EATS = {
     treat.gone();
     blob.mood("chew");
     Sound.play(bite);
-    say(character, "yum", .1);
+    voice(character, "eat", { delay: .1 });
     await animate(1.1, t => { blob.wide = 1 + .3 * smooth(t); blob.tall = 1 + .08 * smooth(t); blob.draw(); });
     blob.mood("wow");
     Sound.play("burp");
@@ -158,7 +158,7 @@ async function passBite(name, pal, later) {
   bite.remove();
   pal.mood("chew");
   Sound.play(biteSound(name));
-  say(pal.who, "yum", .3);
+  voice(pal.who, "eat", { delay: .3 });
   crumbs(pal.x);
   await pal.squish(.7);
 }

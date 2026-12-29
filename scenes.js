@@ -449,6 +449,7 @@ addScene("ocean", {
     };
     drawRing();
     await wait(.25);
+    effort(blob);
     for (let i = 0; i < 3; i++) {                      // pull... pull... pull!
       Sound.play(i < 2 ? "drip" : "splash");
       animate(.5, t => { blob.y = -12 * arc(t); blob.draw(); });

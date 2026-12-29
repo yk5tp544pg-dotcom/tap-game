@@ -123,11 +123,11 @@ function openTab({ name, lists }) {
 }
 
 /* Tapping the blob makes a random sound, with a face to match */
-const SAYING = { heck: ["happy", 1.6], huh: ["puzzled", 1.3], uhoh: ["kind", 1.3], grunt: ["happy", 1.6], yum: ["chewing", 1.8] };
 function doTrick() {
   const word = sayAnything(character);
   if (word === "yum") Sound.play("munch");
-  act(SAYING[word]);
+  const { face, tapped = face, seconds } = WORD_FACES[word];
+  act([tapped, seconds]);
 }
 
 function openDressUp() {

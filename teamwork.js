@@ -101,6 +101,7 @@ const TEAMWORK = {
     await helperMoves(.45, t => { helper.x = mix(from, OBSTACLE_X, smooth(t)); helper.tall = mix(1, low, smooth(Math.min(1, t * 1.6))); helper.wide = 1 + .12 * smooth(t); });       // ducks down, and under
     friend.mood("happy");
     const lift = y => { friend.y = y; friend.draw(); helper.tall = -(y + 4) / full; helper.wide = 1 + .12 * Math.max(0, (1 - helper.tall) / (1 - low)); helper.draw(); };
+    effort(helper);
     for (const more of [5, 9]) { Sound.play("creak"); await animate(.45, t => lift(up - more * arc(t))); }                                    // heave... ho...
     Sound.play("pop"); front$("loop").remove();
     animate(.8, t => part$("vine").setAttribute("transform", `translate(0,${-420 * t * t}) rotate(${5 * Math.sin(t * 9)})`));

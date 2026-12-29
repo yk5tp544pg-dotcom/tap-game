@@ -104,10 +104,12 @@ const TRAIT_MOVES = {
    WHAT'S THIS? The first look at something in the way: stop, look,
    tilt the head, blink, and glance at you. They keep their own face,
    with just a hint of what they think of it ("wonder" in personality.js).
+   When they say something about it, their face goes with the word (voicelist.js).
    ============================================================ */
 async function wonder(me) {
-  const { face, tilt } = PERSONALITIES[me.who].wonder, dog = !SIZES[me.who].wide, way = me.a.rolls ? -1 : 1;
+  const { tilt } = PERSONALITIES[me.who].wonder, face = WORD_FACES[me.said]?.face || PERSONALITIES[me.who].wonder.face, dog = !SIZES[me.who].wide, way = me.a.rolls ? -1 : 1;
   const tip = (from, to, seconds) => me.go(seconds, t => { const now = mix(from, to, smooth(t)); if (dog) me.a.tilt = now; else tipHead(elementOf(me.a), me.who, now * way); });
+  if (WORD_FACES[me.said]?.startle) { me.face(face); await me.go(.4, t => { me.a.y = -11 * arc(t); me.a.tall = 1 + .1 * arc(t); }); }       // whoa!
   me.face(dog || me.a.rolls ? "sideR" : "smirk");       // over there. (Most of them look that way already)
   await me.hold(.2);
   await tip(0, tilt, .3);
@@ -160,7 +162,7 @@ const WRONG_MOVES = {
     me.face("wide"); await me.prop.move({ x: me.a.x + 70, y: -8, turn: 260 }, .45, 20); Sound.play("thud"); me.face("happy"); await me.hold(.6);
   },
   async jumpBack(me) {
-    const at = me.a.x; await setDown(me); me.face("wide"); say(me.who, "huh");
+    const at = me.a.x; await setDown(me); me.face("wide"); voice(me.who, "oops", { like: "huh" });
     await me.go(.35, t => { me.a.x = at - 34 * smooth(t); me.a.y = me.home.y - 20 * arc(t); }); me.face("peekR");
     await me.go(.7, t => { me.a.x = at - 34 + 1.6 * wave(t, 12); }); await stepTo(me, -16, .5, 4); await me.hold(.3); await stepTo(me, 0, .5, 4); me.face("puzzled"); await lean(me, 9); me.face("kind"); await me.hold(.5);
   },
