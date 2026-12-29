@@ -13,14 +13,6 @@
 const TEAM_X = 262;
 
 const helperMoves = (seconds, step) => animate(seconds, t => { step(t); helper.draw(); });
-/* Both hands up in the air, or down again. "up" goes from 0 to 1 */
-function handsUp(actor, up) {
-  let g = $(actor.el).querySelector(".lifting");
-  if (!g) { g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "lifting"); $(actor.el).querySelector(".act > g").append(g); }
-  const y = mix(390, 150, up);
-  g.innerHTML = up > .02 ? hand(actor.who, "mitt", 372, y, 14, 1.25) + otherHand(actor.who, "mitt", 372, y, 14, 1.25) : "";
-}
-
 const TEAMWORK = {
   /* Stomp, stomp, STOMP! Every jump pops the friend up a little higher */
   async mud(prop) {
@@ -46,8 +38,9 @@ const TEAMWORK = {
     await Promise.all([prop.move({ turn: 125 }, .3), helperMoves(.3, t => { helper.tilt = -9 + 9 * smooth(t); })]);
     prop.vanish();
     await animate(.4, t => front$("lock").setAttribute("transform", `translate(0,${t * 40}) scale(${1 - t})`));
-    const home = blob.x; await Promise.all([blob.hopTo(OBSTACLE_X - 106), wait(.2)]);
-    /* A little... a little more... and UP! */
+    const home = blob.x; await Promise.all([blob.hopTo(OBSTACLE_X - (blob.rolls ? 104 : 94)), helper.hopTo(OBSTACLE_X + 96)]);
+    /* A little... a little more... and UP! Everyone holds on to the bar on their own side */
+    const grip = addEffect(""), holding = (up, size = 1) => { const y = -112 * up - 15 * (1 - .94 * up); grip.innerHTML = team.map((who, i) => hand(who.who, "fist", OBSTACLE_X + (i ? 49 : -49), y, 0, .3 * size)).join(""); };
     const bars = up => front$("bars").setAttribute("transform", `translate(0,${-119 * (1 - .06) * up}) scale(1,${1 - .94 * up})`), team = [blob, helper];
     let was = 0;
     for (const [to, seconds] of [[.16, .5], [.32, .5], [1, .55]]) {
@@ -55,13 +48,14 @@ const TEAMWORK = {
       for (const who of team) who.face(to < 1 ? "sleepy" : "happy");
       await animate(seconds, t => {
         const up = to < 1 ? mix(was, to, arc(t * .62)) : mix(was, 1, smooth(t)); bars(up);
-        for (const who of team) { who.tall = 1 + (to < 1 ? .05 * Math.sin(t * 40) * arc(t) : .14 * arc(t)); handsUp(who, .6 + .4 * up); who.draw(); }
+        for (const who of team) { who.tall = 1 + (to < 1 ? .05 * Math.sin(t * 40) * arc(t) : .14 * arc(t)); who.draw(); }
+        holding(up);
       });
       was = to < 1 ? mix(was, to, arc(.62)) : 1;
     }
     bars(1); Sound.play("clunk"); stepOut();
     friend.mood("happy"); friend.y = 0;
-    animate(.3, t => { for (const who of team) { handsUp(who, 1 - smooth(t)); who.tall = 1; who.draw(); } });
+    animate(.3, t => { holding(1, 1 - smooth(t)); for (const who of team) { who.tall = 1; who.draw(); } }).then(() => grip.remove());
     blob.hopTo(home);
     await friend.hopTo(OBSTACLE_X - 30, true);
     await helper.hopTo(TEAM_X);
