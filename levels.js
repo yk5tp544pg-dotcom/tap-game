@@ -222,8 +222,8 @@ const THEMES = [
 
   /* 8. The Jump-and-Run Kingdom: over the hills, through the mushroom forest, under the ground, up in the sky, and into the castle. Its backgrounds are in kingdom.js, and kingdomplay.js has the rest */
   { name: "jumpgame", places: ["kingdomhills"], music: "", everyone: true,
-    outfits: { shaggy: "overalls", curly: "gardenqueen", sunglasses: "starracer", mustache: "pitcrew", catglasses: "toadstooldress", beard: "goodking", golfer: "champion", wavy: "inventor",
-               stubble: "dinosaur", redhead: "starempress", specs: "blockbuilder", goatee: "schemer", jolly: "overallstar", aussie: "kartpup", chihuahua: "pupqueen" },
+    outfits: { shaggy: "overalls", chihuahua: "pupdino", sunglasses: "pinkgown", mustache: "greenoveralls", curly: "petalgown", beard: "bluevest", golfer: "gorilla", wavy: "turtle",
+               stubble: "raccoon", redhead: "stargown", jolly: "redvest", catglasses: "swampdress", specs: "shellinventor", goatee: "karter", aussie: "mushroomdress" },
     cover: "kingdomhills", party: "throneroom", present: "starblock",
     puzzles: [
       { snack: "carrot",       path: [["fallenstar", "key", "sock"]] },
