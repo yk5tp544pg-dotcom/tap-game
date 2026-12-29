@@ -149,6 +149,12 @@ const PLACES = {
   castlegarden: { paint: "castlegarden", sky: "#6A67B4", ground: "#B99AAE", air: "sparkle", props: true },
   castlecourt:  { paint: "castlecourt",  sky: "#5A5AA8", ground: "#B493AC", air: "sparkle", props: true },
   castlenight:  { paint: "castlenight",  sky: "#1C2350", ground: "#5E5486", air: "sparkle", props: true },
+  /* The Pirates, painted one by one in harbor.js */
+  bonecave:      { paint: "bonecave",      sky: "#1B373F", ground: "#5E7A70", air: "drips", step: "echo" },
+  seabattle:     { paint: "seabattle",     sky: "#22405C", ground: "#3E7478", air: "farbattle", step: "plank" },
+  harbortown:    { paint: "harbortown",    sky: "#2B4A66", ground: "#8D8272", air: "waves" },
+  chickenmarket: { paint: "chickenmarket", sky: "#233E5A", ground: "#8D8272", air: "waves" },
+  oldjail:       { paint: "oldjail",       sky: "#5E5D57", ground: "#6A675D", air: "drips", step: "echo" },
   /* The Lost Temple. These are painted one by one in ruins.js.  step = how the footsteps sound.  air = what you hear in the distance (sounds.js) */
   templegate:  { paint: "templegate",  sky: "#EBD49B", ground: "#4F6240", air: "birds" },
   ravine:      { paint: "ravine",      sky: "#EAD09A", ground: "#2B4745", air: "wind", step: "plank" },

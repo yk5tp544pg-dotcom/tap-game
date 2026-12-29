@@ -24,7 +24,7 @@ const WARDROBE = {
       { name: "tropical", shape: "tropical", main: "#1a2434", trim: "#fa7a57", shoes: "clogs" },
       { name: "safari",   shape: "safari",   main: "#d9b57c", trim: "#e0452f", dark: "#8a6436", hat: "pithhelmet", shoes: "brownboots" },
       { name: "skeleton", shape: "skeleton", main: "#1d1b1c", trim: "#cdebf0", shoes: "blackshoes" },
-      { name: "pirate",   shape: "pirate",   main: "#fbf0dc", trim: "#4a7fae", vest: "#2f2c2f", gold: "#e0a23c", hat: "pirathat", shoes: "brownboots" },
+      { name: "pirate",   shape: "pirate",   main: "#26406b", trim: "#cf4c3c", hat: "deckbandana", shoes: "brownboots" },
       { name: "alien",    shape: "alien",    main: "#3aa5a5", trim: "#c4d63c", dark: "#247c82", hat: "alienhood", shoes: "blackshoes" },
       { name: "space",    shape: "space",    main: "#fbf4e2", trim: "#7d4fa3", hat: "helmet", shoes: "spaceboots" },
       { name: "spooky",   shape: "spookysuit", main: "#f5efe0", trim: "#2b292c", shirt: "#fffaf0", shoes: "blackshoes" },
@@ -42,7 +42,7 @@ const WARDROBE = {
     hat: [
       { name: "pithhelmet", shape: "pithhelmet", main: "#dcb981", trim: "#8a6436" },
       { name: "trailfedora", shape: "trailfedora", main: "#8a5a38", trim: "#40281a" },
-      { name: "pirathat",  shape: "pirathat",  main: "#2f2c2f", trim: "#dca650", scarf: "#e0452f" },
+      { name: "pirathat",  shape: "pirathat",  main: "#2f2c2f", trim: "#dca650", scarf: "#e0452f", bonus: true },
       { name: "alienhood", shape: "alienhood", main: "#3aa5a5", trim: "#c4d63c", dark: "#247c82" },
       { name: "helmet",   shape: "helmet",   main: "#7d4fa3", trim: "#fff3d9" },
       { name: "redcap",   shape: "cap",      main: "#e2432a", trim: "#fff3d9", letter: "C" },

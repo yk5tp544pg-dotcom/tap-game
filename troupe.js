@@ -1,14 +1,17 @@
 /* ============================================================
-   THE TROUPE'S COSTUMES. Two sets of clothes for the whole cast:
+   THE TROUPE'S COSTUMES. Four sets of clothes for the whole cast:
      the kingdom   princesses, mushrooms, turtles, a raccoon, a gorilla, a dinosaur
      the temple    a 1930s expedition looking for lost treasure
 
-   In those two levels everybody wears theirs on their own
+     the park      a day out: mouse ears, stripes, ball gowns
+     the cove      a crew of pirates
+
+   In those levels everybody wears theirs on their own
    ("everyone" in levels.js), and finishing the level wins it for good.
 
    TROUPE, at the end, is the list: who wears what. Above it are the
    sewing kit (pieces that fit any body), the hats, and the drawings.
-   The shaggy one already has both, in wardrobe.js.
+   The shaggy one's first two are in wardrobe.js.
    ============================================================ */
 
 {                                         // everything in here is only for this file
@@ -359,6 +362,86 @@ Object.assign(CHAIR_TRIM, {
     front: dot(1088, 1332, 66, "#e2ae45", 20) + dot(1088, 1332, 42, "#fff6df", 10) + paint("M1088,1296 L1101,1332 H1075Z", "#c23f2c") + paint("M1088,1368 L1101,1332 H1075Z", "#33434f") + move(bagArt("#8a5a34", "#a8743f"), 470, 1440, 0, 1.75) + tube("M232,1330 V1372", "#4a3626", 10, 14) + bigShape("M196,1372 H268 L278,1470 H186Z", "#ffe08a", "", 18) + bigShape("M190,1362 H274 V1384 H190Z M182,1462 H282 V1484 H182Z", "#c98f3a", "", 14) },
 });
 
+/* ============================================================
+   DRESSED FOR THE COVE. A whole crew of pirates, drawn from one finished sheet of costumes.
+   The names of these are in TROUPE.cove, further down.
+   ============================================================ */
+const COVE = { navy: "#22385f", gold: "#e9b13c", red: "#cf4c3c", wine: "#7d2338", teal: "#1c6f6b", linen: "#fbf0d8", brown: "#7a4a2b", dark: "#4a3022", tan: "#b9803f" };
+/* A knot at the side, with its two ends */
+const sideKnot = (color, dark) => solid("M4,-4 C20,-22 44,-36 62,-30 C64,-12 48,4 12,8Z M4,4 C24,8 50,30 48,56 C28,58 6,38 -2,12Z", color, { edge: 9, inside: pen("M12,-2 L46,-20 M10,12 L36,42", dark, 5) }) + dot(2, 2, 13, color, 8);
+/* A long coat, open in the front, with a shiny edge */
+const coat = (s, color, trim = "", { open = 24, inside = () => "" } = {}) => s.two(k => { const edge = `M${open - 6},-20 C${open + 2},16 ${open + 9},60 ${open + 10},116`; return s.cut(mirror(`${edge} L112,116 C110,44 94,-4 58,-26Z`, k), color, inside(k) + (trim ? thread(s, mirror(edge, k), INK, 40) + thread(s, mirror(edge, k), trim, 27) : "")); });
+/* A belt with a good big buckle */
+const seaBelt = (s, color, y = 80) => belt(s, color, COVE.gold, y) + s.set(solid("M-25,-21 H25 V21 H-25Z", COVE.gold, { edge: 8 }) + paint("M-13,-10 H13 V10 H-13Z", color) + pen("M-13,-10 H13 V10 H-13Z M0,0 H16", INK, 4), 0, y + 2);
+/* Ruffles at the neck */
+const ruffles = (s, y = 10, size = 1, color = COVE.linen) => s.set(solid("M-22,-30 H22 C30,-8 40,18 36,36 C26,32 20,38 14,48 C6,38 -6,38 -14,48 C-20,38 -26,32 -36,36 C-40,18 -30,-8 -22,-30Z", color, { edge: 8, inside: pen("M-12,-20 C-14,4 -20,16 -22,30 M12,-20 C14,4 20,16 22,30 M0,-14 V34", "#dcc79e", 5) }), 0, y, 0, size);
+/* Wide stripes that go around */
+const hoops = (s, color, ys, width = 13) => ys.map(y => thread(s, `M-120,${y - 7} Q0,${y + 10} 120,${y - 7}`, color, width)).join("");
+/* A sash with one end hanging down */
+const anchorArt = pen("M0,-22 V24 M-14,-10 H14 M-22,6 Q-18,26 0,26 Q18,26 22,6", INK, 17) + dot(0, -27, 9, "none", 14) + pen("M0,-22 V24 M-14,-10 H14 M-22,6 Q-18,26 0,26 Q18,26 22,6", COVE.gold, 8) + `<circle cy="-27" r="8" fill="none" stroke="${COVE.gold}" stroke-width="6"/>`;
+const bigCompass = dot(0, -44, 9, COVE.gold, 6) + dot(0, 0, 37, COVE.gold, 9) + dot(0, 0, 25, "#fff6df", 5) + every(0, 1, 4).map(i => `<g transform="rotate(${i * 90})">${paint("M0,-22 L5,0 H-5Z", i % 2 ? COVE.dark : COVE.red)}</g>`).join("") + every(0, 1, 4).map(i => `<g transform="rotate(${45 + i * 90})">${paint("M0,-14 L3.5,0 H-3.5Z", COVE.tan)}</g>`).join("");
+
+Object.assign(DRAW, {
+  /* red stripes, a navy coat, and pockets big enough for anything */
+  pirate: s => s.cloth(COVE.linen, hoops(s, COVE.red, [22, 44, 66, 88])) + s.two(k => s.cut(mirror("M0,22 L30,-16 L46,-6 L28,34Z", k), COVE.linen, "", 7)) + seaBelt(s, COVE.brown, 80) + coat(s, COVE.navy, COVE.gold, { open: 28 }) + s.two(k => pocket(s, 70 * k, 56, COVE.tan, { size: 1 })) ,
+  compasspup: s => s.cut("M-62,-18 C-40,20 40,20 62,-18 L68,6 C44,42 -44,42 -68,6Z", COVE.wine, thread(s, "M-50,8 l8,4 M-24,20 l9,1 M22,20 l9,-2 M44,10 l7,-4", "#c0687a", 5)) + s.set(sideKnot(COVE.wine, "#5a1626"), 62, 6, 0, 1.3) + s.set(bigCompass, -4, 52, 0, 1.3),
+  /* a laced bodice over a striped blouse */
+  bodice: s => s.cloth(COVE.linen, every(-114, 15, 114).map(x => thread(s, `M${x * .72},-30 L${x * 1.12},116`, "#d9b98a", 5)).join("")) + s.cut("M-34,-24 L34,-24 L30,34 Q0,42 -30,34Z", COVE.linen, thread(s, "M-20,-20 L-16,34 M-7,-20 L-6,36 M7,-20 L6,36 M20,-20 L16,34", "#dcc79e", 5), 6) +
+    s.two(k => s.cut(mirror("M0,30 C18,30 30,14 34,-22 L62,-22 C70,10 74,52 70,84 Q34,92 0,92Z", k), COVE.wine, thread(s, mirror("M52,-10 C58,24 58,56 54,90 M30,34 C32,54 30,74 28,92", k), "#a8475a", 5))) + s.line("M-14,42 L14,60 M14,42 L-14,60", INK, 16) + s.line("M-14,42 L14,60 M14,42 L-14,60", COVE.gold, 8) +
+    s.line("M-72,80 Q0,92 72,80", INK, 24) + s.line("M-72,80 Q0,92 72,80", COVE.brown, 12) + s.set(solid("M-25,-21 H25 V21 H-25Z", COVE.gold, { edge: 8 }) + paint("M-13,-10 H13 V10 H-13Z", COVE.brown), 0, 84),
+  captain: s => s.cloth(COVE.navy) + seaBelt(s, COVE.brown, 82) + coat(s, COVE.navy, COVE.gold, { open: 40, inside: k => thread(s, mirror("M72,66 L84,68 L88,112", k), COVE.gold, 8) }) + s.two(k => s.cut(mirror("M20,-16 L58,-28 L76,-8 L66,10 L76,16 L36,56 C34,30 28,6 20,-16Z", k), COVE.wine, thread(s, mirror("M58,-28 L76,-8 L66,10 L76,16 L36,56", k), INK, 30) + thread(s, mirror("M58,-28 L76,-8 L66,10 L76,16 L36,56", k), COVE.gold, 18))) + s.two(k => buttonRow(s, 60 * k, [62, 86], COVE.gold, 11)) + ruffles(s, 18, 1.1),
+  greencoat: s => s.cloth(COVE.teal) + s.line("M0,50 L0,80", "#124f4d", 6) + seaBelt(s, "#124f4d", 82) + coat(s, COVE.teal, COVE.gold, { open: 30 }) + s.two(k => [22, 42].map(y => s.line(mirror(`M44,${y} L70,${y - 8}`, k), INK, 17) + s.line(mirror(`M44,${y} L70,${y - 8}`, k), COVE.gold, 8) + dot(...s.at(72 * k, y - 9), 9, COVE.gold, 5)).join("") + s.line(mirror("M56,76 L98,70 M58,90 L104,84", k), INK, 18) + s.line(mirror("M56,76 L98,70 M58,90 L104,84", k), COVE.gold, 9)) + ruffles(s, 10, 1) + ruffles(s, 34, .82),
+  /* an old brown coat that has been everywhere, with a compass that still works */
+  wayfinder: s => s.cloth(COVE.dark) + vee(s, COVE.linen, 30, 40) + buttonRow(s, 0, [66, 84], COVE.gold, 7) + coat(s, COVE.tan, "", { open: 26, inside: k => thread(s, mirror("M34,20 C40,60 42,90 42,116", k), "#94632d", 5) }) + s.two(k => s.cut(mirror("M18,-20 L56,-28 L74,2 L58,6 L64,20 L34,38Z", k), "#c98f4c")) + pocket(s, 72, 56, "#c98f4c", { size: 1.05 }) + s.cut("M-50,-18 C-30,12 30,12 50,-18 L54,4 L6,52 Q0,56 -6,52 L-54,4Z", COVE.red, thread(s, "M-36,8 L-4,36 M36,8 L6,34", "#a03428", 5)) + s.line("M-52,2 L-60,30", INK, 15) + s.line("M-52,2 L-60,30", COVE.gold, 7) + s.set(bigCompass, -60, 58, 0, 1.06),
+  shipwright: s => s.cloth(COVE.linen, s.two(k => thread(s, mirror("M88,24 Q96,60 98,100", k), "#d9b98a", 5))) + arms(s) + s.line("M0,20 L0,70", "#dcc79e", 5) + shirtCollar(s, COVE.linen, 30) + s.two(k => s.cut(mirror("M24,8 L58,-24 C72,10 78,60 76,116 L26,116 C30,80 30,40 24,8Z", k), COVE.brown, thread(s, mirror("M66,0 C74,40 72,80 70,116", k), "#9a6642", 5))) + seaBelt(s, COVE.brown, 82) + pocket(s, 52, 50, "#95603a", { size: .96 }) + s.set(solid("M-18,4 H18 V46 Q0,54 -18,46Z", COVE.tan, { edge: 7 }) + solid("M-6,-30 H6 V24 H-6Z", "#d9a05a", { edge: 6 }) + solid("M-28,-46 C-14,-54 12,-54 18,-48 L28,-46 V-30 H-14 C-20,-36 -24,-38 -28,-46Z", "#b9c4c8", { edge: 7 }), -52, 58, 0, 1),
+  deckhand: s => s.cloth(COVE.linen, hoops(s, "#3a5a8a", [14, 34, 54, 74, 94], 11)) + arms(s) + s.cut("M-34,-20 L34,-20 L34,116 L-34,116Z", COVE.linen, hoops(s, "#b9a183", [38, 58, 78, 98], 7)) + s.two(k => s.cut(mirror("M32,-10 L62,-20 C72,14 76,60 76,116 L38,116 C40,70 38,30 32,-10Z", k), COVE.navy)) + buttonRow(s, -54, [38, 60, 82], COVE.gold, 11) + s.set(anchorArt, 57, 62, 0, 1.06) + knot(COVE.navy, "#4a6a9a")(s, 24),
+  sashed: s => s.cloth(COVE.linen, s.two(k => thread(s, mirror("M88,24 Q96,60 98,100", k), "#d9b98a", 5))) + arms(s) + s.cut("M-16,8 L16,8 L0,60Z", "#e9d3a8", "", 6) + s.line("M-13,24 L10,38 M13,24 L-10,38", INK, 7) + shirtCollar(s, COVE.linen, 28) + s.two(k => s.cut(mirror("M30,6 L58,-24 C72,8 78,46 76,84 L38,84 C40,56 38,30 30,6Z", k), COVE.brown, thread(s, mirror("M66,0 C73,30 72,56 70,84", k), "#9a6642", 5))) +
+    s.cut("M-112,62 Q0,84 112,62 L114,86 Q0,108 -114,86Z", COVE.red, thread(s, "M-110,72 Q0,94 110,72 M-60,86 Q0,98 60,88", "#a03428", 5)) + s.set(solid("M-20,-22 H18 L26,36 L10,30 L-2,38 L-24,32Z", COVE.red, { edge: 8, inside: pen("M-8,-16 L-8,28 M6,-16 L12,26", "#a03428", 5) }), 46, 84, 0, 1),
+  /* the grandest coat of all */
+  finecoat: s => s.cloth(COVE.wine) + seaBelt(s, COVE.dark, 84) + coat(s, COVE.wine, COVE.gold, { open: 32, inside: k => thread(s, mirror("M34,82 Q70,92 112,82", k), COVE.gold, 8) }) + s.two(k => s.cut(mirror("M18,-16 L56,-26 L68,0 L36,46 C32,20 26,0 18,-16Z", k), "#93304a", thread(s, mirror("M56,-26 L68,0 L36,46", k), INK, 28) + thread(s, mirror("M56,-26 L68,0 L36,46", k), COVE.gold, 16)) + s.set(`<g transform="scale(${k},1)">${pen("M-10,20 C-22,8 -8,-6 0,4 C6,14 -8,18 -10,20 C4,34 26,20 18,0 C14,-12 26,-22 32,-12", COVE.gold, 8)}</g>`, 70 * k, 56)) + ruffles(s, 12, 1.16) + s.set(solid("M0,-20 C18,-12 18,12 0,20 C-18,12 -18,-12 0,-20Z", "#7a3a5c", { edge: 7 }) + pen("M0,-20 C18,-12 18,12 0,20 C-18,12 -18,-12 0,-20Z", COVE.gold, 5), 0, 14),
+  admiral: s => s.cloth(COVE.navy) + s.line("M-14,58 Q0,66 14,58", COVE.gold, 5) + seaBelt(s, COVE.brown, 84) + coat(s, COVE.navy, COVE.gold, { open: 32, inside: k => thread(s, mirror("M40,102 Q70,106 112,98", k), COVE.gold, 11) }) + s.two(k => buttonRow(s, 60 * k, [30, 54, 78], COVE.gold, 11.5)) + ruffles(s, 16, 1.24) +
+    s.two(k => s.set(`<g transform="scale(${k},1)">${solid("M-34,4 L-30,34 L-20,30 L-14,40 L-4,33 L4,42 L13,34 L22,41 L30,32 L38,36 L42,4Z", COVE.gold, { edge: 8, inside: pen("M-20,6 V34 M-6,6 V36 M8,6 V38 M22,6 V36", "#b57f1e", 4) })}${solid("M-40,4 C-40,-22 20,-30 46,-4 C48,10 30,14 4,14 C-18,14 -38,14 -40,4Z", "#f4c557", { edge: 8, inside: pen("M-26,0 Q6,-12 34,0", "#b57f1e", 4) })}</g>`, 70 * k, -2, 16 * k, 1.12)),
+  /* She found every piece of this somewhere, and none of them match */
+  patchwork: s => s.cloth("#a8553f", s.fill("M0,-40 L130,-40 L130,130 L0,130Z", "#b59a68") + s.fill("M-40,40 L40,40 L40,120 L-40,120Z", "#8a6a4a")) + s.cut("M-24,-22 L24,-22 L0,44Z", "#c98a72", "", 6) + s.line("M-6,20 L4,34 M6,16 L-4,30", "#e0c79a", 5) +
+    s.two(k => loose(s, mirror("M16,2 L58,-24 C80,-6 88,24 90,58 L80,52 L76,68 L64,58 L56,74 L44,62 L30,72 C30,44 26,22 16,2Z", k), k > 0 ? "#6f7a3a" : "#a8862c", thread(s, mirror("M40,10 L44,26 M66,20 L72,36 M54,36 L58,48", k), k > 0 ? "#4d5726" : "#7c611c", 5))) +
+    s.set(dot(0, 0, 17, "#9ab552", 7) + dot(-5, -5, 2.8, INK) + dot(5, -5, 2.8, INK) + dot(-5, 5, 2.8, INK) + dot(5, 5, 2.8, INK), -34, 28) + stitches(s, 56, 36, 21, 19, "#c86a5c", 6) + s.two(k => loose(s, mirror("M72,56 L104,48 L112,78 L104,74 L98,86 L90,76 L82,86Z", k), k > 0 ? "#c9b184" : "#b2604a")) +
+    loose(s, "M-42,62 L42,60 L52,106 L38,102 L26,110 L10,103 L-8,111 L-24,103 L-40,109 L-52,104Z", "#e3d3ae", thread(s, "M-22,72 L-26,98 M4,80 L4,96 M28,70 L32,92", "#b9a67c", 5)) + s.line("M-48,60 Q0,68 48,58", INK, 20) + s.line("M-48,60 Q0,68 48,58", "#8a6a4a", 9),
+  mapkeeper: s => s.cloth(COVE.linen, s.fill("M-120,84 L120,84 L120,130 L-120,130Z", "#4a4644")) + arms(s) + s.line("M0,20 L0,66", "#dcc79e", 5) + shirtCollar(s, COVE.linen, 28) + s.two(k => s.cut(mirror("M28,8 L58,-24 C72,8 78,46 76,90 L30,90 C34,60 34,34 28,8Z", k), COVE.brown, thread(s, mirror("M66,0 C73,30 72,60 70,90", k), "#9a6642", 5))) + s.line("M52,-14 Q10,40 -78,70", INK, 27) + s.line("M52,-14 Q10,40 -78,70", COVE.dark, 15) + seaBelt(s, COVE.dark, 76) +
+    s.set([[-18, -12], [20, 14]].map(([x, turn]) => move(solid("M-12,-40 H12 V30 H-12Z", "#f3e2b8", { edge: 8 }) + `<ellipse cy="-40" rx="12" ry="6" fill="#d9bf86" stroke="${INK}" stroke-width="6"/>`, x, -38, turn)).join("") + solid("M-50,-28 H50 L54,30 Q52,44 38,44 H-38 Q-52,44 -54,30Z", "#95603a", { edge: 9 }) + solid("M-36,-14 L-20,-18 L2,-12 L22,-18 L38,-12 L36,28 L18,24 L0,30 L-18,24 L-36,28Z", "#e9cf98", { edge: 6 }) + pen("M-24,14 q8,-12 16,-4 t16,-6", COVE.red, 5, 'stroke-dasharray="6 9"') + pen("M16,-4 l9,9 M25,-4 l-9,9", COVE.red, 5), 66, 66, 0, 1.06),
+  helmsman: s => s.cloth(COVE.linen) + s.two(k => s.cut(mirror("M0,24 L30,-14 L64,-22 C76,16 80,60 80,116 L0,116Z", k), COVE.wine, [18, 38, 58].map(x => thread(s, mirror(`M${x},-20 L${x * 1.18},116`, k), COVE.gold, 5)).join(""))) + s.two(k => s.line(mirror("M80,20 C84,44 88,70 88,100", k), "#dcc79e", 5)) + seaBelt(s, COVE.dark, 80) + s.cut("M-66,-22 C-40,10 40,10 66,-22 L70,-4 C40,30 -40,30 -70,-4Z", COVE.linen) + ruffles(s, 26, 1),
+  sailorpup: s => s.cut("M-62,-22 C-40,16 40,16 62,-22 L68,0 C44,36 -44,36 -68,0Z", COVE.red, thread(s, "M-52,2 Q0,34 52,2", "#e0705c", 4)) + s.set(solid("M0,-4 C20,-2 40,22 40,48 C30,50 22,54 14,62 C4,44 -4,26 -6,8Z", COVE.red, { edge: 8, inside: pen("M8,10 Q22,24 26,44", "#a03428", 4) }) + dot(0, 0, 13, COVE.red, 7), 26, 26, 0, 1.2) + s.set(tube("M0,-20 V2", COVE.gold, 8, 10) + solid("M0,52 C-28,32 -38,18 -33,3 C-27,-10 -7,-9 0,6 C7,-9 27,-10 33,3 C38,18 28,32 0,52Z", "#e8604e", { edge: 9, inside: dot(-16, 8, 5, "#ffc9b8") }), -12, 42, 0, 1.1),
+});
+
+/* A cloth tied around the head, with the knot and its two ends on one side */
+const bandana = () => solid("M118,-6 C140,-20 160,-54 186,-52 C194,-34 178,-10 142,2Z M118,0 C146,6 176,40 170,70 C146,70 122,44 110,14Z", COVE.red, { edge: 9, inside: pen("M130,-8 L170,-38 M126,10 L156,52", "#a03428", 5) }) +
+  solid("M-126,22 C-140,-50 -84,-108 -4,-110 C74,-110 126,-60 128,8 C130,20 120,24 112,18 C60,-14 -50,-16 -104,18 C-114,26 -124,30 -126,22Z", COVE.red, { edge: 10, inside: pen("M-120,-10 C-60,-56 50,-58 124,-14 M-104,-48 C-50,-88 40,-88 108,-46", "#a03428", 6) + pen("M-110,-24 C-54,-66 40,-70 116,-30", "#e0705c", 5) }) + dot(122, 0, 17, COVE.red, 9);
+/* Three corners, turned up. "swoop" is the kind with one big wave across the front */
+const tricorn = (color, trim) => solid("M-66,-20 C-70,-116 70,-124 74,-20Z", deeper(color, .28), { edge: 9 }) + solid("M-160,14 C-156,-14 -116,-32 -96,-74 C-84,-104 -52,-112 -36,-90 C-26,-74 -6,-74 4,-90 C22,-114 64,-110 86,-74 C106,-36 154,-22 162,12 C156,36 122,34 94,14 C50,-12 -50,-12 -94,14 C-122,34 -156,38 -160,14Z", color, { edge: 10, inside:
+  pen("M-164,10 C-156,-14 -116,-32 -96,-74 C-84,-104 -52,-112 -36,-90 C-26,-74 -6,-74 4,-90 C22,-114 64,-110 86,-74 C106,-36 154,-22 166,8", INK, 36) + pen("M-164,10 C-156,-14 -116,-32 -96,-74 C-84,-104 -52,-112 -36,-90 C-26,-74 -6,-74 4,-90 C22,-114 64,-110 86,-74 C106,-36 154,-22 166,8", trim, 24) });
+const swoop = (color, trim) => solid("M-142,26 C-150,-20 -118,-96 -40,-116 C36,-132 104,-96 126,-52 C136,-34 158,-30 160,-10 C160,18 134,34 112,24 C78,6 62,-22 22,-26 C-34,-30 -84,0 -112,34 C-124,46 -140,42 -142,26Z", color, { edge: 10, inside: pen("M-20,-116 C30,-96 60,-62 98,-46", deeper(color, .3), 6) +
+  pen("M-150,40 C-104,-10 -50,-38 22,-30 C66,-24 82,8 114,24 C140,32 160,14 166,-10", INK, 38) + pen("M-150,44 C-104,-6 -50,-34 22,-26 C66,-20 82,12 114,28 C140,36 160,18 170,-6", trim, 26) });
+const bigPlume = (color, dark, x, y, turn, size = 1) => move(solid("M-8,14 C-16,-30 18,-78 72,-84 C122,-88 152,-48 142,2 C140,18 134,28 126,34 C126,22 122,14 116,10 C114,20 108,26 100,28 C102,14 98,4 90,-2 C86,8 80,12 72,12 C74,0 70,-10 62,-14 C58,-2 48,6 38,6 C40,-2 38,-8 34,-10 C22,-4 10,4 -8,14Z", color, { edge: 9, inside: pen("M-4,8 C16,-34 52,-60 84,-60 C112,-58 124,-34 126,-6 M30,-38 L20,-52 M54,-54 L48,-70 M60,-52 L66,-26 M84,-60 L94,-22 M106,-48 L118,-10", dark, 5) }), x, y, turn, size);
+Object.assign(HATS, {
+  deckbandana: bandana, shipbandana: bandana, sashbandana: bandana,
+  winehat: () => swoop(COVE.wine, COVE.gold), captainhat: () => tricorn(COVE.brown, "#a9713f"), helmhat: () => tricorn("#2c2a2e", COVE.gold),
+  plumehat: () => bigPlume("#fff4dc", "#d9c08c", 74, -40, 16, 1.06) + swoop(COVE.teal, COVE.gold),
+  finehat: () => bigPlume("#7d2f4c", "#4e1a2e", 40, -70, -12, .96) + bigPlume("#fff4dc", "#d9c08c", 84, -40, 22, 1.06) + swoop(COVE.wine, COVE.gold),
+  sailorberet: () => move(solid("M-134,-4 C-160,-64 -96,-112 0,-112 C96,-112 160,-64 134,-4 C90,-40 -90,-40 -134,-4Z", COVE.navy, { edge: 10, inside: pen("M-100,-66 C-60,-90 40,-92 96,-66", "#4a6a9a", 6) }) + pen("M-116,2 C-70,-32 70,-32 116,2", INK, 26) + pen("M-116,2 C-70,-32 70,-32 116,2", "#1b2f50", 14), 0, -14, 6, .9),
+  mapcap: () => solid("M-112,8 C-124,-60 -70,-112 10,-110 C76,-108 124,-60 160,2 C168,28 150,42 132,30 C110,10 60,-20 0,-20 C-46,-20 -84,-8 -112,8Z", COVE.brown, { edge: 10, inside: pen("M-86,-46 C-30,-84 60,-80 124,-14 M-20,-104 C40,-92 84,-60 112,-24", "#58331c", 6) }),
+  /* It had a nicer life once */
+  patchhat: () => move(solid("M112,-12 C150,-40 186,-34 196,-10 C184,4 150,8 124,4Z M116,-4 C150,10 178,52 168,96 L152,82 L138,98 C142,58 124,28 108,10Z", "#a2495c", { edge: 9, inside: pen("M132,-8 L176,-18 M130,10 C150,36 156,62 154,80", "#6d2a3a", 5) }) +
+    solid("M-92,6 C-112,-66 -56,-118 14,-116 C82,-114 112,-60 100,8Z", "#a87a4a", { edge: 10, inside: pen("M-110,-6 Q0,-36 116,-8", INK, 34) + pen("M-110,-6 Q0,-36 116,-8", "#a2495c", 21) }) + solid("M-162,30 C-150,-6 -112,-18 -88,-10 C-40,-28 50,-28 104,-8 C130,-8 158,14 160,36 C142,30 130,42 112,28 C60,2 -46,0 -90,22 C-112,40 -128,28 -146,46 C-156,46 -164,40 -162,30Z", "#96693c", { edge: 10, inside: pen("M-140,24 C-110,2 -60,-6 0,-8 M60,-6 C100,2 124,14 140,24", "#6e4a26", 5) }) +
+    move(solid("M-26,-22 L24,-18 L28,20 L-22,24Z", "#d9b06a", { edge: 7 }) + pen("M-30,-8 h14 M-28,10 h14 M16,-6 h16 M18,10 h16 M-10,-28 v14 M8,-26 v14 M-8,16 v14 M10,14 v14", INK, 4.5), 36, -74, 8), 0, -14, 5, .84),
+  skippercap: () => solid("M-126,-34 C-140,-84 -70,-112 0,-112 C70,-112 140,-84 126,-34 Q0,-66 -126,-34Z", "#fbf4e2", { edge: 11 }) + solid("M-100,4 L-106,-44 Q0,-72 106,-44 L100,4 Q0,-22 -100,4Z", "#fbf4e2", { edge: 10 }) + solid("M-90,2 Q0,-30 90,2 Q106,26 68,34 Q0,4 -68,34 Q-106,26 -90,2Z", "#2a2522", { edge: 10 }) + pen("M-98,-2 Q0,-30 98,-2", INK, 20) + pen("M-98,-2 Q0,-30 98,-2", COVE.gold, 11) + move(anchorArt, 0, -52, 0, .96),
+});
+
+ON_TOP.push("winehat", "plumehat", "finehat", "sailorberet", "patchhat");
+/* Gold hoops, in front of all that hair */
+SLEEVES.finecoat = s => s.two(k => s.set(`<circle r="13" fill="none" stroke="${INK}" stroke-width="17"/><circle r="13" fill="none" stroke="${COVE.gold}" stroke-width="8"/>`, 60 * k, -16));
+
+/* The big wheel becomes a ship's wheel, and steers just as well */
+CHAIR_TRIM.helmsman = { behind: "", front: `<g transform="translate(1088,1332) scale(.75,1)"><g class="rim">${dot(0, 0, 205, "#3a3a40", 16) + every(0, 1, 8).map(i => `<g transform="rotate(${i * 45})">${solid("M-13,-20 V-168 Q0,-184 13,-168 V-20Z", COVE.gold, { edge: 13 })}</g>`).join("")}<circle r="104" fill="none" stroke="${INK}" stroke-width="54"/><circle r="104" fill="none" stroke="${COVE.gold}" stroke-width="28"/>${dot(0, 0, 44, COVE.gold, 14) + dot(0, 0, 16, COVE.dark, 8)}</g></g>` };
+
 /* ---------- Who wears what ----------
    [the outfit's name, the hat (or null), the shoes (or null), and glasses they are never without] */
 const TROUPE = {
@@ -411,16 +494,34 @@ const TROUPE = {
     goatee:     ["atomjacket", null],
     aussie:     ["dotpup", "pinkbow"],
   },
+  cove: {
+    shaggy:     ["pirate", "deckbandana", "brownboots"],
+    chihuahua:  ["compasspup", null, null],
+    sunglasses: ["bodice", "winehat", null],
+    mustache:   ["captain", "captainhat", null],
+    curly:      ["greencoat", "plumehat", null],
+    beard:      ["wayfinder", null, null],
+    golfer:     ["shipwright", "shipbandana", null, "greenframes"],
+    wavy:       ["deckhand", "sailorberet"],
+    stubble:    ["sashed", "sashbandana", null],
+    redhead:    ["finecoat", "finehat", null, "greenshades"],
+    jolly:      ["admiral", null],
+    catglasses: ["patchwork", "patchhat", null, "leopard"],
+    specs:      ["mapkeeper", "mapcap", null, "clear"],
+    goatee:     ["helmsman", "helmhat"],
+    aussie:     ["sailorpup", "skippercap"],
+  },
 };
 
 /* ---------- Hang it all in the wardrobes ---------- */
+const ROUND_ART = ["kingdom", "cove"];      // in these sets, buttons and badges stay round on the wider characters
 const boots = { name: "trailboots", shape: "explorerboots", main: "#8a5a34", trim: "#4a3226" };
 const newShoes = { greensneakers: { name: "greensneakers", shape: "sneakers", main: "#25923c", trim: "#fff8ea" }, trailboots: boots, parksneakers: { name: "parksneakers", shape: "sneakers", main: "#2f62ad", trim: "#fff8ea" }, robeshoes: { name: "robeshoes", shape: "sneakers", main: "#d93a2c", trim: "#fff8ea" } };
 for (const set in TROUPE) for (const who in TROUPE[set]) {
   const [name, hat, shoes, glasses] = TROUPE[set][who], mine = WARDROBE[who], [x, y, half, tilt] = FITS[who].head, size = half / 100;
   const hang = (list, item) => { const old = list.find(one => one.name === item.name); if (old) Object.assign(old, item); else list.push(item); };      // one that is already there gets the new drawing, and stays where it was
   hang(mine.outfit, { name, shape: name, main: "", trim: "", hat, ...(shoes && { shoes }), ...(glasses && { glasses }) });
-  SHAPES[name] = (item, skin) => sew(who, DRAW[name](tailor(who, set === "kingdom"), skin));
+  SHAPES[name] = (item, skin) => sew(who, DRAW[name](tailor(who, ROUND_ART.includes(set)), skin));
   if (newShoes[shoes]) hang(mine.shoes, newShoes[shoes]);
   if (SLEEVES[name]) FRONT_OF_HAIR[name] = () => SLEEVES[name](tailor(who, true));
   if (BACKS[name]) BEHIND_BODY[name] = () => BACKS[name](tailor(who, true));
@@ -434,7 +535,8 @@ for (const set in TROUPE) for (const who in TROUPE[set]) {
 /* How far each hat reaches above its band, so nothing in the game bumps into it and every picture has room for it */
 const TOPS = { dinohat: 156, jewelcrown: 124, flowercrown: 130, greencap: 140, bluemushroom: 152, redmushroom: 152, pinkmushroom: 196, swampcap: 164, gorillahood: 134, turtlehood: 184, raccoonhat: 172, starcrown: 118, tealgoggles: 72, kartcap: 116,
   pupflyer: 58, flyingcap: 110, cloche: 118,
-  wizard: 166, parkcap: 112, bowears: 92, castlecap: 136, flowerears: 112, boater: 134, boatertoo: 142, enginecap: 128, stripecap: 134, tiara: 114, buckethat: 116, jewelears: 94, goldgoggles: 62, pinkbow: 160 };
+  wizard: 166, parkcap: 112, bowears: 92, castlecap: 136, flowerears: 112, boater: 134, boatertoo: 142, enginecap: 128, stripecap: 134, tiara: 114, buckethat: 116, jewelears: 94, goldgoggles: 62, pinkbow: 160,
+  deckbandana: 116, shipbandana: 116, sashbandana: 116, winehat: 128, captainhat: 116, helmhat: 116, plumehat: 176, finehat: 196, sailorberet: 118, mapcap: 116, patchhat: 124, skippercap: 122 };
 for (const who in FITS) {
   const c = CHARACTER_LAYERS[who], usual = c.hatRoom, [, y, half] = FITS[who].head, first = c.drawn[0] - (c.head ? c.headLift ?? HEAD_LIFT : 0);
   c.hatRoom = look => { const hat = findItem(who, "hat", look.hat); return hat?.fitted ? Math.max(usual(look), Math.round((first + (c.head ? c.headLift ?? HEAD_LIFT : 0) - y + (TOPS[hat.name] || 120) * half / 100) * SIZES[who].tall / (510 - first))) : usual(look); };
