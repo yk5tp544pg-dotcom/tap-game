@@ -309,3 +309,20 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 @keyframes tongue { from { transform: scaleY(.8) rotate(-7deg); } to { transform: scaleY(1.12) rotate(7deg); } }
 .lip { animation: lip 1.1s ease-in-out infinite; }
 @keyframes lip { 50% { transform: translateY(-5px); } }
+
+/* The Lost Temple */
+.mist { animation: mist 11s ease-in-out infinite alternate; }
+@keyframes mist { from { transform: translateX(-24px); } to { transform: translateX(26px); } }
+.mote { animation: mote 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes mote { 0%, 100% { opacity: 0; transform: translate(0, 8px); } 50% { opacity: .85; transform: translate(9px, -12px); } }
+.glimmer { animation: glimmer 1.3s ease-in-out infinite alternate; }
+@keyframes glimmer { from { opacity: .72; } }
+.swaying { animation: swaying 1.7s ease-in-out infinite alternate; }
+.swaying.late { animation-delay: -.8s; }
+@keyframes swaying { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+.yawning { animation: yawning 1s ease-in-out infinite alternate; transform-origin: 8px -30px; }
+@keyframes yawning { to { transform: rotate(7deg); } }
+/* On the little cards the scenery holds still */
+.still * { animation: none !important; }
+.still .mote { display: none; }
+@media (orientation: portrait) { .lastalone > :last-child:nth-child(3n+1) { grid-column: 2; } }

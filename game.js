@@ -196,7 +196,7 @@ const blob = {
       this.tilt = (big ? 14 * Math.sin(t * Math.PI * 2) : (rolling ? 2 : walk.lean) * up * side) * (t < 1);
       this.wide = 1.1 - .16 * up; this.tall = .9 + .18 * up;      // squash on landing, stretch in the air
       if (rolling) this.wide = this.tall = 1;
-      if (h >= landed + 1) { landed++; Sound.play("bop"); }
+      if (h >= landed + 1) { landed++; Sound.play($("game").hidden ? "bop" : PLACES[placeNow]?.step || "bop"); }      // footsteps echo in a temple
       this.draw();
     });
     Object.assign(this, { x, y: 0, tilt: 0 });
@@ -693,7 +693,7 @@ const SOLVE = {
     await hooray();
   },
 
-  async mud(prop) {
+  async mud(prop, colors = ["#7a4a2a", "#a87a50"]) {
     /* The rope comes down from the sky and splits in two behind the friend, like a swing, and the loop goes around their middle */
     const drawRope = (up = 0) => {
       const x = friend.x, y = friend.y + friend.waist - up, twists = 'stroke-dasharray="2 9"';
@@ -716,7 +716,7 @@ const SOLVE = {
     blob.y = 0;
     blob.draw();
     Sound.play("pop");
-    burst(OBSTACLE_X, 0, 16, ["#7a4a2a", "#a87a50"], { fast: 110, fall: 320, seconds: .8 });
+    burst(OBSTACLE_X, 0, 16, colors, { fast: 110, fall: 320, seconds: .8 });
     friend.mood("wow");
     $("front").innerHTML = "";                         // out in front of the mud now
     await animate(1.1, t => {                          // up out of the mud, over, and down
@@ -887,7 +887,7 @@ const playLevel = number => { levelNumber = number; return playPart(0); };
 async function playPart(number) {
   misses = 0;
   busy = true;
-  const parts = partsOf(LEVELS[levelNumber]), level = { ...parts[number], more: number + 1 < parts.length ? number + 1 : 0 };
+  const parts = partsOf(LEVELS[levelNumber]), level = { ...parts[number], chest: parts[0].chest, more: number + 1 < parts.length ? number + 1 : 0 };
   const info = obstacleInfo(level.obstacle);
   level.helper = level.canCall && !info.friend ? whoCanHelp(levelNumber) : null;       // helpers.js. Never when a friend is stuck
   const others = level.helper ? [...level.wrong, level.helper] : level.wrong;
@@ -895,7 +895,7 @@ async function playPart(number) {
   partNow = level.obstacle;
   $("obstacle").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.art()}</g>`;
   $("front").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.front()}</g>`;
-  $("snack").innerHTML = `<g transform="translate(${SNACK_X},0)">${level.more ? signArt(level.snack) : snackArt(level.snack)}</g>`;
+  $("snack").innerHTML = `<g transform="translate(${SNACK_X},0)">${level.more ? signArt(level.snack) : level.chest ? closedChest() : snackArt(level.snack)}</g>`;
   if (parts.length > 1) $("steps").innerHTML = parts.map((_, i) => `<i class="${i < number ? "done" : i === number ? "now" : ""}"></i>`).join("") + picture(snackArt(level.snack), "-38 -73 76 76");
   if (info.friend) {
     friend.who = friendFor(levelNumber);
@@ -919,6 +919,18 @@ async function playPart(number) {
   startIdling();                                      // acting.js
 }
 
+/* Every few seconds, something far away: a bird, a drip, the wind. Only in places with "air" (theme.js) */
+let placeNow = "", airTimer = 0;
+function listenFar() {
+  clearTimeout(airTimer);
+  airTimer = setTimeout(() => {
+    const { air } = PLACES[placeNow] || {};
+    if ($("game").hidden) return;
+    if (air && !document.hidden) Sound.play(air);
+    listenFar();
+  }, 2500 + Math.random() * 4500);
+}
+
 /* Clear everything and paint a fresh background */
 function setScene(place, choices = 3) {
   justWon = false;
@@ -928,6 +940,10 @@ function setScene(place, choices = 3) {
   friend.here = false;
   for (const id of ["obstacle", "snack", "friend", "front", "helper", "effects"]) $(id).innerHTML = "";
   $("background").innerHTML = backgroundArt(place);
+  $("background").removeAttribute("transform");
+  $("obstacle").removeAttribute("transform");
+  placeNow = place;
+  listenFar();
   $("home").innerHTML = homePicture(character);
   fitScene();
 }
@@ -980,7 +996,8 @@ async function tryAgain(level, button) {
 /* Roll through, eat the snack, and dance (treats.js) */
 async function celebrate(level) {
   if (friend.here) { friend.mood("happy"); friend.hopTo(SNACK_X - 150); }          // the friend comes too
-  await blob.hopTo(SNACK_X - 56);
+  await blob.hopTo(SNACK_X - (level.chest ? 74 : 56));
+  if (level.chest) await openChest(level.snack);          // temple.js
   await eatTreat(level.snack);
   if (friend.here) await shareTreat(level.snack);
   await dance();
@@ -1000,7 +1017,7 @@ async function celebrate(level) {
 
 /* The end of a level: every treat, a present to open, and new clothes to wear */
 async function party(level) {
-  setScene("meadow");
+  setScene(THEMES[level].party || "meadow");
   $("home").innerHTML = homePicture(character);
   levelNumber = puzzlesIn(level)[0];
   const shown = puzzlesIn(level).map(i => LEVELS[i]);
@@ -1015,7 +1032,7 @@ async function party(level) {
     await dance();
     return afterParty();
   }
-  const b = addButton($("after"), "Open the present", itemPicture("gift"), () => openPresent(level, b));
+  const b = addButton($("after"), "Open the present", itemPicture(presentFor(level)), () => openPresent(level, b));
   b.className = "present";
   await dance();
 }
@@ -1029,7 +1046,7 @@ async function openPresent(level, button) {
   $("effects").innerHTML = "";
   const { who, outfit } = winPrize(level);
   justWon = true;
-  const prop = makeProp("gift", button);
+  const box = presentFor(level), prop = makeProp(box, button);
   $("after").innerHTML = "";
   blob.mood("wow");
   Sound.play("whee");
@@ -1041,6 +1058,7 @@ async function openPresent(level, button) {
   prop.el.remove();
   Sound.play("pop");
   Sound.play("magic");
+  if (box === "treasure") openBigChest(180, -62);     // temple.js
   burst(180, -70, 50, CONFETTI, { fast: 230, fall: 170, seconds: 2.4, paper: true });
   Object.assign(looks[who], wholeLook(outfit, who));  // put it on
   saveLook(who);

@@ -221,6 +221,28 @@ const Sound = (() => {
     lick:   () => [0, .25, .5].forEach(d => note(420, 860, d, .16, "sine", .4)),
     bite:   () => { puff(1900, 0, .08, .9); note(240, 130, 0, .08, "sine", .5); },
     burp:   () => { note(130, 75, 0, .5, "sawtooth", .3); note(98, 62, .03, .5, "square", .12); },
+    /* The Lost Temple. The first four are far away and quiet */
+    birds:  () => { const f = 1500 + Math.random() * 900; [0, .16, .32, .9, 1.06].forEach((d, i) => note(f * (i > 2 ? .8 : 1), f * (i % 2 ? .72 : 1.3), d, .13, "sine", .055)); },
+    drips:  () => [0, .34, .62].forEach((d, i) => note(1250, 700, d, .1, "sine", [.1, .045, .02][i])),
+    wind:   () => { puff(420, 0, 1.6, .07); puff(620, .7, 1.7, .06); note(170, 215, .4, .7, "sawtooth", .018); },
+    sparkle: () => [1568, 2093, 2637].forEach((f, i) => note(f, f, i * .09, .4, "sine", .07)),
+    echo:   () => [0, .15, .3].forEach((d, i) => { note(170, 105, d, .1, "sine", [.42, .14, .05][i]); puff(900, d, .05, [.22, .07, .03][i]); }),
+    plank:  () => { note(240, 130, 0, .09, "triangle", .5); puff(700, 0, .05, .3); note(300, 360, .08, .16, "sawtooth", .03); },
+    bridge: () => [0, .34, .7].forEach((d, i) => { note(190 + i * 25, 300 - i * 20, d, .32, "sawtooth", .07); puff(500, d, .12, .2); }),
+    clunk:  () => { note(210, 70, 0, .16, "triangle", .9); puff(1500, 0, .05, .6); note(420, 400, .02, .2, "square", .05); },
+    rattle: () => { for (let i = 0; i < 15; i++) { const d = i * i * -.0028 + i * .15; puff(i % 2 ? 1700 : 1150, d, .05, .55); note(i % 2 ? 230 : 180, 120, d, .05, "square", .1); } puff(300, 0, 1.6, .3); },
+    stone:  () => { puff(170, 0, 1.7, .9); puff(420, .1, 1.5, .35); note(52, 66, 0, 1.6, "sawtooth", .22); [.2, .55, .85, 1.2].forEach(d => puff(260, d, .12, .5)); },
+    sign1:  () => { note(392, 392, 0, .6, "sine", .35); note(784, 784, 0, .5, "triangle", .12); },
+    sign2:  () => { note(494, 494, 0, .6, "sine", .35); note(988, 988, 0, .5, "triangle", .12); },
+    sign3:  () => { note(587, 587, 0, .6, "sine", .35); note(1175, 1175, 0, .5, "triangle", .12); },
+    sign4:  () => { note(784, 784, 0, .9, "sine", .4); note(1568, 1568, 0, .8, "triangle", .12); },
+    /* Our own little treasure tune: brass, with strings and a big drum under it */
+    fanfare: () => {
+      [[294, 0, .13], [294, .15, .13], [440, .3, .42], [392, .75, .14], [466, .9, .14], [587, 1.06, .9]].forEach(([f, d, l]) => { note(f, f, d, l, "sawtooth", .17); note(f * 1.004, f * 1.004, d, l, "square", .06); note(f / 2, f / 2, d, l, "triangle", .3); });
+      [[349, .3], [466, 1.06], [698, 1.06]].forEach(([f, d]) => note(f, f, d, .85, "triangle", .16));
+      [0, .3, .75, 1.06].forEach(d => { note(92, 48, d, .26, "sine", .8); puff(240, d, .12, .4); });
+      puff(6000, 1.06, .9, .16);
+    },
     twinkle: () => [784, 988, 1175, 1568, 1175, 988, 1175, 1568].forEach((f, i) => note(f, f, i * .16, .2, "sine", .25)),
 
     /* Dance songs: about 2.7 seconds each */

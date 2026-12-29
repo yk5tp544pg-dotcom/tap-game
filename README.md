@@ -21,7 +21,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 
 | File | What it does |
 | --- | --- |
-| `levels.js` | The plan every level follows, the nine themes, and their puzzles. **Edit this one to change what is in a level, its backgrounds, its treats, or its outfits.** There is an empty spot for each level's own music too, but nothing plays it yet |
+| `levels.js` | The plan the levels follow, the ten themes, and their puzzles. **Edit this one to change what is in a level, its backgrounds, its treats, or its outfits.** There is an empty spot for each level's own music too, but nothing plays it yet |
 | `wardrobe.js` | The list of outfits, hats, and shoes. **Edit this one to add clothes.** The ones marked `bonus` are put away for later |
 | `index.html` | The page itself: the six screens and their buttons |
 | `style.css` | Sizes, colors, and layout of the screens |
@@ -47,7 +47,9 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `toybox.js` | The wind-up mouse, the big teddy, the rocking horse, and the jigsaw puzzle |
 | `spooky.js` | The pumpkin, the ghost, the mummy, the witch, and the giant web |
 | `space.js` | The astronaut, the fallen star, and the planet with no ring |
+| `temple.js` | Everything in the way in The Lost Temple (the vine, the bridge, the crocodile, the secret door, and more), its objects, and its treasure chest |
 | `places.js` | The scenery behind the path: barns, tents, palm trees, planets, and more |
+| `ruins.js` | The Lost Temple's ten painted scenes, from the jungle outside down to the treasure room. **Colors for the whole temple are at the top** |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |
 | `acting.js` | The moves themselves, and what decides who does which one, and when |

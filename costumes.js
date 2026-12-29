@@ -1,6 +1,7 @@
 /* ============================================================
    MORE COSTUMES for the shaggy blob: the safari explorer, the pirate,
-   the alien, the spooky striped suit, and the sorcerer's robe, with the
+   the alien, the spooky striped suit, the sorcerer's robe, and the
+   temple adventurer, with the
    hats, shoes, and face paint that go with them.
 
    The list of what he can wear is in wardrobe.js. These are the
@@ -41,7 +42,20 @@ Object.assign(SHAPES, {
     [[122, 356, 9], [330, 350, 8], [112, 404, 6], [346, 398, 7], [292, 424, 6], [156, 430, 5]].map(([x, y, r]) => badgeStar(x, y, r, trim, 0)).join("") +
     ["M182,350 L262,390 M264,352 L184,390 M182,370 H266 M188,390 L178,424 M184,350 q-14,6 -8,18 M264,352 q14,6 6,18"].map(d => pen(d, INK, 19) + pen(d, trim, 9)).join(""),
 
+  /* A khaki shirt, a worn leather jacket, and a satchel for the treasure */
+  adventurer: ({ main, trim, shirt, bag }) =>
+    solid(ROUND_NECK, main, { inside: solid("M166,290 H282 C274,350 276,400 284,470 H164 C172,400 174,350 166,290Z", shirt, { edge: 9 }) + both(pen("M20,434 Q90,446 164,444", trim, 9)) }) +
+    both(solid("M190,300 L216,316 L224,336 L196,350 L176,320Z", shirt, { edge: 7 })) + pen("M224,338 V436", "#a3824f", 5) + dot(224, 366, 4.5, "#8a6436") + dot(224, 404, 4.5, "#8a6436") +
+    both(solid("M104,290 L168,306 L190,356 L162,352 L166,376 L122,342Z", trim, { edge: 8 }) + pen("M100,398 H146", trim, 7) + pen("M62,352 l12,9", "#8a6248", 5)) + sleeves +
+    pen("M112,300 C170,336 262,384 326,414", INK, 25) + pen("M112,300 C170,336 262,384 326,414", bag, 13) + dot(196, 348, 7, "#d9a441", 4) +
+    solid("M286,386 H372 Q380,386 380,394 V442 Q380,456 366,456 H292 Q278,456 278,442 V394 Q278,386 286,386Z", bag, { edge: 9 }) + solid("M280,386 H378 V408 Q356,430 329,430 Q302,430 280,408Z", "#b98a56", { edge: 8 }) + solid("M320,416 H338 V438 H320Z", "#d9a441", { edge: 6 }),
+
   /* ---------- hats ---------- */
+  trailfedora: ({ main, trim }) =>
+    solid("M88,104 C84,44 98,-22 142,-46 C176,-62 196,-40 224,-40 C254,-40 276,-60 308,-44 C350,-20 364,46 360,104Z", main) + pen("M198,-36 C206,-8 212,6 222,18 M140,-22 C146,2 156,20 166,30 M308,-20 C302,4 294,20 284,30", "#5d3d26", 6) +
+    solid("M84,64 C150,34 298,34 364,64 L366,112 C300,84 148,84 82,112Z", trim, { edge: 9 }) + solid("M338,62 l22,-12 l6,20 l-6,22 l-22,-12Z", trim, { edge: 7 }) +
+    solid("M-22,134 C-26,116 -6,112 22,116 C70,122 80,96 124,86 C190,72 258,72 324,86 C368,96 378,122 426,116 C454,112 474,116 470,134 C462,164 424,172 390,160 C340,128 284,112 224,112 C164,112 108,128 58,160 C24,172 -14,164 -22,134Z", main) + pen("M8,138 C50,140 88,112 134,102", "#a87650", 6),
+
   pithhelmet: ({ main, trim }) =>
     solid("M196,-46 C196,-68 252,-68 252,-46Z", main, { edge: 10 }) + solid("M76,92 C76,2 136,-48 224,-48 C312,-48 372,2 372,92Z", main) +
     pen("M150,60 C152,16 166,-16 188,-40 M298,60 C296,16 282,-16 260,-40", trim, 5) + dot(224, 0, 11, trim, 5) + pen("M80,72 C146,42 302,42 368,72", trim, 17) +
@@ -65,6 +79,7 @@ Object.assign(SHAPES, {
 
 Object.assign(TUCKS_HAIR, {
   pithhelmet: "M-40,178 H30 C60,118 144,98 224,98 C304,98 388,118 418,178 H490 V500 H-40Z",
+  trailfedora:    "M-40,166 H44 C100,128 164,110 224,110 C284,110 348,128 404,166 H490 V500 H-40Z",
   pirathat:  "M-40,166 H36 C110,106 338,106 412,166 H490 V500 H-40Z",
   alienhood: HELMET_HOLE,
 });
@@ -77,5 +92,5 @@ FACE_PAINT.spookysuit = face => {
     speckles("#8a7a96", [[162, 194, 53, 41, -6], [274, 191, 54, 41, 6]]) + speckles("#4b4054", [left && [162, 194, 49, 37, -6], right && [274, 191, 50, 37, 6]].filter(Boolean));
 };
 
-Object.assign(CLOSE_UP, { pithhelmet: "-22 -82 492 284", pirathat: "-22 -78 492 338", alienhood: "20 -104 408 452", explorerboots: CLOSE_UP.sneakers });
+Object.assign(CLOSE_UP, { trailfedora: "-34 -72 516 262", pithhelmet: "-22 -82 492 284", pirathat: "-22 -78 492 338", alienhood: "20 -104 408 452", explorerboots: CLOSE_UP.sneakers });
 }

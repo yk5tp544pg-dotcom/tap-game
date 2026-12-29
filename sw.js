@@ -2,8 +2,8 @@
    When there is internet, it always gets the newest version first. */
 
 const COPY = "snack-blob";
-const FILES = ["./", "index.html", "theme.js", "style.css", "levels.js", "art.js", "places.js", "sounds.js", "voices.js", "game.js",
-               "wardrobe.js", "blob.js", "mustache.js", "costumes.js", "sunglasses.js", "curly.js", "chihuahua.js", "goatee.js", "catglasses.js", "bells.js", "heads.js", "specs.js", "aussie.js", "dressup.js", "dressup.css", "progress.js", "treats.js", "stares.js", "scenes.js", "oddhouse.js", "camping.js", "island.js", "circus.js", "snowday.js", "toybox.js", "spooky.js", "space.js", "reactions.js", "personality.js", "acting.js", "skits.js", "cameos.js", "helpers.js", "title.js",
+const FILES = ["./", "index.html", "theme.js", "style.css", "levels.js", "art.js", "places.js", "ruins.js", "sounds.js", "voices.js", "game.js",
+               "wardrobe.js", "blob.js", "mustache.js", "costumes.js", "sunglasses.js", "curly.js", "chihuahua.js", "goatee.js", "catglasses.js", "bells.js", "heads.js", "specs.js", "aussie.js", "dressup.js", "dressup.css", "progress.js", "treats.js", "stares.js", "scenes.js", "temple.js", "oddhouse.js", "camping.js", "island.js", "circus.js", "snowday.js", "toybox.js", "spooky.js", "space.js", "reactions.js", "personality.js", "acting.js", "skits.js", "cameos.js", "helpers.js", "title.js",
                "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 
 /* The recordings in the "voices" folder */

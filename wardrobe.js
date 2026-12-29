@@ -30,6 +30,7 @@ const WARDROBE = {
       { name: "spooky",   shape: "spookysuit", main: "#f5efe0", trim: "#2b292c", shirt: "#fffaf0", shoes: "blackshoes" },
       { name: "overalls", shape: "overalls", main: "#2f63a9", trim: "#dd3627", hat: "redcap", shoes: "redsneakers" },
       { name: "sorcerer", shape: "robe",     main: "#dc4a32", trim: "#f3d9a0", hat: "wizard", shoes: "robeshoes" },
+      { name: "adventurer", shape: "adventurer", main: "#5a3a26", trim: "#6f4a30", shirt: "#e3cfa0", bag: "#9a7040", hat: "trailfedora", shoes: "brownboots" },
       /* put away for later. "bonus" means no level wins it, and it only shows for someone who already has it */
       { name: "racer",    shape: "racer",    main: "#dc3a28", trim: "#fff3d9", hat: "wizard", bonus: true },
       { name: "monsters", shape: "monsters", main: "#fbf4e2", trim: "#6b9a3e", bonus: true },
@@ -40,6 +41,7 @@ const WARDROBE = {
     ],
     hat: [
       { name: "pithhelmet", shape: "pithhelmet", main: "#dcb981", trim: "#8a6436" },
+      { name: "trailfedora", shape: "trailfedora", main: "#8a5a38", trim: "#40281a" },
       { name: "pirathat",  shape: "pirathat",  main: "#2f2c2f", trim: "#dca650", scarf: "#e0452f" },
       { name: "alienhood", shape: "alienhood", main: "#3aa5a5", trim: "#c4d63c", dark: "#247c82" },
       { name: "helmet",   shape: "helmet",   main: "#7d4fa3", trim: "#fff3d9" },

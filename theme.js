@@ -94,6 +94,7 @@ const deeper = (color, amount = .16) => "#" + [1, 3, 5].map(i => Math.round(pars
    shape = "mesas" or "sea" instead of round hills, or "room" for a crooked room indoors: far and near are the
            panels along the wall, ground and tile are the floor, and curtain is the two colors of its stripes.
            "tent" is inside the big top
+   paint = a whole painted scene instead, from ruins.js. It doesn't use the other colors
    behind = what stands behind the path: a name from places.js, how far along, and its size */
 const PLACES = {
   meadow: { sky: "#DFEBE1", rays: "#E9F1E6", far: "#C2D3A3", near: "#A4BC82", ground: "#8A9F5E", light: BUTTER },                       // a fresh morning
@@ -125,6 +126,17 @@ const PLACES = {
   pumpkins: { sky: "#E9A97F", rays: "#EDB68F", far: "#A87A86", near: "#8A6A80", ground: "#6F5870", light: "#F6DFA6", moon: true, bigmoon: true, behind: [["deadtree", 26, 1.2], ["patch", 105, 1], ["patch", 322, 1.1]] },
   moon:     { sky: "#4F5D86", rays: "#56648D", far: "#8C93AE", near: "#A2A8BE", ground: "#B4B8C8", light: BUTTER, moon: true, space: true, behind: [["ringworld", 285, 1.15], ["crater", 40, 1], ["base", 330, .85]] },      // gray moon dust
   mars:     { sky: "#6B4F74", rays: "#73577B", far: "#C07A62", near: "#D08A68", ground: "#D79A72", light: BUTTER, moon: true, space: true, behind: [["ringworld", 60, .9], ["crater", 320, 1.05], ["crater", 100, .7]] },
+  /* The Lost Temple. These are painted one by one in ruins.js.  step = how the footsteps sound.  air = what you hear in the distance (sounds.js) */
+  templegate:  { paint: "templegate",  sky: "#EBD49B", ground: "#4F6240", air: "birds" },
+  ravine:      { paint: "ravine",      sky: "#EAD09A", ground: "#2B4745", air: "wind", step: "plank" },
+  oldmine:     { paint: "oldmine",     sky: "#76573A", ground: "#7A5E40", air: "drips", step: "echo" },
+  sunkenruins: { paint: "sunkenruins", sky: "#B8B988", ground: "#3B4D44", air: "birds" },
+  rootgate:    { paint: "rootgate",    sky: "#B8B988", ground: "#8A7148", air: "birds" },
+  torchhall:   { paint: "torchhall",   sky: "#7C5C3B", ground: "#6E5238", air: "drips", step: "echo" },
+  machinehall: { paint: "machinehall", sky: "#6E5338", ground: "#6A5037", air: "drips", step: "echo" },
+  sealedhall:  { paint: "sealedhall",  sky: "#80603D", ground: "#7A5C3C", air: "drips", step: "echo" },
+  goldgate:    { paint: "goldgate",    sky: "#8A6438", ground: "#8C693F", air: "drips", step: "echo" },
+  treasury:    { paint: "treasury",    sky: "#A97B3E", ground: "#B78943", air: "sparkle", step: "echo" },
 };
 
 /* ---------- Give the colors to the screens ---------- */

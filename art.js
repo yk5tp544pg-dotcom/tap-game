@@ -464,6 +464,7 @@ function roomWalls(p) {
 
 function backgroundArt(name) {
   const p = PLACES[name] || PLACES.meadow;
+  if (p.paint) return inked(PAINTED[p.paint](), 3);          // a painted scene (ruins.js)
   let art = box(-1500, -2000, 3400, 2100, p.sky, 0, FLAT);
   for (let a = 0; a < 180; a += 20) {                       // soft sunbeams
     const at = d => `${(180 - 2500 * Math.cos(d * Math.PI / 180)).toFixed(0)},${(-2500 * Math.sin(d * Math.PI / 180)).toFixed(0)}`;
@@ -499,8 +500,11 @@ function sceneCard(puzzle) {
   const level = partsOf(puzzle).find(part => obstacleInfo(part.obstacle).friend) || puzzle, info = obstacleInfo(level.obstacle);
   const stuck = info.friend ? `<g transform="translate(${info.friend})">${characterArt(friendFor(LEVELS.indexOf(puzzle)), "peekL", "worried")}</g>` : "";
   const p = PLACES[level.place] || PLACES.meadow;
+  if (p.paint) return `<svg class="view still" viewBox="${info.tall ? "-118 -212 236 236" : "-94 -156 188 188"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(-192,0)">${backgroundArt(level.place)}</g>${info.art()}${stuck}${info.front()}</svg>`;
   return `<svg class="view" viewBox="${info.tall ? "-118 -212 236 236" : "-86 -146 172 172"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.sky, 0, FLAT) + (p.shape === "room" || p.shape === "tent" || p.space ? "" : p.bigmoon ? circle(66, -150, 26, p.light, softly(p.light)) : p.moon ? shape("M54,-131 A13,13 0 1 0 64,-111 A11,11 0 1 1 54,-131Z", p.light, softly(p.light)) : circle(58, -118, 13, p.light, softly(p.light))) + (p.shape === "room" ? roomArt(p, -200, 200) : p.shape === "tent" ? "" : p.shape === "sea" ? hillsArt(p) : p.shape === "mesas" ? mesa(-50, 90, 66, p.far) + mesa(62, 78, 40, p.near) : ellipse(-60, 14, 110, 62, p.far, softly(p.far)) + ellipse(60, 14, 90, 42, p.near, softly(p.near))) + landmarksOf(p, -260, 260) + (p.shape === "room" ? "" : box(-300, 0, 600, 300, p.ground, 0, softly(p.ground))), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;
 }
+/* Or just a painted place, with nobody in it */
+const coverCard = place => `<svg class="view still" viewBox="58 -262 268 268" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${backgroundArt(place)}</svg>`;
 const starRow = (count, total) => `<span class="stars">${Array.from({ length: total }, (_, i) => picture(star(0, 0, 40, i < count ? BUTTER : "#d9ccb0", `stroke="${SLATE}" stroke-width="9" stroke-linejoin="round"`), "-48 -48 96 96")).join("")}</span>`;
 const LOCK = `<span class="lockbadge">${picture(circle(0, 0, 66, BRAND.ocean, `stroke="${SLATE}" stroke-width="7"`) + inked(tube("M-17,-4 V-20 Q-17,-38 0,-38 Q17,-38 17,-20 V-4", CREAM, 7, 9) + box(-31, -8, 62, 50, BRAND.shortbread, 10) + shape("M-5,16 L-8,32 H8 L5,16Z", INK, FLAT) + circle(0, 12, 8, INK, FLAT), 6), "-71 -71 142 142")}</span>`;
 
