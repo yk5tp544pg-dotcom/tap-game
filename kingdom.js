@@ -22,6 +22,11 @@ const SCENERY = {};
 {                                         // everything in here is only for this file
 const K = KINGDOM;
 
+/* ---------- Keep it quiet ----------
+   What is in the way has to be the first thing anybody sees, so every scene has only a few big things in it.
+   "veil" is a thin haze over everything far away. Whatever is painted after it stands out more. */
+const veil = (color, see = .22) => box(-1500, -2000, 3400, 2010, color, 0, `${FLAT} opacity="${see}"`);
+
 /* ---------- The kit ---------- */
 
 /* Things to jump on have bolder, darker edges than the hills behind them */
@@ -96,15 +101,14 @@ const island = (x, y, w, { top = K.grass, body = K.brick, way = "", tall = 34 } 
   return `<g transform="translate(${x},${y})"><g class="${way}" ${late(x)}>${piece3(`M4,8 H${w - 4} L${w - 14},${tall} Q${w / 2},${tall + 20} 14,${tall}Z`, body) + rows(Math.floor((w - 40) / 26), 26, (a, i) => box(a, 17 + i % 2 * 9, 13, 8, deeper(body, .14), 2, FLAT), 22) + piece3(`M0,4 Q0,-5 8,-5 H${w - 8} Q${w},-5 ${w},4 V9 ${rows(n, 1, () => `a${s / 2},${s / 2} 0 0 1 ${-s},0 `)}Z`, top) + line(`M10,0 H${w * .45}`, paler(top, .4), 3)}</g></g>`;
 };
 /* The ground everyone walks on: a soft fringe on top, and rows of chunky blocks all the way down */
-function ground(top, soil, { block = 58, kind = "tiles", fringe = 30 } = {}) {
-  let light = "", dark = "", marks = "";
+function ground(top, soil, { block = 58, fringe = 30 } = {}) {
+  let light = "", dark = "";
   for (let r = 0, y = 26; r < 12; r++, y += block * .72) for (let i = 0, x = -500 - (r % 2) * block / 2; x < 880; i++, x += block) {
     const at = `M${x + 4},${y + 4} h${block - 8} v${block * .72 - 8} h${-block + 8}Z`, odd = (r * 5 + i * 3 + r * i) % 7;
-    if (odd < 3) light += at; else if (odd === 5) dark += at;
-    if (odd === 4 && kind === "tiles") marks += `M${x + block / 2},${y + 10} l${block * .2},${block * .24} l${-block * .2},${block * .24} l${-block * .2},${-block * .24}Z`;
+    if (odd === 1) light += at; else if (odd === 5) dark += at;
   }
   let edge = "M-1500,-4 H1900 V13"; for (let x = 1900; x > -1500; x -= fringe) edge += ` a${fringe / 2},${fringe / 2} 0 0 1 ${-fringe},0`;
-  return box(-1500, 0, 3400, 2000, soil, 0, FLAT) + shape(light, paler(soil, .1), `stroke="${paler(soil, .1)}" stroke-width="5"`) + shape(dark, deeper(soil, .1), `stroke="${deeper(soil, .1)}" stroke-width="5"`) + wash(marks, paler(soil, .28)) + wash("M-1500,0 H1900 V36 H-1500Z", deeper(soil, .3), .35) + shape(edge + "Z", top, bold(top)) + scratch("M-1500,3 H1900", paler(top, .35), 4);
+  return box(-1500, 0, 3400, 2000, soil, 0, FLAT) + shape(light, paler(soil, .1), `stroke="${paler(soil, .1)}" stroke-width="5"`) + shape(dark, deeper(soil, .1), `stroke="${deeper(soil, .1)}" stroke-width="5"`) + wash("M-1500,0 H1900 V36 H-1500Z", deeper(soil, .3), .35) + shape(edge + "Z", top, bold(top)) + scratch("M-1500,3 H1900", paler(top, .35), 4);
 }
 /* A little window in the ground with something shining in it */
 const nook = (x, y, w, h, art) => block3(x, y, w, h, "#5A2F22", 12) + set(x + w / 2, y + h / 2, 1, art);
@@ -161,37 +165,29 @@ const stroller = (y, art, size, seconds, from = 0) => `<g transform="translate(0
 /* ============================================================
    PUZZLE 1: THE HILLS
    ============================================================ */
-PAINTED.kingdomhills = () => heavens("#46AEE6", "#C4EBF6") + rays(286, -262, "#FFF6CF", .15) + circle(286, -262, 33, K.bright, rim(K.gold)) + circle(286, -262, 23, "#FFF1AE", FLAT) +
-  puffy(74, -262, .74, undefined, undefined, 2) + puffy(-120, -215, 1, undefined, undefined, 5) + puffy(246, -186, .46, undefined, undefined, 7) + puffy(490, -240, 1, undefined, undefined, 4) +
-  faraway(212, -96, .62, "#8FC3DF") + hill(212, 250, 104, "#8CCFB8", "round", "plain") + hill(20, 180, 92, "#7CC6A8", "peak", "plain") + hill(400, 220, 124, "#7CC6A8", "round", "plain") + hill(-200, 260, 110, "#8CCFB8", "round", "plain") + hill(590, 240, 96, "#8CCFB8", "peak", "plain") +
-  hill(96, 128, 104, "#9BD14F", "round", "bands") + hill(306, 150, 86, "#9BD14F", "steps", "spots") + hill(-70, 150, 140, "#7CC24A", "peak", "zigzag") + hill(470, 170, 150, "#7CC24A", "round", "waves") + hill(-250, 160, 90, "#9BD14F", "round", "spots") + hill(640, 160, 90, "#9BD14F", "steps", "bands") +
-  lollytree(152, -2, .62, "#3FA35A", 0) + lollytree(246, -2, .74, "#2E9A6E", 1) + lollytree(276, -2, .5, "#54B04A", 2) + lollytree(-24, -2, .8, "#2E9A6E", 3) + lollytree(420, -2, .8, "#3FA35A", 0) + lollytree(-160, -2, .9, "#54B04A", 1) +
+PAINTED.kingdomhills = () => heavens("#46AEE6", "#C4EBF6") + circle(286, -262, 33, K.bright, rim(K.gold)) +
+  puffy(74, -262, .74, undefined, undefined, 2) + puffy(-120, -215, 1, undefined, undefined, 5) + puffy(490, -240, 1, undefined, undefined, 4) + faraway(212, -96, .62, "#8FC3DF") +
+  hill(400, 220, 124, "#7CC6A8", "round", "plain") + hill(-200, 260, 110, "#8CCFB8", "round", "plain") + hill(76, 170, 104, "#9BD14F", "round", "plain") + hill(-90, 150, 140, "#7CC24A", "peak", "plain") + hill(306, 170, 86, "#8FCB4C", "round", "plain") + hill(560, 200, 130, "#7CC24A", "round", "plain") + veil("#DDF2F6") +
+  lollytree(276, -2, .84, "#2E9A6E", 1) + lollytree(-60, -2, .9, "#3FA35A", 0) + lollytree(460, -2, .9, "#3FA35A", 0) +
   /* things to jump on */
-  blocks(22, -176, "bsb") + tokens([[37, -198], [67, -204], [97, -198]]) + blocks(266, -148, "bwb", .86) + island(118, -224, 92, { way: "glide" }) + tokens([[142, -250], [164, -256], [186, -250]], .7) +
-  stairs(-58, 3, "b", -1, .9) + stairs(330, 4, "b", 1, .9) + tubeway(8, 0, 58, 38, K.coral) + tubeway(-120, 0, 90, 46, K.aqua) + island(420, -190, 110, { way: "lift" }) + tokens([[446, -218], [475, -224], [504, -218]]) + blocks(-230, -170, "bscb") + tubeway(560, 0, 74, 46, K.coral) +
-  bush(134, 0, .52, K.leaf) + bush(236, 0, .46, "#54B04A") + spring(56, 0, .56) + stroller(-1, hopper(K.plum), .62, 46, 12) + flitter(140, -128, K.pink, 1) +
-  ground(K.grass, K.brick) + bloom(28, 6, .7, K.pink) + bloom(118, 8, .56, "#FFFFFF") + bloom(262, 6, .66, K.coral) + bloom(352, 8, .7, "#FFFFFF") + bloom(-60, 6, .8, K.coral) + bloom(450, 6, .8, K.pink) +
-  nook(28, 78, 92, 52, tokens([[-24, 0], [0, 0], [24, 0]], .72)) + nook(262, 64, 60, 52, star(0, 1, 17, K.gold, bold(K.gold))) + nook(170, 126, 66, 46, set(0, 17, .9, hopper(K.aqua)));
+  blocks(22, -176, "bsb") + tokens([[37, -198], [67, -204], [97, -198]]) + tubeway(8, 0, 58, 38, K.coral) + island(-190, -170, 110) + island(430, -180, 110) + tubeway(570, 0, 74, 46, K.coral) +
+  ground(K.grass, K.brick) + bloom(352, 8, .7, "#FFFFFF") + bloom(-90, 6, .8, K.coral) + nook(28, 86, 92, 52, tokens([[-24, 0], [0, 0], [24, 0]], .72));
 
 /* ============================================================
    PUZZLE 2: THE MUSHROOM FOREST. High paths, then a village
    ============================================================ */
 const forest = (seed = 0) => heavens("#5B6FC9", "#F6CBD2", -330, -10, 6) + circle(seed ? 88 : 262, -258, 30, "#FFF2C4", rim("#F1D98C")) + puffy(seed ? 250 : 96, -278, .52, "#FBE3F0", "#E4C3E4", 3) +
-  faraway(seed ? 118 : 250, -120, .5, "#A79BD6") + wide(74, (x, i) => mushroom(x + seed, 6, 110 + (i * 37) % 70, .8 + (i % 3) * .12, ["#9C93D4", "#A890D0", "#8EA0D8"][i % 3], "#B9B2E4", { shape: ["parasol", "dome", "bell", "tiers"][(i + seed) % 4], pattern: ["scallops", "stripes", "diamonds"][i % 3], stem: "#BFB8E2" })) +
-  wash("M-1500,-46 Q-600,-74 200,-48 T1900,-54 V20 H-1500Z", "#7FB8B0", .85);
+  faraway(seed ? 118 : 250, -120, .5, "#A79BD6") + wide(150, (x, i) => mushroom(x + seed, 6, 110 + (i * 37) % 70, .9 + (i % 3) * .12, ["#9C93D4", "#A890D0", "#8EA0D8"][i % 3], "#B9B2E4", { shape: ["parasol", "dome", "bell", "tiers"][(i + seed) % 4], pattern: ["scallops", "stripes", "diamonds"][i % 3], stem: "#BFB8E2" })) +
+  wash("M-1500,-46 Q-600,-74 200,-48 T1900,-54 V20 H-1500Z", "#7FB8B0", .85) + veil("#E4D6EE");
 PAINTED.mushroompaths = () => forest() +
-  mushroom(40, 4, 196, 1.02, "#F2694F", "#FFE3B0", { shape: "parasol", pattern: "scallops", sway: true }) + mushroom(316, 4, 168, 1.16, "#1F9C9C", "#BDF0DC", { pattern: "petals", sway: true }) + mushroom(130, 4, 104, .6, "#F7B32E", "#FFF1C0", { shape: "tiers", pattern: "stripes" }) + mushroom(236, 4, 90, .56, "#8E55B4", "#F2B6DE", { shape: "bell", pattern: "diamonds" }) +
-  mushroom(-90, 4, 150, 1.2, "#8E55B4", "#F2B6DE", { pattern: "rings", sway: true }) + mushroom(470, 4, 210, 1.2, "#F2694F", "#FFE3B0", { shape: "tiers", pattern: "petals", sway: true }) + mushroom(-240, 4, 190, 1.1, "#1F9C9C", "#BDF0DC", { shape: "parasol", pattern: "stripes" }) + mushroom(600, 4, 130, 1.1, "#F7B32E", "#FFF1C0", { pattern: "scallops" }) +
-  /* a walkway strung between the tall ones */
-  tube("M92,-214 Q170,-184 250,-204", "#8A5A34", 4, 4) + rows(9, 17, (x, i) => slab(x, -204 + 19 * Math.sin((i + .5) / 9 * Math.PI) - i * -.4, 14, 9, i % 2 ? "#C78A4E" : "#D99E5E", 2), 96) + tokens([[126, -224], [164, -216], [202, -220]], .72) +
-  mushroom(82, 2, 24, .36, K.pink, "#FFFFFF", { pattern: "rings" }) + mushroom(278, 2, 20, .32, K.coral, K.bright, { shape: "bell", pattern: "stripes" }) + spring(20, 0, .54, "#8E55B4") + flitter(196, -142, K.aqua, 1) + flitter(290, -262, K.bright, 2) + stroller(-1, snail, .66, 70, 30) +
-  ground("#4FB38A", "#8A5AA0", { fringe: 34, block: 62, kind: "plain" }) + rows(9, 1, i => { const x = -40 + i * 58, y = 58 + (i * 47) % 78; return Math.abs(x - 192) < 62 ? "" : set(x, y, .5 + (i % 3) * .1, shape("M-9,14 L-6,-6 H6 L9,14Z", K.cream, FLAT) + shape("M-26,-4 C-26,-26 26,-26 26,-4 Q0,6 -26,-4Z", [K.pink, K.aqua, K.gold][i % 3], bold("#8A5AA0"))); });
+  mushroom(40, 4, 196, 1.02, "#F2694F", "#FFE3B0", { shape: "parasol", pattern: "scallops", sway: true }) + mushroom(322, 4, 168, 1.1, "#1F9C9C", "#BDF0DC", { pattern: "petals", sway: true }) +
+  mushroom(-110, 4, 150, 1.2, "#8E55B4", "#F2B6DE", { pattern: "rings", sway: true }) + mushroom(490, 4, 210, 1.2, "#F2694F", "#FFE3B0", { shape: "tiers", pattern: "petals", sway: true }) + mushroom(-260, 4, 190, 1.1, "#1F9C9C", "#BDF0DC", { shape: "parasol", pattern: "stripes" }) +
+  tokens([[142, -224], [180, -234], [218, -224]], .72) + mushroom(84, 2, 24, .36, K.pink, "#FFFFFF", { pattern: "rings" }) +
+  ground("#4FB38A", "#8A5AA0", { fringe: 34, block: 62 });
 PAINTED.mushroomvillage = () => forest(37) +
-  mushroom(-10, 4, 214, 1.1, "#8E55B4", "#F2B6DE", { shape: "tiers", pattern: "diamonds", sway: true }) + mushroom(366, 4, 226, 1.05, "#F7B32E", "#FFF6D2", { shape: "bell", pattern: "petals", sway: true }) + mushroom(196, 4, 176, .92, "#F48FA8", "#FFE4EC", { shape: "parasol", pattern: "stripes", sway: true }) + mushroom(520, 4, 180, 1.2, "#1F9C9C", "#BDF0DC", { pattern: "rings" }) + mushroom(-170, 4, 170, 1.2, "#F2694F", "#FFE3B0", { pattern: "stripes" }) +
-  mushhouse(78, 0, 1, "#F2694F", "#FFE9C4", "petals") + mushhouse(296, 0, .92, "#1F9C9C", "#D7F5E4", "scallops") + mushhouse(-96, 0, 1.05, "#F7B32E", "#FFF6D2", "rings") + mushhouse(448, 0, 1.05, "#8E55B4", "#F2B6DE", "stripes") +
-  tube("M108,-150 Q196,-112 268,-146", "#5A3F6E", 2.5, 3) + rows(6, 1, i => { const t = (i + .5) / 6, x = 108 + 160 * t, y = -150 + 30 * Math.sin(t * Math.PI); return circle(x, y + 10, 13, K.bright, `${FLAT} class="glimmer" opacity=".3"`) + ball(x, y + 9, 6.5, [K.coral, K.bright, K.aqua][i % 3]); }) +
-  mushroom(142, 2, 30, .4, K.aqua, "#FFFFFF", { shape: "bell", pattern: "rings" }) + mushroom(246, 2, 22, .34, K.gold, K.coral, { pattern: "stripes" }) + mushroom(16, 2, 26, .36, K.pink, "#FFFFFF", { pattern: "petals" }) + tubeway(356, 0, 44, 32, K.plum) + flitter(170, -200, K.bright, 1) + stroller(-1, hopper(K.coral), .6, 52, 20) +
-  ground("#4FB38A", "#8A5AA0", { fringe: 34, block: 62, kind: "plain" }) + rows(7, 1, i => ellipse(40 + i * 52, 44 + (i % 2) * 9, 18, 7, "#C9A8D8", bold("#8A5AA0", .3))) + nook(36, 84, 80, 50, set(0, 15, .7, snail)) + nook(258, 92, 70, 48, set(0, 18, .5, mushroom(0, 0, 18, .7, K.coral, K.cream, {})));
+  mushroom(366, 4, 226, 1.05, "#F7B32E", "#FFF6D2", { shape: "bell", pattern: "petals", sway: true }) + mushroom(-170, 4, 170, 1.2, "#F2694F", "#FFE3B0", { pattern: "stripes" }) +
+  mushhouse(70, 0, 1, "#F2694F", "#FFE9C4", "petals") + mushhouse(296, 0, .92, "#1F9C9C", "#D7F5E4", "scallops") + mushhouse(-290, 0, 1.05, "#F7B32E", "#FFF6D2", "rings") + mushhouse(500, 0, 1.05, "#8E55B4", "#F2B6DE", "stripes") +
+  ground("#4FB38A", "#8A5AA0", { fringe: 34, block: 62 });
 
 /* ============================================================
    PUZZLE 3: UNDER THE GROUND. The crystal cave, then the old works
@@ -200,21 +196,16 @@ const arches = (color, y, h, gap = 180, from = -520) => rows(8, gap, x => stones
 const drips = (color, y, seed = 0) => { let d = `M-1500,-2000 V${y} H-520`; for (let i = 0, x = -520; x < 900; i++, x += 46) d += ` L${x + 23},${y + 22 + (i * 31 + seed) % 62} L${x + 46},${y + (i * 13) % 14}`; return d + " H1900 V-2000Z"; };
 const under = () => box(-1500, -2000, 3400, 4100, "#17375C", 0, FLAT) + wash("M-1500,-150 Q-300,-250 192,-236 T1900,-150 V60 H-1500Z", "#1F5078") + wash("M-1500,-90 Q-100,-196 192,-188 T1900,-90 V60 H-1500Z", "#2A6A90");
 PAINTED.crystalcave = () => under() +
-  gems(84, -18, 1.1, "#2F83A6", 1) + gems(292, -14, 1.3, "#2F83A6", 2) + shape(drips("#1D4A6E", -262, 9), "#1D4A6E", rim("#1D4A6E")) + arches("#33698C", 0, 116, 178, -524) +
-  /* passages to who knows where */
-  archway(76, 0, 74, 92, "#0F2540", bold("#33698C")) + archway(76, 0, 52, 74, "#0A1A30", FLAT) + portal(306, -56, 27, K.teal) + slab(288, -22, 36, 24, K.stone) + `<g class="blinker">${circle(66, -34, 4.5, K.bright, FLAT) + circle(84, -34, 4.5, K.bright, FLAT)}</g>` +
-  blocks(24, -172, "tst", .92) + tokens([[38, -194], [66, -200], [94, -194]], .74) + island(238, -196, 88, { top: K.aqua, body: K.stone, way: "lift" }) + tokens([[262, -222], [284, -228], [306, -222]], .74) + shape(drips("#122B49", -304), "#122B49", rim("#122B49", .5)) +
-  gems(24, 2, .92, K.pink, 1) + gems(140, 2, .5, K.aqua, 2) + gems(348, 2, .9, "#8C7BF0", 3) + gems(-90, 2, 1.2, K.aqua, 4) + gems(440, 2, 1.3, K.pink, 5) + gems(-230, 2, 1, "#8C7BF0", 1) + gems(570, 2, 1, K.bright, 2) + tubeway(-160, 0, 80, 44, K.coral) + tubeway(510, 0, 90, 44, K.gold, K.coral) +
-  stroller(-1, hopper("#8C7BF0"), .56, 58, 8) + ground("#2FA7A6", "#255579", { block: 54 }) + nook(30, 70, 84, 54, tokens([[-20, 0], [20, 0]], .8)) + nook(256, 82, 76, 54, set(0, 22, .56, crystal(-20, 0, 1, K.pink, -12) + crystal(20, 0, .8, K.aqua, 12) + crystal(0, 0, .9, K.bright))) + set(172, 152, .5, crystal(0, 0, 1, "#8C7BF0", 20));
-PAINTED.underworks = () => under() + shape(drips("#1D4A6E", -286, 20), "#1D4A6E", rim("#1D4A6E")) +
-  stones(-500, 860, -196, 0, "#2B5F86", 62, 28) + slab(-500, -206, 1360, 26, "#33698C", 0) + wide(44, (x, i) => i % 2 ? star(x + 14, -192, 8, K.aqua, FLAT) : wash(`M${x + 6},-193 l8,-8 l8,8 l-8,8Z`, K.gold)) +
-  /* the big machine that moves the platforms */
-  cog(96, -122, 46, 12, "#C98B3A") + cog(163, -152, 27, 8, K.teal, -1) + cog(296, -112, 54, 14, "#C98B3A", -1) + cog(226, -160, 22, 8, K.coral) + cog(-80, -120, 50, 12, K.teal) + cog(470, -120, 50, 12, "#C98B3A") + tube("M-500,-232 H60 V-262 H330 V-232 H860", K.coral, 14, 7) + rows(9, 150, x => slab(x, -243, 20, 24, K.gold, 3), -420) +
-  chain(28, -320, -168) + chain(82, -320, -168) + island(10, -168, 92, { top: K.gold, body: K.stone, way: "" }) + tokens([[34, -194], [56, -200], [78, -194]], .74) + chain(274, -320, -196) + chain(346, -320, -196) + island(262, -196, 98, { top: K.gold, body: K.stone }) + set(310, -198, .62, gems(0, 0, 1, K.pink, 2)) +
+  shape(drips("#1D4A6E", -262, 9), "#1D4A6E", rim("#1D4A6E")) + archway(76, 0, 74, 92, "#0F2540", bold("#33698C")) + archway(76, 0, 52, 74, "#0A1A30", FLAT) +
+  island(238, -196, 88, { top: K.aqua, body: K.stone, way: "lift" }) + tokens([[262, -222], [284, -228], [306, -222]], .74) + shape(drips("#122B49", -304), "#122B49", rim("#122B49", .5)) +
+  gems(18, 2, .92, K.pink, 1) + gems(340, 2, 1, "#8C7BF0", 3) + gems(-110, 2, 1.2, K.aqua, 4) + gems(460, 2, 1.3, K.pink, 5) +
+  ground("#2FA7A6", "#255579", { block: 54 });
+PAINTED.underworks = () => under() + stones(-500, 860, -196, 0, "#2B5F86", 124, 49) + slab(-500, -206, 1360, 20, "#33698C", 0) +
+  /* the big machine */
+  cog(70, -136, 46, 10, "#C98B3A") + cog(306, -122, 54, 12, "#C98B3A", -1) + cog(-110, -120, 50, 12, K.teal) + cog(490, -120, 50, 12, "#C98B3A") +
+  archway(20, 0, 62, 74, "#0F2540", bold("#33698C")) + archway(20, 0, 44, 58, "#F0922E", FLAT) + shape(drips("#122B49", -300), "#122B49", rim("#122B49", .5)) + ground("#C98B3A", "#255579", { block: 54, fringe: 24 }) +
   /* a river of warm honey light, down where nobody can fall in */
-  archway(30, 0, 62, 74, "#0F2540", bold("#33698C")) + archway(30, 0, 44, 58, "#F0922E", FLAT) + glowAt(30, -24, .7, K.gold) + archway(344, 0, 62, 74, "#0F2540", bold("#33698C")) + archway(344, 0, 44, 58, "#F0922E", FLAT) + glowAt(344, -24, .7, K.gold) + archway(-120, 0, 62, 74, "#F0922E", bold("#33698C")) + archway(500, 0, 62, 74, "#F0922E", bold("#33698C")) +
-  shape(drips("#122B49", -318), "#122B49", rim("#122B49", .5)) + gems(112, 2, .46, K.aqua, 1) + gems(272, 2, .5, "#8C7BF0", 3) + spring(-30, 0, .6, K.gold) + ground("#C98B3A", "#255579", { block: 54, fringe: 24 }) +
-  cut("M-1500,92 H1900 V150 H-1500Z", "#17375C") + shape("M-1500,112 " + rows(43, 1, () => "q20,-12 40,0 t40,0 ") + "V150 H-1500Z", "#F0922E", bold("#F0922E")) + scratch("M-1500,124 " + rows(43, 1, () => "q20,-9 40,0 t40,0 "), K.bright, 4) + [40, 128, 250, 330].map((x, i) => glint(x, 132, .8, i, K.bright)).join("");
+  cut("M-1500,92 H1900 V150 H-1500Z", "#17375C") + shape("M-1500,112 " + rows(43, 1, () => "q20,-12 40,0 t40,0 ") + "V150 H-1500Z", "#F0922E", bold("#F0922E")) + scratch("M-1500,124 " + rows(43, 1, () => "q20,-9 40,0 t40,0 "), K.bright, 4);
 
 /* ============================================================
    PUZZLE 4: UP IN THE SKY. A cloud road, a rainbow, and a peak
@@ -226,44 +217,42 @@ const bow = (x, y, r, w, see = 1) => `<g opacity="${see}">${RAINBOW.map((c, i) =
 const cloudroad = (top = "#FFFFFF", shade = "#BFE3F2") => { let d = "M-1500,-5 H1900 V22", e = "M-1500,18 H1900 V22"; for (let x = 1900, i = 0; x > -1500; i++) { const w = [54, 38, 66, 44][i % 4]; d += ` a${w / 2},${w * .44} 0 0 1 ${-w},0`; e += ` a${w / 2},${w * .44} 0 0 1 ${-w},0`; x -= w; } return shape(d + "Z", shade, bold(shade, .3)) + shape(d.replaceAll("V22", "V8") + "Z", top, FLAT) + scratch("M-1500,-4 H1900", deeper(shade, .34), 3.6); };
 /* A balloon ship drifting by */
 const airship = (x, y, size, color) => set(x, y, size, `<g class="drift">${line("M-26,18 L-18,40 M26,18 L18,40 M0,20 V40", "#6B4A2E", 3)}${shape("M-64,0 C-60,-34 60,-34 66,0 C60,30 -60,30 -64,0Z", color, bold(color))}${paint("M-22,-25 C-34,-10 -34,10 -22,21 L22,21 C34,10 34,-10 22,-25Z", K.cream)}${star(0, 0, 15, K.gold, bold(K.gold))}${shape("M56,-6 L84,-24 V22 L56,8Z", K.gold, bold(K.gold))}${block3(-24, 38, 48, 18, K.brick, 7)}</g>`);
-PAINTED.cloudroad = () => heavens("#2E9BE0", "#BDEBF7", -330, 170, 6) + rays(70, -250, "#FFF6CF", .14) + circle(70, -250, 30, K.bright, rim(K.gold)) + bow(210, 0, 196, 11, .92) + faraway(300, -170, .54, "#A9D6EE") + puffy(300, -156, .74, undefined, undefined, 3) + puffy(20, -170, .5, undefined, undefined, 6) + airship(136, -206, .5, K.coral) +
-  below("#7FB7C9", "#EAF7FB") + puffy(60, 126, .9, "#F4FCFF", "#CDE9F4", 2) + puffy(320, 112, 1, "#F4FCFF", "#CDE9F4", 5) + puffy(-120, 130, 1, "#F4FCFF", "#CDE9F4", 1) + puffy(520, 120, 1, "#F4FCFF", "#CDE9F4", 4) +
-  island(14, -108, 84, { way: "lift" }) + tokens([[36, -136], [56, -142], [76, -136]], .74) + island(278, -128, 78, { body: K.plum, top: K.pink, way: "glide" }) + set(316, -132, .5, lollytree(0, 0, 1, K.leaf, 1)) + blocks(228, -244, "bgb", .8) + island(-170, -120, 120, { way: "glide" }) + tubeway(-110, -122, 54, 34, K.coral) + island(430, -100, 120, { way: "lift" }) + set(490, -104, .8, lollytree(0, 0, 1, "#2E9A6E", 3)) + flitter(170, -122, K.bright, 1) +
-  cloudroad() + spring(30, -2, .54, K.aqua) + bloom(352, 2, .6, K.coral) + glint(120, 10, .7, 1, K.gold) + glint(270, 8, .7, 3, K.gold);
-PAINTED.rainbowroad = () => heavens("#3C8FE0", "#FBD9E4", -330, 170, 7) + faraway(66, -158, .62, "#A6B8EA") + puffy(66, -140, .8, "#FFF6FA", "#E9D4EC", 1) + puffy(300, -266, .6, "#FFF6FA", "#E9D4EC", 4) + puffy(-150, -220, 1, "#FFF6FA", "#E9D4EC", 2) + puffy(500, -190, 1, "#FFF6FA", "#E9D4EC", 6) +
-  below("#8FA6D2", "#FFF3F8") + puffy(30, 150, 1, "#FFF6FA", "#E9D4EC", 3) + puffy(250, 138, .9, "#FFF6FA", "#E9D4EC", 1) + puffy(430, 150, 1, "#FFF6FA", "#E9D4EC", 5) +
-  island(244, -166, 104, { way: "lift" }) + set(296, -170, .56, tower(0, 0, 52, 70, K.cream, K.coral, { lights: 1, top: K.aqua })) + island(-6, -96, 78, { top: K.gold, body: K.coral, way: "glide" }) + arcOf(120, 232, -216, 34, 5) + airship(-190, -130, .8, K.teal) + island(440, -110, 110, { way: "glide", body: K.plum, top: K.pink }) +
+PAINTED.cloudroad = () => heavens("#2E9BE0", "#BDEBF7", -330, 170, 6) + circle(70, -262, 30, K.bright, rim(K.gold)) + bow(210, 0, 196, 11, .8) + puffy(300, -200, .74, undefined, undefined, 3) +
+  below("#7FB7C9", "#EAF7FB") + veil("#DDF2F9", .18) + puffy(60, 126, .9, "#F4FCFF", "#CDE9F4", 2) + puffy(320, 122, 1, "#F4FCFF", "#CDE9F4", 5) + puffy(-120, 130, 1, "#F4FCFF", "#CDE9F4", 1) + puffy(520, 120, 1, "#F4FCFF", "#CDE9F4", 4) +
+  island(14, -138, 84, { way: "lift" }) + tokens([[36, -166], [56, -172], [76, -166]], .74) + island(-170, -120, 120, { way: "glide" }) + island(430, -100, 120, { way: "lift" }) + cloudroad();
+PAINTED.rainbowroad = () => heavens("#3C8FE0", "#FBD9E4", -330, 170, 7) + faraway(66, -178, .62, "#A6B8EA") + puffy(66, -160, .8, "#FFF6FA", "#E9D4EC", 1) + puffy(-150, -220, 1, "#FFF6FA", "#E9D4EC", 2) + puffy(500, -190, 1, "#FFF6FA", "#E9D4EC", 6) +
+  below("#8FA6D2", "#FFF3F8") + puffy(60, 150, 1, "#FFF6FA", "#E9D4EC", 3) + puffy(330, 144, 1, "#FFF6FA", "#E9D4EC", 1) + tokens([[262, -196], [292, -206], [322, -196]], .74) +
   /* the road itself, one color at a time */
-  RAINBOW.map((c, i) => box(-1500, -5 + i * 10, 3400, 11, c, 0, FLAT)).join("") + scratch("M-1500,-5 H1900 M-1500,56 H1900", "#7A4B7E", 4) + wide(64, x => wash(`M${x},-3 h9 l-16,58 h-9Z`, "#FFFFFF", .28)) + wide(180, x => puffy(x, 66, .56, "#FFF6FA", "#E9D4EC", 2), -420) + [[34, 14], [110, 38], [268, 22], [340, 44]].map(([x, y], i) => glint(x, y, .8, i)).join("");
-PAINTED.skypeak = () => heavens("#5C74DE", "#FFC4CF", -330, 90, 8) + circle(300, -70, 44, "#FFE9A6", FLAT) + circle(300, -70, 60, "#FFE9A6", `${FLAT} opacity=".35"`) + [[36, -282], [120, -304], [196, -270], [250, -312], [330, -270], [80, -236], [-90, -250], [460, -280]].map(([x, y], i) => glint(x, y, .8, i, "#FFF6CF")).join("") +
-  faraway(306, -122, .8, "#8E7BC4") + puffy(306, -100, .9, "#FFE3D6", "#F2B9BE", 2) + puffy(50, -186, .7, "#FFE3D6", "#F2B9BE", 4) + puffy(-140, -160, 1, "#FFE3D6", "#F2B9BE", 1) + puffy(540, -200, 1, "#FFE3D6", "#F2B9BE", 6) + below("#8C78BE", "#FFE3D6") + puffy(100, 150, 1, "#FFE3D6", "#F2B9BE", 3) + puffy(330, 142, 1, "#FFE3D6", "#F2B9BE", 5) +
-  island(8, -118, 88, { way: "lift" }) + set(52, -122, .5, lollytree(0, 0, 1, "#2E9A6E", 0)) + arcOf(116, 272, -190, 46, 7) + island(300, -172, 80, { body: K.teal, top: K.aqua, way: "glide" }) + portal(-130, -60, 34, K.gold) + blocks(430, -140, "bsbsb") +
+  RAINBOW.map((c, i) => box(-1500, -5 + i * 10, 3400, 11, c, 0, FLAT)).join("") + scratch("M-1500,-5 H1900 M-1500,56 H1900", "#7A4B7E", 4);
+PAINTED.skypeak = () => heavens("#5C74DE", "#FFC4CF", -330, 90, 8) + circle(300, -70, 44, "#FFE9A6", FLAT) + circle(300, -70, 60, "#FFE9A6", `${FLAT} opacity=".35"`) + [[36, -282], [250, -300], [-90, -250], [460, -280]].map(([x, y], i) => glint(x, y, .8, i, "#FFF6CF")).join("") +
+  faraway(306, -122, .8, "#8E7BC4") + puffy(306, -100, .9, "#FFE3D6", "#F2B9BE", 2) + puffy(50, -186, .7, "#FFE3D6", "#F2B9BE", 4) + puffy(-140, -160, 1, "#FFE3D6", "#F2B9BE", 1) + puffy(540, -200, 1, "#FFE3D6", "#F2B9BE", 6) + below("#8C78BE", "#FFE3D6") +
+  island(8, -118, 88, { way: "lift" }) + set(52, -122, .5, lollytree(0, 0, 1, "#2E9A6E", 0)) + tokens([[156, -226], [192, -236], [228, -226]], .74) + portal(-130, -60, 34, K.gold) + blocks(430, -140, "bsbsb") +
   /* the last big island before the castle */
-  shape("M-1500,20 H1900 V52 L700,60 L560,150 L470,74 L372,190 L300,96 L226,232 L150,104 L84,180 L20,80 L-70,160 L-160,64 L-1500,52Z", K.brick, bold(K.brick)) + wash("M40,44 l24,0 l-10,40Z M130,48 l30,0 l-8,34Z M222,52 l34,0 l-24,64Z M318,48 l26,0 l-6,44Z", deeper(K.brick, .2)) + `<g>${ground(K.grass, K.brick).match(/<path[^>]*d="M-1500,-4[^>]*>/)[0]}</g>` + scratch("M-1500,3 H1900", paler(K.grass, .35), 4) + bloom(24, 6, .7, K.pink) + bloom(110, 8, .6, "#FFFFFF") + bloom(286, 6, .7, K.coral) + bush(344, 0, .5, K.leaf);
+  shape("M-1500,20 H1900 V52 L700,60 L560,150 L470,74 L372,190 L300,96 L226,232 L150,104 L84,180 L20,80 L-70,160 L-160,64 L-1500,52Z", K.brick, bold(K.brick)) + `<g>${ground(K.grass, K.brick).match(/<path[^>]*d="M-1500,-4[^>]*>/)[0]}</g>` + scratch("M-1500,3 H1900", paler(K.grass, .35), 4) + bush(344, 0, .5, K.leaf);
 
 /* ============================================================
    PUZZLE 5: THE CASTLE. The drawbridge, then the throne room
    ============================================================ */
-PAINTED.castlegate = () => heavens("#3E8FDB", "#FFE1B8", -330, -10, 6) + rays(192, -150, "#FFF6CF", .2) + puffy(20, -286, .7, undefined, undefined, 2) + puffy(350, -250, .6, undefined, undefined, 5) + puffy(-170, -230, 1, undefined, undefined, 1) + puffy(560, -230, 1, undefined, undefined, 4) + hill(-150, 260, 90, "#7CC24A", "round", "bands") + hill(540, 260, 90, "#7CC24A", "round", "waves") +
-  tower(96, -20, 46, 226, "#F2C48A", K.teal, { lights: 3, top: K.coral }) + tower(290, -20, 46, 226, "#F2C48A", K.teal, { lights: 3, top: K.coral }) + tower(192, -20, 84, 208, K.cream, K.coral, { lights: 0, top: K.gold }) + tower(42, -20, 40, 146, "#F4A98E", K.plum, { cap: "onion", lights: 2, top: K.aqua }) + tower(342, -20, 40, 146, "#F4A98E", K.plum, { cap: "onion", lights: 2, top: K.aqua }) +
-  stones(-90, 474, -108, -20, "#F2C48A", 40, 20) + slab(-98, -116, 580, 12, paler("#F2C48A", .3)) + wide(30, x => slab(x, -128, 17, 14, paler("#F2C48A", .3), 1), -92, 478) + tower(-90, -20, 62, 176, K.cream, K.coral, { lights: 2, top: K.teal }) + tower(474, -20, 62, 176, K.cream, K.coral, { lights: 2, top: K.teal }) + tower(-160, -20, 44, 110, "#F4A98E", K.plum, { cap: "onion" }) + tower(544, -20, 44, 110, "#F4A98E", K.plum, { cap: "onion" }) +
+PAINTED.castlegate = () => heavens("#3E8FDB", "#FFE1B8", -330, -10, 6) + puffy(20, -286, .7, undefined, undefined, 2) + puffy(350, -250, .6, undefined, undefined, 5) + puffy(-170, -230, 1, undefined, undefined, 1) + puffy(560, -230, 1, undefined, undefined, 4) + hill(-150, 260, 90, "#7CC24A", "round", "bands") + hill(540, 260, 90, "#7CC24A", "round", "waves") +
+  tower(96, -20, 46, 226, "#F2C48A", K.teal, { lights: 1, top: K.coral }) + tower(290, -20, 46, 226, "#F2C48A", K.teal, { lights: 1, top: K.coral }) + tower(192, -20, 84, 208, K.cream, K.coral, { lights: 0, top: K.gold }) +
+  stones(-90, 474, -108, -20, "#F2C48A", 80, 40) + slab(-98, -116, 580, 12, paler("#F2C48A", .3)) + wide(30, x => slab(x, -128, 17, 14, paler("#F2C48A", .3), 1), -92, 478) + tower(-90, -20, 62, 176, K.cream, K.coral, { lights: 2, top: K.teal }) + tower(474, -20, 62, 176, K.cream, K.coral, { lights: 2, top: K.teal }) + tower(-160, -20, 44, 110, "#F4A98E", K.plum, { cap: "onion" }) + tower(544, -20, 44, 110, "#F4A98E", K.plum, { cap: "onion" }) +
+  veil("#FFF3DC", .2) +
   /* the rose window, the gate, and the bridge that comes down */
-  circle(192, -186, 25, K.gold, bold(K.gold)) + circle(192, -186, 19, "#3F7FC0", rim("#3F7FC0")) + star(192, -185, 17, K.bright, rim(K.gold)) + banner(66, -100, 26, 58, K.coral) + banner(318, -100, 26, 58, K.coral) + banner(20, -96, 22, 48, K.teal) + banner(364, -96, 22, 48, K.teal) +
+  circle(192, -186, 25, K.gold, bold(K.gold)) + circle(192, -186, 19, "#3F7FC0", rim("#3F7FC0")) + star(192, -185, 17, K.bright, rim(K.gold)) + banner(50, -100, 26, 58, K.coral) + banner(334, -100, 26, 58, K.coral) +
   archway(192, -18, 108, 142, K.coral, bold(K.coral)) + archway(192, -18, 88, 130, "#FFE9A6", bold(K.coral)) + rays(192, -60, "#FFFFFF", 0) + archway(192, -18, 60, 96, "#FFF6D8", FLAT) + set(192, -20, .5, star(0, -90, 24, K.gold, rim(K.gold))) +
-  shape("M-1500,-22 H1900 V-2 H-1500Z", "#23B0B4", bold("#1F8F96")) + scratch("M-1500,-13 " + rows(57, 1, () => "q15,-7 30,0 t30,0 "), "#A8F2E4", 3.4) + [[14, -12], [70, -9], [118, -14], [270, -9], [330, -13], [368, -8]].map(([x, y], i) => glint(x, y, .9, i, "#E8FFF6")).join("") +
+  shape("M-1500,-22 H1900 V-2 H-1500Z", "#23B0B4", bold("#1F8F96")) + scratch("M-1500,-13 " + rows(57, 1, () => "q15,-7 30,0 t30,0 "), "#A8F2E4", 3.4) +
   `<g transform="translate(192,-18)"><g class="bridge">${piece3("M-44,0 V-86 A44,44 0 0 1 44,-86 V0Z", "#B9713C") + line("M-29,-2 V-118 M-14,-2 V-128 M0,-2 V-130 M14,-2 V-128 M29,-2 V-118", deeper("#B9713C", .34), 3) + slab(-44, -92, 88, 10, K.gold) + slab(-44, -30, 88, 10, K.gold) + star(0, -60, 17, K.bright, bold(K.gold))}</g></g>` +
-  box(-1500, 0, 3400, 2000, "#F2D9A8", 0, FLAT) + paving("#F0CF95") + shape("M-1500,-5 H1900 V9 H-1500Z", K.coral, bold(K.coral)) + wide(40, x => box(x, -3, 20, 10, K.cream, 0, FLAT)) + shape("M146,9 H238 L330,2000 H54Z", K.coral, bold(K.coral)) + scratch("M154,9 L74,1200 M230,9 L310,1200", K.gold, 5) + bush(16, 34, .62, K.leaf) + bush(366, 34, .62, K.leaf) + bloom(52, 30, .8, K.pink) + bloom(330, 30, .8, "#FFFFFF") + stroller(-12, set(0, 0, 1, shape("M-14,0 C-14,-12 10,-13 14,-3 L24,-10 L23,4 L13,2 Q0,9 -14,0Z", K.gold, bold(K.gold)) + circle(-7, -4, 1.8, INK, FLAT)), .5, 40, 12);
-PAINTED.throneroom = () => { const wall = "#4A67B4", pane = (x, y) => archway(x, y, 54, 112, K.gold, bold(K.gold)) + archway(x, y - 5, 42, 100, "#8FE0F2", rim("#3F7FC0")) + inside(`M${x - 21},${y - 5} V${y - 84} A21,21 0 0 1 ${x + 21},${y - 84} V${y - 5}Z`, box(x - 21, y - 40, 42, 40, "#6FBF3F", 0, FLAT) + circle(x - 10, y - 36, 17, "#9BD14F", FLAT) + star(x, y - 74, 15, K.bright, FLAT) + rays(x, y - 74, "#FFFFFF", 0) + box(x - 21, y - 16, 42, 14, K.coral, 0, FLAT)) + scratch(`M${x},${y - 104} V${y - 5} M${x - 21},${y - 40} H${x + 21} M${x - 21},${y - 72} H${x + 21}`, deeper(K.gold, .5), 3);
-  return box(-1500, -2000, 3400, 4100, wall, 0, FLAT) + wide(48, (x, i) => i % 2 ? box(x, -2000, 24, 2000, "#435EA8", 0, FLAT) : "") + wide(48, x => star(x + 36, -40 - (x * 7 & 127) * 1.6, 5, "#7E97DA", FLAT)) + pane(62, -92) + pane(322, -92) + pane(-110, -92) + pane(494, -92) +
-    slab(-1500, -74, 3400, 74, "#8A4C9C") + wide(46, x => slab(x, -66, 34, 52, "#9C5BAF", 3) + star(x + 17, -40, 7, K.gold, FLAT)) + slab(-1500, -80, 3400, 9, K.gold) +
+  box(-1500, 0, 3400, 2000, "#F2D9A8", 0, FLAT) + paving("#F0CF95", .1) + shape("M-1500,-5 H1900 V9 H-1500Z", K.coral, bold(K.coral)) + shape("M146,9 H238 L330,2000 H54Z", K.coral, bold(K.coral)) + scratch("M154,9 L74,1200 M230,9 L310,1200", K.gold, 5) + bush(16, 34, .62, K.leaf) + bush(366, 34, .62, K.leaf) + stroller(-12, set(0, 0, 1, shape("M-14,0 C-14,-12 10,-13 14,-3 L24,-10 L23,4 L13,2 Q0,9 -14,0Z", K.gold, bold(K.gold)) + circle(-7, -4, 1.8, INK, FLAT)), .5, 40, 12);
+PAINTED.throneroom = () => { const wall = "#4A67B4", pane = (x, y) => archway(x, y, 54, 112, K.gold, bold(K.gold)) + archway(x, y - 5, 42, 100, "#8FE0F2", rim("#3F7FC0")) + inside(`M${x - 21},${y - 5} V${y - 84} A21,21 0 0 1 ${x + 21},${y - 84} V${y - 5}Z`, box(x - 21, y - 40, 42, 40, "#6FBF3F", 0, FLAT) + star(x, y - 74, 15, K.bright, FLAT)) + scratch(`M${x},${y - 104} V${y - 5} M${x - 21},${y - 40} H${x + 21} M${x - 21},${y - 72} H${x + 21}`, deeper(K.gold, .5), 3);
+  return box(-1500, -2000, 3400, 4100, wall, 0, FLAT) + wide(48, (x, i) => i % 2 ? box(x, -2000, 24, 2000, "#435EA8", 0, FLAT) : "") + pane(62, -92) + pane(322, -92) + pane(-110, -92) + pane(494, -92) +
+    slab(-1500, -74, 3400, 74, "#8A4C9C") + wide(92, x => slab(x, -66, 80, 52, "#9C5BAF", 3)) + slab(-1500, -80, 3400, 9, K.gold) +
     /* a great gold star over the throne, with light behind it */
     circle(192, -196, 96, K.bright, `${FLAT} opacity=".14" class="glimmer"`) + `<g transform="translate(192,-190)"><g class="whirl slow">${rows(12, 30, a => `<path d="M0,-34 L-9,-86 H9Z" transform="rotate(${a})" fill="${K.bright}" opacity=".5" ${FLAT}/>`)}</g></g>` +
     cut("M118,-24 V-196 Q118,-248 192,-250 Q266,-248 266,-196 V-24Z", K.coral) + scratch("M130,-28 V-194 Q132,-236 192,-238 Q252,-236 254,-194 V-28", K.gold, 5) + star(192, -206, 27, K.gold, bold(K.gold)) + star(192, -206, 14, K.bright, FLAT) +
-    piece3("M146,-20 V-148 L160,-164 L176,-150 L192,-172 L208,-150 L224,-164 L238,-148 V-20Z", K.gold) + shape("M158,-46 V-136 Q192,-152 226,-136 V-46Z", K.teal, bold(K.teal)) + [[176, -118], [208, -118], [192, -96], [176, -74], [208, -74]].map(([x, y]) => circle(x, y, 3.4, K.gold, FLAT)).join("") + block3(136, -64, 22, 46, K.gold, 7) + block3(226, -64, 22, 46, K.gold, 7) + block3(150, -46, 84, 28, K.coral, 6) +
+    piece3("M146,-20 V-148 L160,-164 L176,-150 L192,-172 L208,-150 L224,-164 L238,-148 V-20Z", K.gold) + shape("M158,-46 V-136 Q192,-152 226,-136 V-46Z", K.teal, bold(K.teal)) + block3(136, -64, 22, 46, K.gold, 7) + block3(226, -64, 22, 46, K.gold, 7) + block3(150, -46, 84, 28, K.coral, 6) +
     slab(98, -20, 188, 11, K.cream) + slab(78, -10, 228, 12, paler("#F2C48A", .3)) +
-    [6, 122 - 14, 276, 378, -64, 448].map((x, i) => i > 0 && i < 3 ? "" : set(x, 0, 1, slab(-17, -330, 34, 330, K.cream, 0) + rows(11, 34, y => paint(`M-15,${y} L15,${y - 18} v15 L-15,${y + 15}Z`, K.coral, FLAT), -310) + slab(-24, -16, 48, 17, K.gold) + slab(-24, -300, 48, 13, K.gold))).join("") +
     banner(120 - 8, -262, 30, 78, K.teal) + banner(272, -262, 30, 78, K.teal) + shape("M-1500,-2000 V-318 " + rows(38, 1, i => "q45,56 90,0 ") + "V-2000Z", K.coral, bold(K.coral)) + scratch("M-1500,-326 " + rows(38, 1, () => "q45,56 90,0 "), K.gold, 5) +
     [[44, -278], [340, -278]].map(([x, y]) => glowAt(x, y + 14, .6, K.bright) + scratch(`M${x},-330 V${y}`, K.gold, 4) + set(x, y + 12, .62, tokenArt)).join("") +
-    roomArt({ near: "#8A4C9C", far: "#8A4C9C", ground: "#F4E3BE", tile: "#7CC7C4" }, -480, 860).replace(/^.*?(?=<rect x="-1500")/s, "") + shape("M146,0 H238 L330,2000 H54Z", K.coral, bold(K.coral)) + scratch("M154,2 L74,1200 M230,2 L310,1200", K.gold, 5) + motes(8, -300, -60, "#FFF1AE"); };
-Object.assign(SCENERY, { bold, piece3, block3, ball, wide, late, heavens, rays, puffy, inside, bush, bloom, archway, glint, stroller, flitter });
+    roomArt({ near: "#8A4C9C", far: "#8A4C9C", ground: "#F4E3BE", tile: "#7CC7C4" }, -480, 860).replace(/^.*?(?=<rect x="-1500")/s, "") + shape("M146,0 H238 L330,2000 H54Z", K.coral, bold(K.coral)) + scratch("M154,2 L74,1200 M230,2 L310,1200", K.gold, 5); };
+Object.assign(SCENERY, { bold, piece3, block3, ball, wide, late, heavens, rays, puffy, inside, bush, bloom, archway, glint, stroller, flitter, veil });
 }

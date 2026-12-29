@@ -17,11 +17,27 @@ const START_OUTFIT = { shaggy: "tunic", mustache: "flowers", sunglasses: "sunset
    stars   the puzzles solved in each level since its last present
    own     each character's clothes, such as "hat:helmet" */
 
-const levelOf = puzzle => Math.floor(puzzle / PUZZLES_PER_LEVEL);
-const levelCount = Math.ceil(LEVELS.length / PUZZLES_PER_LEVEL);
+/* A level has as many puzzles as its theme lists in levels.js. Most have five */
+const levelCount = THEMES.length;
+const levelOf = puzzle => { let level = 0; while (level < levelCount - 1 && puzzle >= THEMES[level].puzzles.length) puzzle -= THEMES[level++].puzzles.length; return level; };
+const firstIn = level => THEMES.slice(0, level).reduce((all, theme) => all + theme.puzzles.length, 0);
 
 const PROGRESS_SAVE = "snack-blob-progress";
 const progress = { solved: 0, stars: {}, own: {} };
+/* Puzzles are remembered by their place in the list, so this remembers how long each level was too.
+   When a level gets longer, everything after it moves over, and the new puzzle starts without a star. */
+function movedOver(saved) {
+  const sizes = Array.isArray(saved.sizes) ? saved.sizes : THEMES.map(() => 5);
+  if (sizes.join() === THEMES.map(theme => theme.puzzles.length).join()) return saved;
+  const now = puzzle => {
+    let level = 0, n = puzzle;
+    while (level < sizes.length && n >= sizes[level]) n -= sizes[level++];
+    return level < levelCount ? firstIn(level) + n : LEVELS.length + n;
+  };
+  const stars = {};
+  for (const i in saved.stars) if (Array.isArray(saved.stars[i])) stars[i] = saved.stars[i].map(now);
+  return { ...saved, stars, solved: now(Math.max(0, Math.floor(saved.solved) || 0)) };
+}
 
 const wardrobeSlots = who => Object.keys(WARDROBE[who]);
 /* An outfit and everything that comes with it */
@@ -36,6 +52,7 @@ const wearing = look => Object.keys(look).filter(slot => look[slot]).map(slot =>
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(PROGRESS_SAVE)); } catch (e) { /* nothing saved yet */ }
   if (saved && typeof saved === "object") {
+    saved = movedOver(saved);
     progress.solved = Math.max(0, Math.min(LEVELS.length, Math.floor(saved.solved) || 0));
     const extra = [];                                // there used to be more levels. Their stars move to the first puzzles without one
     for (const i in saved.stars) if (Array.isArray(saved.stars[i])) {
@@ -59,7 +76,7 @@ const wearing = look => Object.keys(look).filter(slot => look[slot]).map(slot =>
 })();
 
 function saveProgress() {
-  try { localStorage.setItem(PROGRESS_SAVE, JSON.stringify(progress)); } catch (e) { /* private browsing */ }
+  try { localStorage.setItem(PROGRESS_SAVE, JSON.stringify({ ...progress, sizes: THEMES.map(theme => theme.puzzles.length) })); } catch (e) { /* private browsing */ }
 }
 
 /* ---------- Rules ---------- */
@@ -86,6 +103,8 @@ const partsOf = puzzle => [puzzle, ...[puzzle.then || []].flat().map(part => ({ 
    The main characters go first, then the extras, starting with a different one for each character.
    The very last rescue is a rival, for anyone who has one. */
 function friendFor(puzzle) {
+  const always = LEVELS[puzzle].stuck;                       // some puzzles say who it is. If that is who you are playing as, somebody else takes a turn
+  if (always && always !== character) return always;
   const rescues = LEVELS.map((_, i) => i).filter(i => partsOf(LEVELS[i]).some(part => obstacleInfo(part.obstacle).friend)), turn = Math.max(0, rescues.indexOf(puzzle)), rival = rivalOf(character), start = EVERYONE.indexOf(character) * 2 % EXTRAS.length;
   const friends = [...MAIN_CAST, ...EXTRAS.slice(start), ...EXTRAS.slice(0, start)].filter(who => who !== character && who !== rival);
   if (rival) friends.splice(rescues.length - 1, 0, rival);

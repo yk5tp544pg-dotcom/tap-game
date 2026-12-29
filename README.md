@@ -30,7 +30,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `blob-*.png` | The original character pictures that the drawings are based on |
 | `blob.js` | Draws the shaggy blob in layers, with his faces |
 | `mustache.js` | Draws the mustache blob, his faces, and his clothes. He starts with stubble, and the mustache is in his dressing room |
-| `costumes.js` | Draws the shaggy blob's costumes: the explorer, the pirate, the alien, the striped suit, and the sorcerer's robe |
+| `costumes.js` | Draws the shaggy blob's costumes: the explorer, the alien, the striped suit, and the sorcerer's robe |
 | `sunglasses.js` | Draws the sunglasses blob, her faces, and her clothes |
 | `curly.js` | Draws the curly blob, her faces, and her clothes |
 | `chihuahua.js` | Draws the little dog with the big ears, with faces and clothes |
@@ -40,7 +40,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `bells.js` | Draws the body and clothes those six and the specs blob share |
 | `specs.js` | Draws the blob with clear glasses, and the clothes only he has |
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
-| `troupe.js` | The three sets of costumes for the whole cast: the kingdom's, the theme park's, and the 1930s expedition's. **The list of who wears what is at the end.** Everybody wears them on their own in those three levels, and it never changes the clothes you picked |
+| `troupe.js` | The five sets of costumes for the whole cast: the kingdom's, the theme park's, the pirates', the 1930s expedition's, and a day at the shore (drawn, but no level uses it yet). **The list of who wears what is at the end.** Everybody wears them on their own in those four levels, and it never changes the clothes you picked |
 | `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
 | `oddhouse.js` | The strange house level: the giant foot, the door with a face, the thirsty plant, the skeleton, the rude TV, and the hungry couch |
 | `camping.js` | The raccoon, the sheep, the scarecrow, and the cow |
@@ -57,6 +57,8 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `kingdomplay.js` | How the things in the way look in the kingdom, the drawbridge, the throne room celebration, and the golden star cookie |
 | `park.js` | The theme park's ten painted scenes, morning to night: the main street, the storybook village and its carousel, the riverside, the plaza of tomorrow, and the castle |
 | `parkplay.js` | The park's snacks (popcorn, churros, and pineapple soft serve), how the things in the way look there, and the fireworks at the end |
+| `harbor.js` | The pirates' five painted scenes: the cave of bones, the two ships, the old town, the market, and the jail. Each one but the last has a door |
+| `pirateplay.js` | What is in the way in each pirate round, the lantern, sponge, and chicken feed, and how a door opens onto the next round |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
 | `gags.js` | The silly surprises that belong to one object: the tissue mummy, the dancing chicken, the bucket hat, the duck parade, and about 50 in all. **Copy one to invent your own** |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |
