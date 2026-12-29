@@ -29,13 +29,18 @@
 #closet:not(.outfit) button { width: var(--big); height: var(--big); padding: 7px; }
 #closet.three { width: calc(var(--big) * 3 + 19px); }
 #closet.two { width: calc(var(--big) * 2 + 10px); }
+/* More than twelve? Then five in a row, a little smaller, so that they all still fit */
+@media (orientation: portrait) {
+  #closet.lots { gap: 7px; }
+  #closet.lots button { width: calc((var(--small) * 4 - 1px) / 5); height: calc((var(--small) * 4 - 1px) / 5); border-radius: 16px; border-width: 3.5px; }
+}
 #closet button.on { background: var(--shortbread); box-shadow: 0 0 0 3px var(--ring), 0 0 0 6px var(--ink); }
 #closet button:active, #tabs button:active { transform: scale(.94); }
 
 @media (orientation: landscape) {
   #dress { flex-direction: row; justify-content: center; gap: 14px; padding: 6px calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 14px); }
   #doll { height: 100%; flex: 0 1 auto; min-width: 0; }
-  #panel { --small: min(11.4vw, 33vh, 150px); --big: min(17.5vw, 32vh, 190px); flex: none; }
+  #panel { --small: min(11.4vw, 21.3vh, 150px); --big: min(17.5vw, 32vh, 190px); flex: none; }
   #tabrow { margin-bottom: 8px; }
   #tabs button { width: 70px; height: min(16vh, 62px); }
   #wear { width: 64px; height: 64px; padding: 8px; }

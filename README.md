@@ -40,7 +40,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `bells.js` | Draws the body and clothes those six and the specs blob share |
 | `specs.js` | Draws the blob with clear glasses, and the clothes only he has |
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
-| `troupe.js` | The two sets of costumes for the whole cast: the kingdom's and the 1930s expedition's. **The list of who wears what is at the end.** Everybody wears them on their own in those two levels, and it never changes the clothes you picked |
+| `troupe.js` | The three sets of costumes for the whole cast: the kingdom's, the theme park's, and the 1930s expedition's. **The list of who wears what is at the end.** Everybody wears them on their own in those three levels, and it never changes the clothes you picked |
 | `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
 | `oddhouse.js` | The strange house level: the giant foot, the door with a face, the thirsty plant, the skeleton, the rude TV, and the hungry couch |
 | `camping.js` | The raccoon, the sheep, the scarecrow, and the cow |
@@ -55,6 +55,8 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `ruins.js` | The Lost Temple's ten painted scenes, from the jungle outside down to the treasure room. **Colors for the whole temple are at the top** |
 | `kingdom.js` | The Jump-and-Run Kingdom's ten painted scenes: hills, mushroom forest, caverns, sky, and castle. **Colors for the whole kingdom are at the top** |
 | `kingdomplay.js` | How the things in the way look in the kingdom, the drawbridge, the throne room celebration, and the golden star cookie |
+| `park.js` | The theme park's ten painted scenes, morning to night: the main street, the storybook village and its carousel, the riverside, the plaza of tomorrow, and the castle |
+| `parkplay.js` | The park's snacks (popcorn, churros, and pineapple soft serve), how the things in the way look there, and the fireworks at the end |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
 | `gags.js` | The silly surprises that belong to one object: the tissue mummy, the dancing chicken, the bucket hat, the duck parade, and about 50 in all. **Copy one to invent your own** |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |

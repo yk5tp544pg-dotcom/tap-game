@@ -16,6 +16,9 @@
 const KINGDOM = { sky: "#5DBBE8", pale: "#A9DEF2", grass: "#6FBF3F", leaf: "#3F9549", deep: "#24704A", gold: "#F8C52F", bright: "#FFE57E", coral: "#EF5B47", teal: "#1F8F96", aqua: "#46C0BC",
                   brick: "#DB7A3E", soil: "#B9602F", cream: "#FFF3D8", plum: "#7D4FA0", pink: "#F48FA8", night: "#152C4C", cave: "#1F4568", stone: "#4C7C9C" };
 
+/* The parts of the kit that other places can borrow too (park.js) */
+const SCENERY = {};
+
 {                                         // everything in here is only for this file
 const K = KINGDOM;
 
@@ -262,4 +265,5 @@ PAINTED.throneroom = () => { const wall = "#4A67B4", pane = (x, y) => archway(x,
     banner(120 - 8, -262, 30, 78, K.teal) + banner(272, -262, 30, 78, K.teal) + shape("M-1500,-2000 V-318 " + rows(38, 1, i => "q45,56 90,0 ") + "V-2000Z", K.coral, bold(K.coral)) + scratch("M-1500,-326 " + rows(38, 1, () => "q45,56 90,0 "), K.gold, 5) +
     [[44, -278], [340, -278]].map(([x, y]) => glowAt(x, y + 14, .6, K.bright) + scratch(`M${x},-330 V${y}`, K.gold, 4) + set(x, y + 12, .62, tokenArt)).join("") +
     roomArt({ near: "#8A4C9C", far: "#8A4C9C", ground: "#F4E3BE", tile: "#7CC7C4" }, -480, 860).replace(/^.*?(?=<rect x="-1500")/s, "") + shape("M146,0 H238 L330,2000 H54Z", K.coral, bold(K.coral)) + scratch("M154,2 L74,1200 M230,2 L310,1200", K.gold, 5) + motes(8, -300, -60, "#FFF1AE"); };
+Object.assign(SCENERY, { bold, piece3, block3, ball, wide, late, heavens, rays, puffy, inside, bush, bloom, archway, glint, stroller, flitter });
 }

@@ -21,6 +21,7 @@
                cookie  strawberry  cupcake  watermelon  donut  popsicle  apple
                pizza  icecream  grapes  pancakes  cheese  lollipop  hotdog
                corn  taco  cake  orange  carrot  pretzel  goldcoins  starcookie
+               popcorn  churro  pineapple
        path    what is in the way, in order. Each has its name first, and then the silly
                objects that don't work: ["campfire", "sock", "banana"]
        places  only if this puzzle needs its own backgrounds, one for each thing in the way
@@ -232,14 +233,18 @@ const THEMES = [
       { snack: "starcookie",   path: [["snowman", "bone", "nest", "key"], ["ice", "pillow", "flower"]], places: ["castlegate", "throneroom"] },
     ] },
 
-  /* 9. The Theme Park: popcorn, rides, a light parade, and balloons at the end */
-  { name: "themepark", places: ["fair", "bigtop", "parknight"], music: "", outfits: { shaggy: "sorcerer" },
+  /* 9. The Theme Park: one whole day there. The main street in the morning, the storybook village, the riverside, the plaza of tomorrow, and fireworks over the castle at night.
+        Its backgrounds are in park.js, and parkplay.js has the rest */
+  { name: "themepark", places: ["mainstreet"], music: "", everyone: true,
+    outfits: { shaggy: "sorcerer", curly: "storybook", sunglasses: "dotdress", mustache: "castletee", catglasses: "furcoat", beard: "barberblue", golfer: "engineer", wavy: "racesuit",
+               stubble: "barberred", redhead: "ballgown", specs: "futuresuit", goatee: "atomjacket", jolly: "postcards", aussie: "dotpup", chihuahua: "parkpup" },
+    cover: "castlegarden", party: "castlenight", present: "castlebox",
     puzzles: [
-      { snack: "pretzel",      path: [["popcorn", "flashlight", "key"]] },
-      { snack: "hotdog",       path: [["car", "banana", "umbrella"], ["clown", "ladder", "broom"]] },
-      { snack: "lollipop",     path: [["rocker", "key", "broom"], ["sheep", "key", "boat"]], places: ["fair", "fair"] },
-      { snack: "icecream",     path: [["ghost", "boat", "carrot"], ["moose", "bucket", "duck"], ["cow", "clock", "spoon", "sock"]], places: ["haunted", "parknight", "parknight"] },
-      { snack: "cupcake",      path: [["elephant", "lifering", "pizzabox", "boat"], ["balloons", "plunger", "shoe"]], places: ["parknight", "parknight"] },
+      { snack: "popcorn",      path: [["popcorn", "flashlight", "key"]] },
+      { snack: "churro",       path: [["sheep", "key", "boat"], ["rocker", "key", "broom"]], places: ["storyvillage", "storycourt"] },
+      { snack: "pineapple",    path: [["ghost", "boat", "carrot"], ["river", "trumpet", "sock"]], places: ["gaslane", "riverwalk"] },
+      { snack: "pretzel",      path: [["car", "banana", "umbrella"], ["robot", "duck", "bone"], ["cow", "clock", "spoon", "sock"]], places: ["skyway", "orbitplaza", "rocketport"] },
+      { snack: "icecream",     path: [["moose", "bucket", "duck", "boat"], ["balloons", "plunger", "shoe"]], places: ["castlegarden", "castlecourt"] },
     ] },
 
   /* 10. The Lost Temple: through the jungle, under the ground, and all the way down to the treasure. It has its own plan (above), its own backgrounds (ruins.js), and its own obstacles (temple.js) */

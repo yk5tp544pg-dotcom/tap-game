@@ -16,6 +16,7 @@
    body   the middle, the chin, half the width, and the bottom edge of the clothes
    head   where a hat sits: the middle, the height, half the width, and its tilt */
 const FITS = {
+  shaggy:     { body: [224, 320, 205, 444], head: [224, 118, 150, 0],  cloth: (c, i) => solid(ROUND_NECK, c, { inside: i }) },
   curly:      { body: [224, 320, 205, 444], head: [214, 82, 136, -3],  cloth: (c, i) => solid(ROUND_NECK, c, { inside: i }) },
   sunglasses: { body: [223, 318, 205, 442], head: [222, 78, 126, 3],   cloth: (c, i) => solid(HER_TOP, c, { inside: i }) },
   mustache:   { body: [224, 320, 208, 445], head: [240, 74, 134, 3],   cloth: (c, i) => solid(DAD_ROUND, c, { inside: i }) },
@@ -33,7 +34,7 @@ const FITS = {
 };
 const EDGE = "<!--edge-->";
 /* The shape of somebody's body, as a clip and as an outline. (The outline leaves the collar alone.) */
-const SHAPE_OF = { curly: [ROUND_NECK], sunglasses: [HER_TOP], mustache: [DAD_ROUND], catglasses: [NANA_TOP, NANA_X, NANA_Y, NANA_SIZE, 32], goatee: [ROLL_ROUND, ROLL_X, ROLL_Y, ROLL_SIZE, 32], aussie: [AUS_BODY, AUS_X, AUS_Y, AUS_SIZE, 9], chihuahua: [PUP_BODY, PUP_X, PUP_Y, PUP_SIZE, 28] };
+const SHAPE_OF = { shaggy: [ROUND_NECK], curly: [ROUND_NECK], sunglasses: [HER_TOP], mustache: [DAD_ROUND], catglasses: [NANA_TOP, NANA_X, NANA_Y, NANA_SIZE, 32], goatee: [ROLL_ROUND, ROLL_X, ROLL_Y, ROLL_SIZE, 32], aussie: [AUS_BODY, AUS_X, AUS_Y, AUS_SIZE, 9], chihuahua: [PUP_BODY, PUP_X, PUP_Y, PUP_SIZE, 28] };
 function sew(who, art) {
   const parts = art.split(EDGE);
   if (parts.length === 1) return art;
@@ -168,6 +169,105 @@ const DRAW = {
   trackerpup: s => s.cut("M-96,64 C-88,20 -70,-10 -60,-24 L60,-24 C74,-6 92,24 98,64 L92,92 Q0,112 -90,92Z", "#a8915a", s.line("M-110,82 Q0,104 110,82", "#7d6a3c", 12)) + s.two(k => s.set(bagArt("#8a5a34", "#a8743f"), 66 * k, 66, 5 * k, .92)) + s.line("M0,30 L0,96", "#7d6a3c", 6) + neckerchief(s, "#b8423a", "#d9614f", every(0, 1, 10).map(i => dot(...s.at(-46 + i * 10, 6 + (i % 2) * 9), 5, "#fff3d8")).join("")) + s.set(compassArt, 0, 74, 0, 1.15),
 };
 
+/* ============================================================
+   DRESSED FOR THE PARK. All fifteen, drawn from one finished sheet of costumes.
+   The names of these are in TROUPE.park, further down.
+   ============================================================ */
+const PARK = { red: "#d6322b", cream: "#fff1d2", gold: "#f4bd35", blue: "#2f62ad", teal: "#1c8a80", ear: "#2b2829" };
+/* The same as s.line, for lines that are already inside a piece of cloth */
+const thread = (s, d, color, width) => pen(s.put(d), color, width);
+/* A piece that is allowed to be a little wider than the body, like a skirt or a puffy sleeve */
+const loose = (s, d, color, inside = "", edge = 9) => solid(s.put(d), color, { inside, edge });
+const dots = (s, color, size, across, down, y0 = -10) => every(0, 1, 60).map(i => { const r = Math.floor(i / 10), x = -112 + (i % 10) * across + (r % 2) * across / 2; return s.set(dot(0, 0, size, color), x, y0 + r * down); }).join("");
+/* Round ears on a headband. They are behind the hair */
+const roundEars = (x, y, r) => [-1, 1].map(k => dot(x * k, y, r, PARK.ear, 9) + pen(`M${x * k - r * .56},${y - r * .12} Q${x * k - r * .48},${y - r * .6} ${x * k - r * .02},${y - r * .66}`, "#5b5457", 6)).join("");
+/* A little castle to print on things, 68 wide and 100 tall, standing on 0,0 */
+const castleMark = (color, flags = color) => paint("M-36,0 V-24 H-31 V-38 L-26,-52 L-21,-38 V-28 H-17 V-48 L-12,-63 L-7,-48 V-56 L0,-86 L7,-56 V-48 L12,-63 L17,-48 V-28 H21 V-38 L26,-52 L31,-38 V-24 H36 V0 H8 V-11 A8,9 0 0 0 -8,-11 V0Z", color) + pen("M0,-84 V-99 M-12,-62 V-73 M12,-62 V-73 M-26,-52 V-61 M26,-52 V-61", color, 2.6) + paint("M0,-100 l12,5 l-12,5Z M-12,-74 l8,3.5 l-8,3.5Z M12,-74 l8,3.5 l-8,3.5Z M26,-62 l7,3 l-7,3Z", flags) + paint("M-14,-32 h4 v8 h-4Z M10,-32 h4 v8 h-4Z M-2,-44 h4 v9 h-4Z M-2,-28 h4 v7 h-4Z", "rgba(255,255,255,.4)");
+const palmMark = (leaf, trunk) => pen("M0,0 Q5,-24 -1,-46", trunk, 6) + [-78, -36, 4, 44, 84].map(a => `<path d="M0,0 C6,-14 20,-22 34,-16 C28,-6 14,-4 0,0Z" transform="translate(-1,-46) rotate(${a - 62})" fill="${leaf}"/>`).join("");
+/* Flowers with round petals, for hair and dresses */
+const blossom = (color, size, middle = "#fff1d2", edge = 6) => `<g transform="scale(${size})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-15" rx="12" ry="15" transform="rotate(${a})" fill="${color}" ${edge ? `stroke="${INK}" stroke-width="${edge}"` : ""}/>`).join("")}${edge ? [0, 72, 144, 216, 288].map(a => `<ellipse cy="-15" rx="9.5" ry="12.5" transform="rotate(${a})" fill="${color}"/>`).join("") : ""}${dot(0, 0, 8.5, middle, edge ? 4 : 0)}</g>`;
+/* The sprig on the yellow skirt */
+const sprig = pen("M-34,6 Q-10,-10 26,2", "#2f7d55", 5) + paint("M-20,-2 q-4,-14 -16,-13 q3,12 16,13Z M4,-5 q0,-14 12,-16 q2,13 -12,16Z M10,-1 q12,2 13,14 q-13,-1 -13,-14Z M-14,1 q2,12 -8,16 q-5,-10 8,-16Z", "#3b74bd") + dot(-34, 8, 8, "#d6322b") + dot(28, 3, 8, "#e0503a") + paint("M-34,0 l5,-9 l5,8Z M28,-5 l5,-8 l4,9Z", "#d6322b");
+/* A full skirt: from the waist to a wavy hem */
+const SKIRT = (top, wide = 111, waist = 84) => `M${-waist},${top} Q0,${top + 9} ${waist},${top} C${waist + 12},${top + 14} ${wide - 6},76 ${wide},92 C${wide - 4},104 60,107 0,107 C-60,107 ${4 - wide},104 ${-wide},92 C${6 - wide},76 ${-waist - 12},${top + 14} ${-waist},${top}Z`;
+const roundCollar = (s, color, points = 0) => s.two(k => loose(s, mirror(points ? "M0,4 C2,17 14,20 20,14 C27,22 41,19 44,10 C52,12 60,4 60,-6 L54,-20 L0,-14Z" : "M1,4 C8,17 22,20 36,16 C54,11 64,0 64,-10 L52,-22 L0,-14Z", k), color, "", 7));
+/* Two of them sing in striped vests, straw hats, and bow ties */
+const singer = (s, main, stripe, step, width, tie, { cuffs = PARK.cream, more = "" } = {}) => s.cloth("#fff8e8", thread(s, "M-120,82 L-80,82 M80,82 L120,82", cuffs, 58)) +
+  s.cut("M-68,-20 C-52,14 -22,34 0,50 C22,34 52,14 68,-20 C66,20 78,60 78,112 L-78,112 C-78,60 -66,20 -68,-20Z", main, every(-90, step, 90).map(x => thread(s, `M${x * .86},-30 L${x * 1.02},116`, stripe, width)).join("")) +
+  s.line("M-104,62 Q-90,66 -77,64 M77,64 Q90,66 104,62 M0,50 L-1,92 L-9,100 M-1,92 L8,100", INK, 7) + s.two(k => s.cut(mirror("M0,38 L20,20 L50,-24 L60,-18 C56,8 36,30 12,44Z", k), "#fff8e8", "", 7)) +
+  s.set(dot(0, 0, 9, PARK.gold, 5), 9, 63) + s.set(dot(0, 0, 9, PARK.gold, 5), 9, 78) + more + s.set(solid("M-6,-8 L-44,-26 Q-58,-24 -56,-2 Q-58,22 -44,26 L-6,10 M6,-8 L44,-26 Q58,-24 56,-2 Q58,22 44,26 L6,10", tie, { edge: 8 }) + pen("M-20,-5 L-34,-10 M-20,6 L-34,11 M20,-5 L34,-10 M20,6 L34,11", deeper(tie, .4), 4) + solid("M-13,-13 H13 V14 H-13Z", tie, { edge: 7 }), 0, 26);
+/* A straw hat, tipped to one side */
+const straw = (tilt, top, bottom) => move(solid("M-70,-6 L-64,-66 Q0,-82 64,-66 L70,-6Z", "#f8dc9a", { edge: 9, inside: pen("M-74,-24 Q0,-38 74,-24", INK, 40) + pen("M-74,-35 Q0,-49 74,-35", top, 9) + pen("M-74,-20 Q0,-34 74,-20", bottom, 21) + pen("M-46,-62 Q0,-72 46,-62", "#e2bd70", 5) }) + solid("M-122,4 C-126,-18 -84,-22 -62,-18 C-24,-10 24,-10 62,-18 C84,-22 126,-18 122,4 C118,22 60,26 0,26 C-60,26 -118,22 -122,4Z", "#f8dc9a", { edge: 9, inside: pen("M-116,12 Q0,34 116,12", "#e2bd70", 9) }), (tilt < 0 ? -10 : 12), -30, tilt, 1.1);
+
+Object.assign(HATS, {
+  /* A tall blue hat with a moon on it. The ears are part of it */
+  wizard: () => move(solid("M-76,-22 C-46,-60 -36,-122 -2,-150 C20,-168 56,-164 62,-134 C64,-116 50,-106 48,-90 C52,-64 62,-42 76,-22 Q0,-46 -76,-22Z", "#1f4fa6", { edge: 9, inside: pen("M38,-142 Q26,-128 34,-112 M52,-84 Q46,-60 58,-34", "#16387a", 6) }) + star3(26, -124, 15, PARK.gold, 0) + star3(-30, -60, 12, PARK.gold, 0) + star3(46, -70, 12, PARK.gold, 0) + paint("M17,-96 A29,29 0 1 0 36,-50 A25,25 0 0 1 17,-96Z", PARK.gold) +
+    solid("M-136,34 C-138,-14 -72,-42 0,-42 C72,-42 138,-14 136,34 C112,4 62,-10 0,-10 C-62,-10 -112,4 -136,34Z", "#1f4fa6", { edge: 9, inside: pen("M-128,22 C-108,-4 -62,-18 0,-18 C62,-18 108,-4 128,22", "#16387a", 8) }), 0, -10, 0, .94),
+  /* A soft little souvenir cap for a small dog */
+  parkcap: () => move(solid("M-66,2 C-70,-66 -40,-92 0,-92 C40,-92 70,-66 66,2Z", PARK.cream, { edge: 13, inside: pen("M-76,-6 Q0,-22 76,-6", PARK.red, 24) }) + move(castleMark(PARK.red, PARK.red), 0, -14, -3, .82) + solid("M-106,6 C-110,-12 -80,-16 -60,-10 Q0,4 60,-10 C80,-16 110,-12 106,6 C100,22 50,28 0,28 C-50,28 -100,22 -106,6Z", PARK.cream, { edge: 13 }), 2, -4, 4, 1.16),
+  /* Ears with a great big spotted bow */
+  bowears: () => [-1, 1].map(k => `<g transform="scale(${k},1)">${solid("M8,-24 C20,-54 50,-92 74,-86 C90,-80 94,-20 86,2 C80,18 30,4 8,-8Z", PARK.red, { edge: 9, inside: [[36, -44], [66, -66], [62, -30], [78, -4], [40, -14], [84, -46]].map(([x, y]) => dot(x, y, 8, PARK.cream)).join("") + pen("M16,-18 Q34,-22 46,-34 M16,-12 Q34,-10 48,-12", "#8c1f1b", 5) })}</g>`).join("") + solid("M-19,-26 Q0,-36 19,-26 Q25,-14 19,0 Q0,8 -19,0 Q-25,-14 -19,-26Z", PARK.red, { edge: 8, inside: dot(-5, -16, 6, PARK.cream) + dot(9, -8, 5, PARK.cream) }),
+  /* A blue cap with a gold castle between two leafy branches */
+  castlecap: () => move(solid("M-96,4 C-104,-60 -62,-100 4,-102 C78,-102 116,-54 112,14 Q10,-22 -96,4Z", "#2460b4", { edge: 9, inside: pen("M44,-104 C78,-78 88,-36 86,20", "#173f7d", 6) }) + solid("M-16,-100 Q4,-114 24,-100 Q4,-94 -16,-100Z", "#2460b4", { edge: 7 }) + move(castleMark("#fbd98a", PARK.gold), -10, -26, 0, .66) + [-1, 1].map(k => `<g transform="translate(-10,-50) scale(${k},1)">${pen("M40,22 Q56,2 46,-22", PARK.gold, 4)}${[[50, 10, 40], [53, -4, 20], [51, -18, 0], [41, 14, -30], [44, -2, -40], [42, -16, -50]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="7.5" transform="rotate(${a} ${x} ${y})" fill="${PARK.gold}"/>`).join("")}</g>`).join("") +
+    solid("M-108,8 C-150,6 -162,26 -146,36 C-110,48 -60,22 22,14 C62,10 96,14 112,18 C118,0 96,-10 70,-14 C0,-24 -70,-16 -108,8Z", "#2460b4", { edge: 9, inside: pen("M-140,28 C-100,34 -50,8 20,2 C60,0 84,4 104,10", "#173f7d", 9) }), 6, -20, 6, .96),
+  /* Ears with flowers on the band */
+  flowerears: () => pen("M-76,-6 C-62,-40 -36,-50 0,-50 C36,-50 62,-40 76,-6", INK, 25) + pen("M-76,-6 C-62,-40 -36,-50 0,-50 C36,-50 62,-40 76,-6", "#2f7d6b", 12) + move(blossom("#fff0d0", .72, "#f4bd35"), -62, -36, 20) + move(blossom("#ef8790", 1.16, "#ffe08a"), -34, -62) + move(blossom("#f4c544", 1.12, "#e2603c"), 38, -60, 14) + move(solid("M0,8 C-12,-6 -10,-18 0,-24 C10,-18 12,-6 0,8Z", "#4f9a62", { edge: 6 }), 4, -56, 4),
+  boater: () => straw(-11, "#2a3f73", "#c9302b"), boatertoo: () => straw(14, "#c9302b", "#2a4c8f"),
+  /* A striped cap with a gold locomotive on it */
+  enginecap: () => { const lines = (n, w) => every(-130, 21, 140).map(x => pen(`M${x},-120 L${x * .96},20`, "#e9f0fa", w)).join(""); return move(solid("M-88,-24 L-106,-66 C-90,-94 -40,-102 0,-100 C50,-100 100,-92 112,-64 L96,-16 Q0,-44 -88,-24Z", "#4a72bd", { edge: 9, inside: lines(1, 6) }) + solid("M-92,2 C-94,-18 -90,-26 -84,-28 Q0,-50 92,-22 C98,-12 98,2 96,10 Q0,-16 -92,2Z", "#4a72bd", { edge: 8, inside: lines(1, 6) }) +
+    solid("M-96,2 C-134,6 -148,26 -136,38 C-100,52 -60,22 0,18 C40,16 70,22 98,16 C100,4 40,-14 0,-14 C-40,-14 -70,-8 -96,2Z", "#4a72bd", { edge: 9, inside: every(-130, 20, 90).map(x => pen(`M${x + 14},-20 L${x - 8},50`, "#e9f0fa", 6)).join("") }) + `<g transform="translate(-4,8)">` + dot(0, -68, 33, PARK.gold, 8) + dot(0, -68, 27, "#f8cf5e") + paint("M-21,-58 V-72 H-3 V-84 H15 V-58Z M-17,-72 V-84 H-20 V-88 H-8 V-84 H-11 V-72Z M-24,-58 H20 L25,-52 H-20Z", "#27324a") + dot(-13, -50, 6, "#27324a") + dot(2, -50, 6, "#27324a") + dot(15, -50, 6, "#27324a") + paint("M1,-80 h9 v8 h-9Z", "#f8cf5e") + "</g>", 0, -14, 3, 1.02); },
+  /* A racing cap with two cream stripes */
+  stripecap: () => move(solid("M-70,-2 C-78,-62 -44,-100 14,-104 C80,-104 112,-60 108,12 Q20,-26 -70,-2Z", PARK.teal, { edge: 9, inside: pen("M-24,-104 C-42,-70 -46,-40 -44,10", PARK.cream, 14) + pen("M8,-112 C-10,-74 -14,-44 -10,10", PARK.cream, 22) + pen("M62,-100 C88,-70 92,-30 88,20", "#125e57", 6) }) +
+    solid("M-88,2 C-134,2 -148,22 -136,34 C-104,48 -70,18 6,12 C50,8 84,12 108,18 C110,2 84,-12 40,-20 C0,-26 -52,-18 -88,2Z", PARK.teal, { edge: 9, inside: pen("M-128,22 C-92,30 -60,2 10,-4 C44,-6 70,-2 96,6", PARK.cream, 8) }), 13, -46, 7, .82),
+  /* A gold tiara with jewels */
+  tiara: () => move(solid("M-76,16 L-86,-30 L-60,-14 Q-66,-52 -44,-58 Q-32,-50 -30,-26 Q-34,-84 0,-108 Q34,-84 30,-26 Q32,-50 44,-58 Q66,-52 60,-14 L86,-30 L76,16 Q0,-8 -76,16Z", PARK.gold, { edge: 9, inside: pen("M-80,14 Q0,-10 80,14", "#d99a22", 12) + pen("M-14,-30 Q-16,-70 0,-90", "#ffe9a8", 5) }) + solid("M0,-78 C12,-62 13,-46 0,-34 C-13,-46 -12,-62 0,-78Z", "#7f8fd0", { edge: 6 }) + dot(-45, -34, 8, "#e0503a", 5) + dot(45, -34, 8, "#7f8fd0", 5) + dot(-70, -8, 5, "#7f8fd0", 4) + dot(70, -8, 5, "#e0503a", 4), 2, -30, 0, .74),
+  /* A sun hat with castles and palm trees */
+  buckethat: () => move(solid("M-88,0 L-66,-62 C-56,-92 -24,-98 4,-98 C44,-98 70,-88 78,-58 L98,4 Q0,-24 -74,0Z", "#fbe3ae", { edge: 9, inside: move(palmMark("#2a8a7a", "#a5502f"), -30, -20, 0, 1.08) + move(castleMark("#2f62ad"), 36, -16, 5, .74) + paint("M-4,-84 h16 v5 h-16Z M50,-84 l10,3 l-9,4Z M-62,-34 l14,4 l-13,4Z", "#e0633f") }) + solid("M-92,-6 C-116,10 -140,26 -142,42 C-136,54 -112,44 -92,34 C-50,16 50,20 100,50 C120,62 150,74 152,54 C146,34 120,16 100,0 Q0,-28 -92,-6Z", "#fbe3ae", { edge: 9, inside: pen("M-128,42 C-60,2 60,8 134,48", "#e5c27c", 6) }), 0, -14),
+  /* Ears with a jeweled band, a row of gold flowers */
+  jewelears: () => pen("M-64,-12 C-44,-42 44,-42 64,-12", INK, 22) + pen("M-64,-12 C-44,-42 44,-42 64,-12", "#e2ab2f", 11) + [[-58, -22, .58], [58, -22, .58], [-31, -38, .76], [31, -38, .76], [0, -48, .96]].map(([x, y, size], i) => move(blossom("#f7cf57", size, ["#5b62b8", "#3f9ab8", "#c23a5a", "#5b62b8", "#4a55b0"][i]), x, y)).join(""),
+  /* Gold driving goggles, pushed up out of the way */
+  goldgoggles: () => move(pen("M-84,14 Q0,-24 84,14", INK, 34) + pen("M-84,14 Q0,-24 84,14", "#7a4526", 20) + [-1, 1].map(k => `<g transform="translate(${k * 42},-14) scale(${k},1) rotate(-9)">${solid("M-38,2 C-40,-24 -14,-32 8,-31 C34,-30 44,-12 42,4 C38,28 12,30 -8,29 C-28,28 -36,18 -38,2Z", "#f0b23a", { edge: 9 })}${solid("M-27,2 C-28,-15 -10,-21 7,-20 C25,-19 32,-8 31,4 C28,18 9,20 -6,19 C-20,18 -26,12 -27,2Z", "#5a3524", { edge: 5 })}${pen("M-14,-6 Q-6,-13 6,-13", "#a5714d", 5)}</g>`).join("") + pen("M-6,-16 Q0,-20 6,-16", INK, 12), -2, -26, 0, .84),
+  /* One very big spotted bow for one very good dog */
+  pinkbow: () => move([-1, 1].map(k => `<g transform="scale(${k},1)">${solid("M8,-30 C22,-74 66,-128 98,-114 C118,-100 116,-26 106,4 C96,24 34,2 8,-8Z", "#f27f8b", { edge: 13, inside: [[44, -52], [82, -90], [78, -44], [96, -10], [50, -16], [104, -62]].map(([x, y]) => dot(x, y, 13, PARK.cream)).join("") + pen("M20,-20 Q42,-24 58,-40", "#b04a62", 7) })}</g>`).join("") + solid("M-24,-32 Q0,-44 24,-32 Q32,-16 24,2 Q0,12 -24,2 Q-32,-16 -24,-32Z", "#f27f8b", { edge: 12, inside: dot(-5, -18, 9, PARK.cream) }), 40, 2, 14, 1.2),
+});
+ON_TOP.push("bowears", "flowerears", "jewelears", "goldgoggles", "tiara", "pinkbow", "parkcap", "wizard", "boater", "boatertoo", "castlecap", "stripecap");
+Object.assign(LININGS, { wizard: roundEars(112, -36, 47), bowears: roundEars(98, -28, 57), flowerears: roundEars(90, -56, 52), jewelears: roundEars(70, -48, 41) });
+
+Object.assign(DRAW, {
+  sorcerer: s => s.cloth("#2f3a5c", thread(s, "M0,70 L0,110", "#1d2541", 7)) +
+    s.two(k => s.cut(mirror("M2,6 C30,2 58,-22 74,-30 L112,40 L114,112 L44,112 C44,72 26,36 2,20Z", k), "#cf2f29", thread(s, mirror("M4,16 C28,34 44,70 46,96 C64,102 90,102 118,92", k), PARK.gold, 13) + thread(s, mirror("M44,92 C66,95 90,91 108,76", k), PARK.gold, 13) + s.set(star3(0, 0, 20, PARK.gold, 0), 58 * k, 58, 8 * k) + s.set(star3(0, 0, 13, PARK.gold, 0), 85 * k, 46, -10 * k) + s.set(star3(0, 0, 8, "#e8893a", 0), 66 * k, 30) + s.set(star3(0, 0, 9, "#e8893a", 0), 88 * k, 78) + thread(s, mirror("M70,34 Q78,56 80,76", k), "#8c1f1b", 6))) +
+    s.cut("M-56,-24 C-40,8 40,8 56,-24 L62,-8 C44,24 -44,24 -62,-8Z", "#b82822") +
+    s.set([-1, 1].map(k => tube(`M${3 * k},4 Q${10 * k},40 ${15 * k},64`, PARK.gold, 7, 8) + solid(`M${15 * k - 8},62 h16 l3,20 q-11,8 -22,0Z`, PARK.gold, { edge: 6 }) + solid(`M${4 * k},0 C${20 * k},-26 ${54 * k},-24 ${54 * k},-6 C${52 * k},12 ${24 * k},16 ${4 * k},4Z`, PARK.gold, { edge: 7 }) + paint(`M${20 * k},-3 C${28 * k},-12 ${42 * k},-12 ${43 * k},-5 C${40 * k},3 ${28 * k},4 ${20 * k},-3Z`, "#cf2f29", `stroke="${INK}" stroke-width="4"`)).join("") + dot(0, 0, 11, PARK.gold, 7), 0, 22, 0, 1.28),
+  /* Only a bandana, tied at the side, and the gold bone that is always there */
+  parkpup: s => s.set([solid("M0,0 C16,-34 44,-50 66,-42 C58,-28 60,-20 68,-12 C48,-2 24,8 0,12Z", PARK.red, { edge: 8 }), solid("M0,6 C26,10 50,22 62,42 C48,44 40,48 34,58 C18,46 4,30 0,14Z", PARK.red, { edge: 8 })].join(""), 66, -4, 0, 1.25) + loose(s, "M-62,-14 C-40,22 40,22 72,-22 L82,-2 C64,30 24,62 2,64 C-24,60 -62,32 -74,4Z", PARK.red, every(0, 1, 34).map(i => s.set(dot(0, 0, 11, PARK.cream), -76 + (i % 7) * 27 + (Math.floor(i / 7) % 2) * 13, -4 + Math.floor(i / 7) * 19)).join(""), 9) + s.set(solid("M-14,-12 H12 V14 H-14Z", PARK.red, { edge: 8 }), 74, -4, 20, 1.2) +
+    s.set(`<circle r="17" fill="none" stroke="${INK}" stroke-width="25"/><circle r="17" fill="none" stroke="${PARK.gold}" stroke-width="11"/>` + tube("M0,18 V44", PARK.gold, 11, 12) + solid("M-26,50 C-34,34 -62,38 -58,56 C-68,66 -56,84 -42,82 C-34,80 -28,74 -26,72 H26 C28,74 34,80 42,82 C56,84 68,66 58,56 C62,38 34,34 26,50Z", PARK.gold, { edge: 9 }), 2, 28, 0, 1.2),
+  dotdress: s => s.cloth(PARK.red, dots(s, PARK.cream, 9, 28, 16, 4)) + loose(s, SKIRT(42, 112, 86), PARK.red, dots(s, PARK.cream, 11, 31, 16, 52) + thread(s, "M-52,60 Q-66,84 -72,108 M52,60 Q66,84 72,108", "#a3231e", 6)) + s.line("M-85,37 Q0,49 85,37", INK, 34) + s.line("M-85,37 Q0,49 85,37", "#3a2c2a", 19) + s.set(solid("M-28,-20 H28 V20 H-28Z", PARK.gold, { edge: 8 }) + solid("M-13,-7 H13 V8 H-13Z", "#3a2c2a", { edge: 5 }), 0, 43) + roundCollar(s, PARK.cream),
+  castletee: s => s.cloth("#fff5df") + s.cut("M-120,66 Q0,80 120,66 L120,116 L-120,116Z", "#26a08f") + s.line("M0,74 L0,90 Q0,96 7,96 M-52,72 L-46,86 M52,72 L46,86", INK, 6) + s.two(k => s.line(mirror("M68,28 Q78,46 78,60 Q92,64 106,58", k), INK, 8)) + s.set(castleMark("#235d9c"), 2, 65, 0, .98) + s.two(k => s.cut(mirror("M0,8 L30,-6 L52,-24 L62,-16 C62,0 50,14 34,20Z", k), "#fff5df", "", 7)),
+  storybook: s => s.cloth("#3a86d8", thread(s, "M-66,18 L-62,32 M66,18 L62,32", "#235a9c", 6)) + loose(s, SKIRT(38, 111, 84), "#fbdc7c", thread(s, "M-120,95 C-60,108 60,108 120,95", "#fff5df", 34) + thread(s, "M-120,101 C-60,114 60,114 120,101", "#3a86d8", 28) + thread(s, "M-24,50 L-28,84 M24,50 L28,84 M-86,54 L-94,80 M86,54 L94,80", "#e3b44e", 6) + s.set(sprig, -60, 67, 4, 1.1) + s.set(`<g transform="scale(-1,1)">${sprig}</g>`, 60, 67, -4, 1.1) + s.set(pen("M0,8 V34 M0,26 q-12,-10 -16,-2 M0,26 q12,-10 16,-2", "#2f7d55", 5) + blossom("#d6322b", .82, "#f4bd35", 0), 0, 63, 0, 1.05)) + roundCollar(s, "#fff8ea", 1) + s.set(blossom("#f7c948", 1.12, "#8f9bdc"), 0, 24),
+  barberblue: s => singer(s, "#6f9fd4", "#eaf3fb", 13, 6, "#c9302b", { cuffs: "#b9cde2", more: s.line("M24,60 Q42,86 62,56", INK, 17) + s.line("M24,60 Q42,86 62,56", PARK.gold, 9) + s.set(dot(0, 0, 11, PARK.gold, 6), 24, 59) + s.set(dot(0, 0, 11, PARK.gold, 6), 62, 55) }),
+  engineer: s => { const pin = (x0, x1) => every(x0, 11, x1).map(x => thread(s, `M${x},-40 L${x * 1.06},116`, "#dfe9f7", 5.5)).join(""); return s.cloth("#fff8e8") + s.line("M-104,64 Q-92,70 -80,68 M80,68 Q92,70 104,64", INK, 7) + s.two(k => s.cut(mirror("M40,-24 L62,-24 L66,40 L42,40Z", k), "#4a72bd", pin(-110, 110))) + s.cut("M-68,30 Q0,40 68,30 C72,52 78,80 78,116 L-78,116 C-78,80 -72,52 -68,30Z", "#4a72bd", pin(-88, 88)) + s.line("M0,76 L0,104", INK, 6) + s.set(solid("M-46,-14 H46 V24 Q46,38 32,38 H-32 Q-46,38 -46,24Z", "#4a72bd", { edge: 8, inside: [-30, -14, 2, 18, 34].map(x => pen(`M${x},-14 V38`, "#dfe9f7", 5)).join("") }) + pen("M-44,0 H44", INK, 6), 0, 58) + s.two(k => s.set(solid("M-13,-15 H13 V8 Q0,20 -13,8Z", "#4a72bd", { edge: 7 }) + dot(0, 0, 9, PARK.gold, 5), 53 * k, 32)) +
+    s.set(solid("M0,0 C16,-30 52,-44 78,-30 C68,-20 66,-12 72,-2 C48,6 22,8 0,10Z", PARK.red, { edge: 9 }) + solid("M0,4 C30,8 62,26 72,54 C58,50 48,52 40,60 C22,48 4,30 0,14Z", PARK.red, { edge: 9 }) + pen("M16,-4 Q34,-16 50,-18 M16,14 Q32,22 42,34", "#8c1f1b", 5), 68, -8) + loose(s, "M-62,-30 C-44,-6 44,-6 66,-30 L74,-10 C54,22 20,32 0,32 C-24,32 -54,20 -70,-6Z", PARK.red, thread(s, "M-46,6 Q-20,18 6,18 M50,0 Q36,12 22,17", "#8c1f1b", 6)) + s.set(solid("M-14,-14 Q0,-20 14,-14 Q18,0 14,14 Q0,20 -14,14 Q-18,0 -14,-14Z", PARK.red, { edge: 8 }), 70, -8); },
+  racesuit: s => s.cloth(PARK.teal, thread(s, "M-120,40 Q0,54 120,40", PARK.cream, 24) + thread(s, "M-120,56 Q0,70 120,56", PARK.cream, 7) + thread(s, "M-62,-8 L-86,38 M62,-8 L86,38", PARK.cream, 9)) + s.line("M-106,76 Q-60,84 -52,79 Q0,88 52,79 Q60,84 106,76 M-54,82 L-58,104 M54,82 L58,104", INK, 6) + s.line("M0,24 L0,82", INK, 20) + s.line("M0,24 L0,82", PARK.gold, 8) + s.set(solid("M-8,-12 Q0,-20 8,-12 L10,12 Q0,20 -10,12Z", "#f0dfb8", { edge: 6 }), 0, 32) + s.set(solid("M-27,-13 H27 V14 H-27Z", PARK.cream, { edge: 7 }) + pen("M-14,0 H14", "#c9b27c", 6), 0, 86) +
+    s.two(k => s.cut(mirror("M0,24 C20,18 40,2 52,-26 L62,-20 C60,0 42,20 16,30Z", k), PARK.teal, "", 7)) + s.set(`<g transform="rotate(5)"><ellipse rx="43" ry="28" fill="#ee8b34" stroke="${INK}" stroke-width="7"/><ellipse rx="33" ry="19" fill="#fff8ea"/>${[[-22, -7], [-6, -11], [10, -9], [-14, 3], [2, 1], [18, 2], [-6, 12], [9, 11]].map(([x, y]) => paint(`M${x - 5},${y - 5} h11 v10 h-11Z`, "#2a2522")).join("")}</g>`, 50, 28),
+  barberred: s => singer(s, "#fff3d8", "#d23a30", 21, 20, "#24477f", { more: s.two(k => s.set(solid("M-34,-13 L34,-9 V14 L-34,12Z", "#fff3d8", { edge: 7 }), 46 * k, 74, 3 * k)) }),
+  ballgown: (s, skin) => s.cloth(skin, s.fill("M-120,34 L120,34 L120,120 L-120,120Z", "#8f9ce0")) + loose(s, "M-66,16 Q-34,10 0,26 Q34,10 66,16 L76,52 L-76,52Z", "#5d6cc0", thread(s, "M-70,15 Q-34,9 0,26 Q34,9 70,15", PARK.gold, 15)) + loose(s, SKIRT(40, 113, 84), "#8f9ce0", s.fill("M0,42 C-26,60 -48,88 -54,112 L54,112 C48,88 26,60 0,42Z", "#a9b3ec") + s.two(k => thread(s, mirror("M2,46 C22,56 38,84 66,88 C90,91 108,76 122,62", k), "#4b59ad", 23) + thread(s, mirror("M2,46 C22,56 38,84 66,88 C90,91 108,76 122,62", k), PARK.gold, 13) + thread(s, mirror("M54,44 C70,56 94,56 112,46", k), PARK.gold, 10)) + thread(s, "M-120,101 C-60,114 60,114 120,101", PARK.gold, 15) + [[-56, 66], [54, 66], [-16, 84], [18, 80], [-88, 68], [90, 68]].map(([x, y], i) => s.set(paint("M0,-12 Q2,-2 12,0 Q2,2 0,12 Q-2,2 -12,0 Q-2,-2 0,-12Z", "#f3dc9a"), x, y, i * 20, 1.2)).join("")) +
+    s.two(k => s.set(solid("M-44,18 C-62,-14 -40,-46 0,-48 C40,-48 60,-16 44,18 C36,34 18,26 12,30 C2,36 -6,34 -14,28 C-26,32 -38,30 -44,18Z", "#a9bdec", { edge: 9, inside: [[-20, -20], [14, -28], [24, 0], [-8, 6]].map(([x, y]) => paint(`M${x},${y - 8} Q${x + 1},${y - 1} ${x + 8},${y} Q${x + 1},${y + 1} ${x},${y + 8} Q${x - 1},${y + 1} ${x - 8},${y} Q${x - 1},${y - 1} ${x},${y - 8}Z`, "#f3dc9a")).join("") }) + pen("M-14,26 Q-16,12 -10,4 M12,28 Q16,14 12,6", INK, 5), 80 * k, 20, 6 * k, 1.12)) + s.set(solid("M0,-26 L20,-8 Q24,2 18,12 L0,28 L-18,12 Q-24,2 -20,-8Z", PARK.gold, { edge: 8 }) + solid("M0,-12 L11,0 L0,13 L-11,0Z", "#f59a4a", { edge: 5 }), 0, 30),
+  postcards: s => s.cloth("#fbe6b8", s.set(castleMark("#2f62ad"), -54, 88, 0, 1.0) + s.set(palmMark("#2a8a7a", "#a5502f"), 60, 90, 3, 1.45) + s.set(palmMark("#3a7fb0", "#a5502f"), 80, 38, 10, .8) + s.set(palmMark("#2a8a7a", "#e0633f"), -78, 48, -8, .85) + [[-34, 38, "#e0633f"], [-90, 66, "#e0633f"], [34, 40, "#5aa5b8"], [-26, 64, "#f0a53c"], [88, 66, "#f0a53c"], [40, 94, "#e0633f"], [-84, 88, "#5aa5b8"], [30, 60, "#e0633f"]].map(([x, y, c], i) => s.set(paint("M-14,0 q8,-9 14,-2 q9,-6 14,4 q-14,7 -28,-2Z", c), x, y, i * 24)).join("")) + s.line("M0,38 L0,102", INK, 7) + s.two(k => s.line(mirror("M80,56 Q84,74 80,92", k), INK, 7)) + s.set(dot(0, 0, 10, "#e9c579", 5), 9, 46) +
+    s.two(k => s.line(mirror("M46,-22 Q38,30 28,66", k), INK, 17) + s.line(mirror("M46,-22 Q38,30 28,66", k), "#8a5230", 8)) + s.two(k => s.cut(mirror("M0,32 L38,-6 L52,-26 L64,-18 L60,16 L42,10 L32,26Z", k), "#fbe6b8", "", 7)) + s.set(solid("M-20,-38 H22 L26,-26 H-26Z", "#d8d2c4", { edge: 8 }) + solid("M-62,-26 H62 Q68,-26 68,-20 V34 Q68,42 60,42 H-60 Q-68,42 -68,34 V-20 Q-68,-26 -62,-26Z", "#4a4644", { edge: 9, inside: paint("M-80,-40 H80 V-10 H-80Z", "#ddd6c6") + pen("M-80,-9 H80", INK, 6) }) + dot(0, 11, 29, "#ddd6c6", 8) + dot(0, 11, 19, "#33302f", 6) + dot(-6, 5, 6, "#9fc4cf") + solid("M36,-21 h20 v9 h-20Z", "#9fc4cf", { edge: 4 }) + dot(-48, -17, 4, "#c9302b"), 0, 78, 0, 1.02),
+  furcoat: s => { const puff = (list, r) => list.map(([x, y]) => s.set(dot(0, 0, r, "#fbe9c2", 9), x, y)).join("") + list.map(([x, y]) => s.set(dot(0, 0, r - 1, "#fbe9c2"), x, y)).join(""); return s.cloth("#c93442", thread(s, "M-40,70 q6,8 2,14 M30,76 q6,6 4,12", "#94222e", 6)) + s.line("M-66,42 Q-62,60 -60,76 M66,42 Q62,60 60,76", INK, 7) + s.line("M0,60 L0,102", INK, 31) + s.line("M0,60 L0,102", "#fbe9c2", 17) + s.line("M0,64 L0,102", PARK.gold, 7) +
+    puff([[-100, 62], [-86, 70], [-72, 76], [-96, 78], [-80, 84]], 21) + puff([[100, 62], [86, 70], [72, 76], [96, 78], [80, 84]], 21) + s.fill("M-34,-20 L34,-20 L0,34Z", "#e8715a") + s.two(k => puff([[74, -4], [80, 12], [62, -14], [64, 6], [64, 22], [48, 0], [48, 16], [46, 30], [32, 14], [30, 30], [30, 42], [16, 34], [15, 48], [8, 56]].map(([x, y]) => [x * k, y]), 22)) + every(0, 1, 6).map(i => { const t = i / 3 - 1; return s.set(dot(0, 0, 11, "#fff6e6", 5), t * 24, 20 - 13 * t * t); }).join("") + s.set(`<g stroke="${INK}" stroke-width="13" stroke-linejoin="round">${castleMark(PARK.gold)}</g>` + castleMark(PARK.gold), 44, 80, 0, .82); },
+  futuresuit: s => s.cloth("#fff3d6", thread(s, "M-120,60 Q-94,66 -78,64 M78,64 Q94,66 120,60", PARK.teal, 7) + thread(s, "M-120,80 Q-94,86 -78,84 M78,84 Q94,86 120,80", PARK.teal, 34) + s.two(k => s.fill(mirror("M62,-2 L78,2 L98,48 L88,46Z", k), "#ee8b34") + s.fill(mirror("M68,18 L72,14 L90,50 L84,50Z", k), "#ee8b34"))) + s.line("M-70,36 Q-78,64 -74,96 M70,36 Q78,64 74,96", INK, 7) + s.cut("M-9,40 L9,40 L9,116 L-9,116Z", PARK.teal, "", 6) + s.line("M-40,82 L-38,104 M40,82 L38,104", INK, 6) + s.cut("M-78,62 Q0,78 78,62 L79,76 Q0,92 -79,76Z", PARK.teal) + s.set(solid("M-30,-19 H30 V20 H-30Z", "#fff3d6", { edge: 8 }) + solid("M-15,-7 H15 V8 H-15Z", "#d3b06a", { edge: 5 }), 0, 77) +
+    s.two(k => s.cut(mirror("M0,50 C12,42 22,26 26,14 C40,6 56,-6 64,-22 L52,-30 L28,-16 L0,14Z", k), PARK.teal, "", 8)) + s.fill("M-22,-24 L22,-24 L0,20Z", "#fff3d6") + s.set(solid("M8,-44 L-26,8 L-6,4 L-22,48 L24,-8 L4,-4 L22,-34Z", "#ee6a2c", { edge: 6 }) + solid("M-20,-14 L-4,-10 L6,-26 L8,-8 L28,-4 L10,6 L12,20 L-2,10 L-16,18 L-12,2Z", "#23788a", { edge: 4 }) + paint("M4,-20 L-14,10 L-2,8 L-10,28 L14,-2 L2,0Z", "#f7a83c"), 44, 38, 12, 1),
+  atomjacket: s => s.cloth(PARK.teal, s.two(k => [["M34,22 L124,20 L124,34 L62,38Z"], ["M44,46 L124,46 L124,58 L62,54Z"], ["M38,58 L122,72 L118,84 L56,66Z"]].map(([d]) => s.fill(mirror(d, k), PARK.cream)).join("")) + thread(s, "M-120,98 Q0,110 120,98", PARK.cream, 28)) + s.line("M-66,46 Q-70,62 -62,76", INK, 7) + s.cut("M-66,-28 C-50,8 50,8 66,-28 L76,-14 C62,28 -62,28 -76,-14Z", "#fff6df") +
+    s.set([0, 60, 120].map(a => `<ellipse rx="15" ry="39" transform="rotate(${a + 30})" fill="none" stroke="#8a4a1c" stroke-width="10"/>`).join("") + [0, 60, 120].map(a => `<ellipse rx="15" ry="39" transform="rotate(${a + 30})" fill="none" stroke="${PARK.gold}" stroke-width="6"/>`).join("") + dot(0, 0, 11, "#d6432c", 5), 0, 56),
+  dotpup: s => loose(s, "M-62,-14 C-70,20 -98,56 -108,86 C-60,102 60,102 108,86 C98,56 70,20 62,-14Z", "#f27f8b", dots(s, PARK.cream, 18, 38, 22, 24)) + loose(s, "M-107,80 C-60,96 60,96 107,80 C116,86 118,94 112,98 " + [80, 48, 16, -16, -48, -80, -112].map(x => `C${x + 30},112 ${x + 6},113 ${x},${(103 - Math.abs(x) * .05).toFixed(1)}`).join(" ") + " C-118,94 -116,86 -107,80Z", PARK.cream) + loose(s, "M-64,-20 C-36,12 36,12 64,-20 C76,-10 82,4 74,14 C62,24 52,16 46,20 C36,34 20,28 15,26 C6,34 -8,34 -15,26 C-26,32 -40,30 -46,20 C-56,22 -68,20 -74,12 C-82,2 -74,-12 -64,-20Z", PARK.cream) + s.set(tube("M0,-22 V6", PARK.gold, 9, 11) + solid("M0,64 C-34,40 -46,22 -40,4 C-32,-12 -8,-10 0,8 C8,-10 32,-12 40,4 C46,22 34,40 0,64Z", "#f2617f", { edge: 13 }) + solid("M0,44 C-20,30 -28,20 -24,10 C-18,2 -6,6 0,18 C6,6 18,2 24,10 C28,20 20,30 0,44Z", "#fbb9b4", { edge: 0 }), 0, 28),
+});
+/* The wheel gets a deep teal cover with a gold star, and turns like it always does */
+const starburst = every(0, 1, 15).map(i => { const a = i / 16 * Math.PI * 2, r = i % 2 ? 34 : i % 4 ? 142 : 196; return `${i ? "L" : "M"}${(Math.sin(a) * r).toFixed(1)},${(-Math.cos(a) * r).toFixed(1)}`; }).join("") + "Z";
+CHAIR_TRIM.atomjacket = { behind: "", front: `<g transform="translate(1088,1332) scale(.75,1)"><g class="rim">${dot(0, 0, 208, "#0f5a68", 14)}<path d="M-150,-90 A175,175 0 0 1 30,-172" fill="none" stroke="#2a8391" stroke-width="13" stroke-linecap="round"/><path d="${starburst}" fill="${PARK.gold}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${dot(0, 0, 20, "#fbe08a")}</g></g>` };
+/* Shoes that belong to the outfit, for the ones who don't have a shoe drawer */
+Object.assign(COSTUME_FEET, { engineer: () => bellFeet("#3f6db5"), barberred: () => bellFeet("#c9b39c"), dotdress: c => feetArt({ ...c, skin: PARK.cream }), storybook: c => feetArt({ ...c, skin: PARK.cream }) });
+
 /* ---------- The wheelchair joins in ----------
    Only trimmings: the chair underneath is always the same (goatee.js). "at" the wheel's middle, the handle, and the footrest */
 Object.assign(CHAIR_TRIM, {
@@ -212,23 +312,44 @@ const TROUPE = {
     aussie:     ["trackerpup", "pupranger"],
     chihuahua:  ["skypup", "pupflyer", null],
   },
+  park: {
+    shaggy:     ["sorcerer", "wizard", "robeshoes"],
+    chihuahua:  ["parkpup", "parkcap", null],
+    sunglasses: ["dotdress", "bowears", null],
+    mustache:   ["castletee", "castlecap", "parksneakers"],
+    curly:      ["storybook", "flowerears", null],
+    beard:      ["barberblue", "boater", "brown"],
+    golfer:     ["engineer", "enginecap", null, "greenframes"],
+    wavy:       ["racesuit", "stripecap"],
+    stubble:    ["barberred", "boatertoo", null],
+    redhead:    ["ballgown", "tiara", null, "greenshades"],
+    jolly:      ["postcards", "buckethat"],
+    catglasses: ["furcoat", "jewelears", null, "leopard"],
+    specs:      ["futuresuit", "goldgoggles", null, "clear"],
+    goatee:     ["atomjacket", null],
+    aussie:     ["dotpup", "pinkbow"],
+  },
 };
 
 /* ---------- Hang it all in the wardrobes ---------- */
 const boots = { name: "trailboots", shape: "explorerboots", main: "#8a5a34", trim: "#4a3226" };
+const newShoes = { trailboots: boots, parksneakers: { name: "parksneakers", shape: "sneakers", main: "#2f62ad", trim: "#fff8ea" }, robeshoes: { name: "robeshoes", shape: "sneakers", main: "#d93a2c", trim: "#fff8ea" } };
 for (const set in TROUPE) for (const who in TROUPE[set]) {
   const [name, hat, shoes, glasses] = TROUPE[set][who], mine = WARDROBE[who], [x, y, half, tilt] = FITS[who].head, size = half / 100;
-  mine.outfit.push({ name, shape: name, main: "", trim: "", hat, ...(shoes && { shoes }), ...(glasses && { glasses }) });
-  SHAPES[name] = () => sew(who, DRAW[name](tailor(who)));
-  if (shoes === "trailboots" && !mine.shoes.includes(boots)) mine.shoes.push(boots);
-  (mine.hat ||= []).push({ name: hat, shape: hat, fitted: true });
+  const hang = (list, item) => { const old = list.find(one => one.name === item.name); if (old) Object.assign(old, item); else list.push(item); };      // one that is already there gets the new drawing, and stays where it was
+  hang(mine.outfit, { name, shape: name, main: "", trim: "", hat, ...(shoes && { shoes }), ...(glasses && { glasses }) });
+  SHAPES[name] = (item, skin) => sew(who, DRAW[name](tailor(who), skin));
+  if (newShoes[shoes]) hang(mine.shoes, newShoes[shoes]);
+  if (!hat) continue;
+  hang(mine.hat ||= [], { name: hat, shape: hat, fitted: true });
   SHAPES[hat] = () => move(HATS[hat](), x, y, tilt, size);
   if (!ON_TOP.includes(hat)) { const a = tilt * Math.PI / 180; TUCKS_HAIR[hat] = LOWERED.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, px, py) => `${(x + size * (px * Math.cos(a) - py * Math.sin(a))).toFixed(1)},${(y + size * (px * Math.sin(a) + py * Math.cos(a))).toFixed(1)}`); }
   if (LININGS[hat]) BEHIND_HAIR[hat] = () => move(LININGS[hat], x, y, tilt, size);
   CLOSE_UP[hat] = [x - 180 * size, y - 160 * size, 360 * size, 220 * size].map(n => n.toFixed(0)).join(" ");
 }
 /* How far each hat reaches above its band, so nothing in the game bumps into it and every picture has room for it */
-const TOPS = { petalcrown: 64, racegoggles: 46, toadstool: 140, bigcrown: 104, racehelmet: 128, brassgoggles: 48, dinohood: 172, startiara: 114, schemerhat: 144, spinnercap: 150, hardhat: 126, pupcrown: 112, pupgoggles: 46, pupflyer: 58, flyingcap: 110, cloche: 118 };
+const TOPS = { petalcrown: 64, racegoggles: 46, toadstool: 140, bigcrown: 104, racehelmet: 128, brassgoggles: 48, dinohood: 172, startiara: 114, schemerhat: 144, spinnercap: 150, hardhat: 126, pupcrown: 112, pupgoggles: 46, pupflyer: 58, flyingcap: 110, cloche: 118,
+  wizard: 166, parkcap: 112, bowears: 92, castlecap: 136, flowerears: 112, boater: 134, boatertoo: 142, enginecap: 128, stripecap: 134, tiara: 114, buckethat: 116, jewelears: 94, goldgoggles: 62, pinkbow: 160 };
 for (const who in FITS) {
   const c = CHARACTER_LAYERS[who], usual = c.hatRoom, [, y, half] = FITS[who].head, first = c.drawn[0] - (c.head ? c.headLift ?? HEAD_LIFT : 0);
   c.hatRoom = look => { const hat = findItem(who, "hat", look.hat); return hat?.fitted ? Math.max(usual(look), Math.round((first + (c.head ? c.headLift ?? HEAD_LIFT : 0) - y + (TOPS[hat.name] || 120) * half / 100) * SIZES[who].tall / (510 - first))) : usual(look); };

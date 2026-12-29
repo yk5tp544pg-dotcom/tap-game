@@ -94,7 +94,7 @@ const deeper = (color, amount = .16) => "#" + [1, 3, 5].map(i => Math.round(pars
    shape = "mesas" or "sea" instead of round hills, or "room" for a crooked room indoors: far and near are the
            panels along the wall, ground and tile are the floor, and curtain is the two colors of its stripes.
            "tent" is inside the big top
-   paint = a whole painted scene instead, from ruins.js or kingdom.js. It doesn't use the other colors
+   paint = a whole painted scene instead, from ruins.js, kingdom.js or park.js. It doesn't use the other colors
    behind = what stands behind the path: a name from places.js, how far along, and its size */
 const PLACES = {
   meadow: { sky: "#DFEBE1", rays: "#E9F1E6", far: "#C2D3A3", near: "#A4BC82", ground: "#8A9F5E", light: BUTTER },                       // a fresh morning
@@ -137,6 +137,18 @@ const PLACES = {
   skypeak:         { paint: "skypeak",         sky: "#4A66C8", ground: "#DB7A3E", air: "wind",    props: true },
   castlegate:      { paint: "castlegate",      sky: "#3E8FDB", ground: "#F0CF95", air: "birds",   props: true },
   throneroom:      { paint: "throneroom",      sky: "#4A67B4", ground: "#F4E3BE", air: "sparkle", props: true, step: "echo" },
+  /* The Theme Park, painted one by one in park.js, from morning to night */
+  mainstreet:   { paint: "mainstreet",   sky: "#8CC9E6", ground: "#D9A988", air: "birds",   props: true },
+  storyvillage: { paint: "storyvillage", sky: "#6FBBE6", ground: "#CDBB9A", air: "birds",   props: true },
+  storycourt:   { paint: "storycourt",   sky: "#6FBBE6", ground: "#E3CDB0", air: "sparkle", props: true },
+  gaslane:      { paint: "gaslane",      sky: "#E9B777", ground: "#8E7A6C", air: "drips",   props: true, step: "echo" },
+  riverwalk:    { paint: "riverwalk",    sky: "#F0B66E", ground: "#A87B52", air: "birds",   props: true, step: "plank" },
+  skyway:       { paint: "skyway",       sky: "#4FA9D6", ground: "#DDE7E6", air: "wind",    props: true },
+  orbitplaza:   { paint: "orbitplaza",   sky: "#3F93C4", ground: "#D3E2E2", air: "sparkle", props: true },
+  rocketport:   { paint: "rocketport",   sky: "#4C7FBE", ground: "#CFDDE0", air: "wind",    props: true },
+  castlegarden: { paint: "castlegarden", sky: "#6A67B4", ground: "#B99AAE", air: "sparkle", props: true },
+  castlecourt:  { paint: "castlecourt",  sky: "#5A5AA8", ground: "#B493AC", air: "sparkle", props: true },
+  castlenight:  { paint: "castlenight",  sky: "#1C2350", ground: "#5E5486", air: "sparkle", props: true },
   /* The Lost Temple. These are painted one by one in ruins.js.  step = how the footsteps sound.  air = what you hear in the distance (sounds.js) */
   templegate:  { paint: "templegate",  sky: "#EBD49B", ground: "#4F6240", air: "birds" },
   ravine:      { paint: "ravine",      sky: "#EAD09A", ground: "#2B4745", air: "wind", step: "plank" },

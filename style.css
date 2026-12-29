@@ -353,6 +353,17 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 @keyframes pennant { from { transform: skewY(-3deg); } to { transform: skewY(4deg) scaleX(.93); } }
 .blinker { animation: blinker 4.6s linear infinite; }
 @keyframes blinker { 0%, 8%, 52%, 100% { opacity: 0; } 14%, 28%, 31%, 46% { opacity: 1; } 29.5% { opacity: 0; } }
+/* The Theme Park: trains go by, the carousel goes around, and small worlds circle a sun */
+.passby { animation: passby 40s linear infinite; }
+@keyframes passby { from { transform: translateX(-620px); } to { transform: translateX(1300px); } }
+.goround { animation: goround 8s linear infinite; }
+@keyframes goround { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+.carousel { animation: carousel 24s linear infinite; }
+@keyframes carousel { to { transform: translateX(-184px); } }
+.skyflower { animation: skyflower 5s ease-out infinite; }
+@keyframes skyflower { 0% { transform: scale(.05); opacity: 0; } 6% { opacity: 1; } 26% { transform: scale(1); opacity: 1; } 46%, 100% { transform: scale(1.12) translateY(8px); opacity: 0; } }
+.spout { animation: spout 1s linear infinite; }
+@keyframes spout { to { stroke-dashoffset: -40; } }
 /* On the little cards the scenery holds still */
 .still * { animation: none !important; }
 .still .mote, .still .glint, .still .blinker, .still .stroll { display: none; }

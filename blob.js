@@ -101,6 +101,8 @@ function shaggyHair(color) {
 
 /* Some costumes trim the wheelchair to match: { behind, front }. The chair itself never changes. (troupe.js) */
 const CHAIR_TRIM = {};
+/* A costume can bring its own shoes, for somebody without a shoe drawer */
+const COSTUME_FEET = {};
 const chairTrim = (outfit, side) => CHAIR_TRIM[outfit.shape] ? onRoller(CHAIR_TRIM[outfit.shape][side]) : "";
 
 const findItem = (character, slot, name) => (WARDROBE[character][slot] || []).find(item => item.name === name);
@@ -167,7 +169,7 @@ function blobArt(character, look, face = "smirk") {
   /* The face changes on its own later, so faceLayer has already evened out its lines. It goes in last. */
   const FACE = "<!--face-->", faceArt = layer("face", FACE), clothes = onBody(layer("outfit", drawItem(outfit, c.skin))), hairArt = layer("hair", hair);
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
-  const art = onBody(layer("shoes", !shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
+  const art = onBody(layer("shoes", !shoes ? (COSTUME_FEET[outfit.shape] || c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
     `<g class="layer-body">${up(back)}${c.behind ? onChair(chairTrim(outfit, "behind") + c.behind()) : ""}${c.head ? onBody(solid(TORSO, c.skin)) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>${c.rolls ? `<g class="underneath"></g>` : ""}` +
     (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(outfit.shape === "skeleton" ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
      c.hairBehindClothes ? up(hairArt + faceArt) + clothes : clothes + up(faceArt + hairArt)) +

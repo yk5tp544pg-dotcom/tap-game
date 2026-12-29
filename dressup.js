@@ -84,7 +84,7 @@ const shownIn = slot => WARDROBE[character][slot].filter(item => !item.bonus || 
 function openTab({ name, lists }) {
   tab = name;
   const count = lists.reduce((n, slot) => n + shownIn(slot).length, 0);
-  $("closet").className = name === "outfit" ? "outfit" : count === 2 || count === 4 ? "two" : "three";   // cards in each row
+  $("closet").className = name === "outfit" ? (count > 12 ? "outfit lots" : "outfit") : count === 2 || count === 4 ? "two" : "three";   // cards in each row
   $("closet").innerHTML = "";
   for (const slot of lists) for (const item of shownIn(slot)) {
     const art = slot === "outfit" ? closerPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);
