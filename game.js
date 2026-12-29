@@ -40,6 +40,7 @@ function show(screen) {
   clearTimeout(timer);                     // and any dress-up face
   if (screen !== "start") endShow();       // and the theme song (title.js)
   for (const id of ["start", "pick", "dress", "levels", "puzzles", "game"]) $(id).hidden = id !== screen;
+  if (screen !== "game") dressedFor = null;                    // back in their own clothes
 }
 
 /* ---------- Pick your character ---------- */
@@ -170,13 +171,13 @@ const blob = {
     this.face(MOOD_FACES[name]);
   },
   /* The layered blob also changes his face. The pictures can't, so they skip this. */
-  face(name) { if (canDressUp(this.who)) $(this.el).querySelector(".layer-face").innerHTML = faceLayer(this.who, looks[this.who], name); },
+  face(name) { if (canDressUp(this.who)) $(this.el).querySelector(".layer-face").innerHTML = faceLayer(this.who, lookNow(this.who), name); },
   /* A straight face, looking left (-1), right (1), or at the player (0) */
   look(way) { this.face(["stareL", "stare", "stareR"][(this.turned ? -way : way) + 1]); },
   /* Stuck, and looking back at whoever is coming to help */
   pleading() { this.face(this.turned ? "peekR" : "peekL"); },
   /* Extra room above his head, so things land on top of a hat */
-  get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(looks[this.who]) + this.height - 100 : 0; },
+  get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(lookNow(this.who)) + this.height - 100 : 0; },
   /* How tall this one is, and where the waist and mouth are, so ropes and food go in the right place */
   get height() { return SIZES[this.who]?.tall ?? TALL; },
   get waist() { return -this.height * (1 - (SIZES[this.who]?.head ?? .55)) * .72; },
@@ -891,7 +892,8 @@ async function playPart(number) {
   misses = 0;
   busy = true;
   const parts = partsOf(LEVELS[levelNumber]), level = { ...parts[number], chest: parts[0].chest, more: number + 1 < parts.length ? number + 1 : 0 };
-  const info = obstacleInfo(level.obstacle);
+  const info = obstacleInfo(level.obstacle, level.place);
+  dressedFor = THEMES[levelOf(levelNumber)];                         // everyone in costume, in the levels that have them (dressup.js)
   /* Somebody to call over (helpers.js). When a friend is stuck, only in the rescues in teamwork.js */
   const stuck = info.friend ? friendFor(levelNumber) : null;
   level.helper = (stuck ? TEAMWORK[level.obstacle] : level.canCall) ? whoCanHelp(levelNumber, stuck) : null;
@@ -985,7 +987,8 @@ async function solved(level, prop) {
   await celebrateRight();
   if (level.obstacle === "campfire") await blob.hopTo(OBSTACLE_X + 74, true);   // hops over the logs
   if (!level.more) return celebrate(level);
-  await blob.hopTo(view.right + 60);                  // follow the sign to the next part
+  if (ENDINGS[level.place]?.leave) await ENDINGS[level.place].leave();      // over the drawbridge (kingdomplay.js)
+  else await blob.hopTo(view.right + 60);             // follow the sign to the next part
   return playPart(level.more);
 }
 
@@ -1006,6 +1009,7 @@ async function celebrate(level) {
   if (level.chest) await openChest(level.snack);          // temple.js
   await eatTreat(level.snack);
   if (friend.here) await shareTreat(level.snack);
+  if (ENDINGS[level.place]?.treat) await ENDINGS[level.place].treat();
   await dance();
   blob.mood("happy");
 
@@ -1023,6 +1027,7 @@ async function celebrate(level) {
 
 /* The end of a level: every treat, a present to open, and new clothes to wear */
 async function party(level) {
+  dressedFor = null;                                  // in their own clothes, until the present is open
   setScene(THEMES[level].party || "meadow");
   $("home").innerHTML = homePicture(character);
   levelNumber = puzzlesIn(level)[0];

@@ -94,7 +94,7 @@ const deeper = (color, amount = .16) => "#" + [1, 3, 5].map(i => Math.round(pars
    shape = "mesas" or "sea" instead of round hills, or "room" for a crooked room indoors: far and near are the
            panels along the wall, ground and tile are the floor, and curtain is the two colors of its stripes.
            "tent" is inside the big top
-   paint = a whole painted scene instead, from ruins.js. It doesn't use the other colors
+   paint = a whole painted scene instead, from ruins.js or kingdom.js. It doesn't use the other colors
    behind = what stands behind the path: a name from places.js, how far along, and its size */
 const PLACES = {
   meadow: { sky: "#DFEBE1", rays: "#E9F1E6", far: "#C2D3A3", near: "#A4BC82", ground: "#8A9F5E", light: BUTTER },                       // a fresh morning
@@ -126,6 +126,17 @@ const PLACES = {
   pumpkins: { sky: "#E9A97F", rays: "#EDB68F", far: "#A87A86", near: "#8A6A80", ground: "#6F5870", light: "#F6DFA6", moon: true, bigmoon: true, behind: [["deadtree", 26, 1.2], ["patch", 105, 1], ["patch", 322, 1.1]] },
   moon:     { sky: "#4F5D86", rays: "#56648D", far: "#8C93AE", near: "#A2A8BE", ground: "#B4B8C8", light: BUTTER, moon: true, space: true, behind: [["ringworld", 285, 1.15], ["crater", 40, 1], ["base", 330, .85]] },      // gray moon dust
   mars:     { sky: "#6B4F74", rays: "#73577B", far: "#C07A62", near: "#D08A68", ground: "#D79A72", light: BUTTER, moon: true, space: true, behind: [["ringworld", 60, .9], ["crater", 320, 1.05], ["crater", 100, .7]] },
+  /* The Jump-and-Run Kingdom, painted one by one in kingdom.js. "props" is how the things in the way look here (kingdomplay.js) */
+  kingdomhills:    { paint: "kingdomhills",    sky: "#46AEE6", ground: "#DB7A3E", air: "birds",   props: true },
+  mushroompaths:   { paint: "mushroompaths",   sky: "#5B6FC9", ground: "#8A5AA0", air: "birds",   props: true, step: "boing" },
+  mushroomvillage: { paint: "mushroomvillage", sky: "#5B6FC9", ground: "#8A5AA0", air: "birds",   props: true },
+  crystalcave:     { paint: "crystalcave",     sky: "#17375C", ground: "#255579", air: "drips",   props: true, step: "echo" },
+  underworks:      { paint: "underworks",      sky: "#17375C", ground: "#255579", air: "drips",   props: true, step: "echo" },
+  cloudroad:       { paint: "cloudroad",       sky: "#2E9BE0", ground: "#BFE3F2", air: "wind",    props: true },
+  rainbowroad:     { paint: "rainbowroad",     sky: "#3C8FE0", ground: "#FBD9E4", air: "sparkle", props: true },
+  skypeak:         { paint: "skypeak",         sky: "#4A66C8", ground: "#DB7A3E", air: "wind",    props: true },
+  castlegate:      { paint: "castlegate",      sky: "#3E8FDB", ground: "#F0CF95", air: "birds",   props: true },
+  throneroom:      { paint: "throneroom",      sky: "#4A67B4", ground: "#F4E3BE", air: "sparkle", props: true, step: "echo" },
   /* The Lost Temple. These are painted one by one in ruins.js.  step = how the footsteps sound.  air = what you hear in the distance (sounds.js) */
   templegate:  { paint: "templegate",  sky: "#EBD49B", ground: "#4F6240", air: "birds" },
   ravine:      { paint: "ravine",      sky: "#EAD09A", ground: "#2B4745", air: "wind", step: "plank" },

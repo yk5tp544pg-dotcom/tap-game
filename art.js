@@ -53,13 +53,13 @@ const TALL = 92;                               // character height in the puzzle
 const canDressUp = name => name in CHARACTER_LAYERS;
 
 /* For buttons and the start screen */
-const characterPicture = name => canDressUp(name) ? snugPicture(name, looks[name]) : `<img src="${CHARACTERS[name].file}" alt="" decoding="sync" draggable="false">`;
+const characterPicture = name => canDressUp(name) ? snugPicture(name, lookNow(name)) : `<img src="${CHARACTERS[name].file}" alt="" decoding="sync" draggable="false">`;
 
-const homePicture = name => canDressUp(name) ? closerPicture(name, looks[name]) : characterPicture(name);           // alone on a button
+const homePicture = name => canDressUp(name) ? closerPicture(name, lookNow(name)) : characterPicture(name);           // alone on a button
 
 /* For the puzzle scene: feet on the point 0,0 */
 function characterArt(name, face = "happy", mood = "happy") {
-  if (canDressUp(name)) return `<g class="act ${mood}"><g transform="scale(.205) translate(-222,-505)">${blobArt(name, looks[name], face)}</g></g>`;
+  if (canDressUp(name)) return `<g class="act ${mood}"><g transform="scale(.205) translate(-222,-505)">${blobArt(name, lookNow(name), face)}</g></g>`;
   const { file, size: [w, h], edges: [left, top, right, bottom] } = CHARACTERS[name];
   const s = TALL / (bottom - top);
   return `<g class="act happy"><image href="${file}" x="${-(left + right) / 2 * s}" y="${-bottom * s}" width="${w * s}" height="${h * s}"/></g>`;
@@ -413,8 +413,9 @@ const OBSTACLES = {
     ${shape("M-40,-58 L-26,-78 Q-20,-86 -14,-78 L-2,-62 L-10,-54 L-18,-62 L-26,-50 L-32,-58Z M-2,-68 L10,-92 Q18,-102 26,-92 L46,-58 L36,-62 L28,-50 L18,-62 L8,-52Z", WHITE)}
     ${line("M-46,-22 l8,-10 M-14,-20 l8,-12 M34,-24 l7,12", INK, 3.5)}` },
 };
-const obstacleInfo = name => {
-  const found = OBSTACLES[name];
+/* Some places have their own way of drawing it (kingdomplay.js) */
+const obstacleInfo = (name, place) => {
+  const found = OBSTACLES[name] && { ...OBSTACLES[name], ...(PLACES[place]?.props && PROPS[name]) };
   return { half: found ? found.half : 55, tall: found?.tall, friend: found?.friend, art: () => inked(found ? found.art() : emoji(name, 105, -54), 3.5), front: () => found?.front ? inked(found.front(), 3.5) : "" };
 };
 
@@ -497,8 +498,10 @@ function backgroundArt(name) {
 /* A little window onto a puzzle: its background and what's in the way */
 /* A rescue shows the friend who needs help. */
 function sceneCard(puzzle) {
-  const level = partsOf(puzzle).find(part => obstacleInfo(part.obstacle).friend) || puzzle, info = obstacleInfo(level.obstacle);
+  const level = partsOf(puzzle).find(part => obstacleInfo(part.obstacle).friend) || puzzle, info = obstacleInfo(level.obstacle, level.place);
+  dressedFor = THEMES[levelOf(LEVELS.indexOf(puzzle))];
   const stuck = info.friend ? `<g transform="translate(${info.friend})">${characterArt(friendFor(LEVELS.indexOf(puzzle)), "peekL", "worried")}</g>` : "";
+  dressedFor = null;
   const p = PLACES[level.place] || PLACES.meadow;
   if (p.paint) return `<svg class="view still" viewBox="${info.tall ? "-118 -212 236 236" : "-94 -156 188 188"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(-192,0)">${backgroundArt(level.place)}</g>${info.art()}${stuck}${info.front()}</svg>`;
   return `<svg class="view" viewBox="${info.tall ? "-118 -212 236 236" : "-86 -146 172 172"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inked(box(-300, -400, 600, 500, p.sky, 0, FLAT) + (p.shape === "room" || p.shape === "tent" || p.space ? "" : p.bigmoon ? circle(66, -150, 26, p.light, softly(p.light)) : p.moon ? shape("M54,-131 A13,13 0 1 0 64,-111 A11,11 0 1 1 54,-131Z", p.light, softly(p.light)) : circle(58, -118, 13, p.light, softly(p.light))) + (p.shape === "room" ? roomArt(p, -200, 200) : p.shape === "tent" ? "" : p.shape === "sea" ? hillsArt(p) : p.shape === "mesas" ? mesa(-50, 90, 66, p.far) + mesa(62, 78, 40, p.near) : ellipse(-60, 14, 110, 62, p.far, softly(p.far)) + ellipse(60, 14, 90, 42, p.near, softly(p.near))) + landmarksOf(p, -260, 260) + (p.shape === "room" ? "" : box(-300, 0, 600, 300, p.ground, 0, softly(p.ground))), 3.5)}<g transform="translate(0,${info.friend ? 6 : 0}) scale(${info.friend ? .8 : 1})">${info.art()}${stuck}${info.front()}</g></svg>`;

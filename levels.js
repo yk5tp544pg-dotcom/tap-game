@@ -15,11 +15,12 @@
      music     nothing yet: an empty spot for this level's own song later. Nothing plays it so far
      outfits   the outfit each character wins here, by its name in wardrobe.js: { shaggy: "safari", curly: "tulips" }
                Anyone who isn't listed wins the next outfit in their own list
+     everyone  true dresses the whole cast in those outfits while they are in this level. It is only for show: nobody's own clothes change
      puzzles   five of them, in order. Each one has:
        snack   what they eat at the end:
                cookie  strawberry  cupcake  watermelon  donut  popsicle  apple
                pizza  icecream  grapes  pancakes  cheese  lollipop  hotdog
-               corn  taco  cake  orange  carrot  pretzel  goldcoins
+               corn  taco  cake  orange  carrot  pretzel  goldcoins  starcookie
        path    what is in the way, in order. Each has its name first, and then the silly
                objects that don't work: ["campfire", "sock", "banana"]
        places  only if this puzzle needs its own backgrounds, one for each thing in the way
@@ -218,14 +219,17 @@ const THEMES = [
       { snack: "cake",         path: [["monster", "plunger", "key", "carrot"], ["couch", "wheel", "cone"]] },
     ] },
 
-  /* 8. The Jump-and-Run Game: block walls, star power, a castle on fire, and a world of ice */
-  { name: "jumpgame", places: ["blockland"], music: "", outfits: { shaggy: "overalls" },
+  /* 8. The Jump-and-Run Kingdom: over the hills, through the mushroom forest, under the ground, up in the sky, and into the castle. Its backgrounds are in kingdom.js, and kingdomplay.js has the rest */
+  { name: "jumpgame", places: ["kingdomhills"], music: "", everyone: true,
+    outfits: { shaggy: "overalls", curly: "gardenqueen", sunglasses: "starracer", mustache: "pitcrew", catglasses: "toadstooldress", beard: "goodking", golfer: "champion", wavy: "inventor",
+               stubble: "dinosaur", redhead: "starempress", specs: "blockbuilder", goatee: "schemer", jolly: "overallstar", aussie: "kartpup", chihuahua: "pupqueen" },
+    cover: "kingdomhills", party: "throneroom", present: "starblock",
     puzzles: [
       { snack: "carrot",       path: [["fallenstar", "key", "sock"]] },
-      { snack: "corn",         path: [["gap", "flower", "plunger"], ["wall", "trumpet", "duck"]] },
-      { snack: "hotdog",       path: [["cave", "rope", "banana"], ["hoop", "teddy", "rock"]], places: ["castle", "castle"] },
-      { snack: "donut",        path: [["snowdrift", "duck", "clock"], ["yeti", "egg", "wheel"], ["mountain", "bucket", "teddy", "clock"]], places: ["snowwoods", "snowwoods", "snownight"] },
-      { snack: "cake",         path: [["snowman", "bone", "nest", "key"], ["ice", "pillow", "flower"]], places: ["snownight", "snownight"] },
+      { snack: "corn",         path: [["gap", "flower", "plunger"], ["wall", "trumpet", "duck"]], places: ["mushroompaths", "mushroomvillage"] },
+      { snack: "hotdog",       path: [["cave", "rope", "banana"], ["hoop", "teddy", "rock"]], places: ["crystalcave", "underworks"] },
+      { snack: "donut",        path: [["snowdrift", "duck", "clock"], ["yeti", "egg", "wheel"], ["mountain", "bucket", "teddy", "clock"]], places: ["cloudroad", "rainbowroad", "skypeak"] },
+      { snack: "starcookie",   path: [["snowman", "bone", "nest", "key"], ["ice", "pillow", "flower"]], places: ["castlegate", "throneroom"] },
     ] },
 
   /* 9. The Theme Park: popcorn, rides, a light parade, and balloons at the end */
@@ -239,7 +243,10 @@ const THEMES = [
     ] },
 
   /* 10. The Lost Temple: through the jungle, under the ground, and all the way down to the treasure. It has its own plan (above), its own backgrounds (ruins.js), and its own obstacles (temple.js) */
-  { name: "losttemple", plan: TEMPLE_PLAN, places: ["templegate"], music: "", outfits: { shaggy: "adventurer" }, cover: "templegate", party: "treasury", present: "treasure",
+  { name: "losttemple", plan: TEMPLE_PLAN, places: ["templegate"], music: "", everyone: true,
+    outfits: { shaggy: "adventurer", curly: "botanist", sunglasses: "silverscreen", mustache: "flyer", catglasses: "grandtour", beard: "trailguide", golfer: "photographer", wavy: "rivercaptain",
+               stubble: "wayfarer", redhead: "adventuress", specs: "professor", goatee: "showman", jolly: "quartermaster", aussie: "trackerpup", chihuahua: "skypup" },
+    cover: "templegate", party: "treasury", present: "treasure",
     puzzles: [
       { snack: "orange",       path: [["vine", "sock", "trumpet"]] },
       { snack: "grapes",       path: [["oldbridge", "spoon", "clock"], ["minecart", "pillow", "bottle"]], places: ["ravine", "oldmine"] },

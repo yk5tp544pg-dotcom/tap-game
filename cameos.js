@@ -83,7 +83,7 @@ const CAMEO_MOVES = {
   async sassyGlance(me) { me.face("content"); await me.go(.3, t => me.tip(-6 * smooth(t))); me.face("sideL"); await me.hold(.9); me.face("eyebrow"); await me.go(.3, t => me.tip(mix(-6, 7, smooth(t)))); await me.hold(.7); await me.go(.3, t => me.tip(7 * (1 - smooth(t)))); },
   async wave(me) { me.face("friendly"); await me.go(1.8, t => { const up = easeOff(t); me.tip(5 * up); me.show(mitt(me, "mitt", 410, mix(400, 262, up), 24 * wave(t, 4) * up, 1.15 * up)); }); me.show(""); },
   async bow(me) {
-    if (looks[me.who].glasses) return CAMEO_MOVES.fixSpecs(me);
+    if (lookNow(me.who).glasses) return CAMEO_MOVES.fixSpecs(me);
     me.face("kind"); await me.hold(.25); me.face("content");
     await me.go(1.7, t => { const down = easeOff(t); me.a.tilt = 7 * down; me.tip(13 * down); me.a.tall = 1 - .06 * down; me.show(mitt(me, "mitt", 206, 384, 25, 1.05 * down)); });
     me.show(""); me.face("friendly"); await me.hold(.5);
@@ -147,7 +147,7 @@ const cardFor = (who, node) => ({
     node.querySelector("svg > g")?.removeAttribute("transform");
     node.querySelector(".layer-glasses")?.removeAttribute("transform");
     node.querySelector(".rim")?.removeAttribute("transform");
-    node.querySelector(".layer-face").innerHTML = faceLayer(who, looks[who], greeted === who ? PERSONALITIES[who].rest.hello : "smirk");
+    node.querySelector(".layer-face").innerHTML = faceLayer(who, lookNow(who), greeted === who ? PERSONALITIES[who].rest.hello : "smirk");
   },
 });
 

@@ -25,6 +25,15 @@ function saveLook(who) {
   try { localStorage.setItem(LOOK_SAVE[who], JSON.stringify(looks[who])); } catch (e) { /* private browsing */ }
 }
 
+/* Some levels dress everybody up while they are there ("everyone: true" in levels.js).
+   It is only for show: nothing here is saved, and their own clothes are back on as soon as they leave. */
+let dressedFor = null;                                // the level's theme, or null
+function lookNow(who) {
+  const costume = dressedFor?.everyone && findItem(who, "outfit", dressedFor.outfits[who]);
+  if (!costume) return looks[who];
+  return { ...wholeLook(costume, who), ...("mustache" in looks[who] && { mustache: looks[who].mustache }) };
+}
+
 /* ---------- Drawing ---------- */
 
 function drawDoll(face) {

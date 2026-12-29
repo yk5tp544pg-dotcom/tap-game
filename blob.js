@@ -99,6 +99,10 @@ function shaggyHair(color) {
 
 /* ---------- Put the layers together ---------- */
 
+/* Some costumes trim the wheelchair to match: { behind, front }. The chair itself never changes. (troupe.js) */
+const CHAIR_TRIM = {};
+const chairTrim = (outfit, side) => CHAIR_TRIM[outfit.shape] ? onRoller(CHAIR_TRIM[outfit.shape][side]) : "";
+
 const findItem = (character, slot, name) => (WARDROBE[character][slot] || []).find(item => item.name === name);
 const drawItem = (item, skin) => item ? SHAPES[item.shape](item, skin) : "";
 
@@ -164,11 +168,11 @@ function blobArt(character, look, face = "smirk") {
   const FACE = "<!--face-->", faceArt = layer("face", FACE), clothes = onBody(layer("outfit", drawItem(outfit, c.skin))), hairArt = layer("hair", hair);
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
   const art = onBody(layer("shoes", !shoes ? (c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
-    `<g class="layer-body">${up(back)}${c.behind ? onChair(c.behind()) : ""}${c.head ? onBody(solid(TORSO, c.skin)) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>${c.rolls ? `<g class="underneath"></g>` : ""}` +
+    `<g class="layer-body">${up(back)}${c.behind ? onChair(chairTrim(outfit, "behind") + c.behind()) : ""}${c.head ? onBody(solid(TORSO, c.skin)) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>${c.rolls ? `<g class="underneath"></g>` : ""}` +
     (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(outfit.shape === "skeleton" ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
      c.hairBehindClothes ? up(hairArt + faceArt) + clothes : clothes + up(faceArt + hairArt)) +
     up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
-    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? onChair(layer("front", c.front())) : "") + (slippers ? onBody(layer("shoes", drawItem(shoes))) : "");
+    layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? onChair(layer("front", c.front() + chairTrim(outfit, "front"))) : "") + (slippers ? onBody(layer("shoes", drawItem(shoes))) : "");
   return `<g>${art.replace(FACE, () => faceLayer(character, look, face))}</g>`;
 }
 
@@ -177,8 +181,11 @@ function blobPicture(character, look, face, zoom = 1) {
   const w = 520 * zoom, h = 548 * zoom;
   return `<svg viewBox="${(MIDDLE - w / 2).toFixed(1)} ${(510 - h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" aria-hidden="true">${blobArt(character, look, face)}</svg>`;
 }
-const snugPicture = (character, look) => blobPicture(character, look, "smirk");
+/* A very tall hat needs a bigger frame around the picture */
+const frameFor = (character, look) => (SIZES[character].tall + CHARACTER_LAYERS[character].hatRoom(look)) / 104;
+const tallHat = (character, look) => !!findItem(character, "hat", look.hat)?.fitted;
+const snugPicture = (character, look) => blobPicture(character, look, "smirk", tallHat(character, look) ? Math.max(1, frameFor(character, look)) : 1);
 /* On their own, the small ones come closer, so their clothes are easy to see. A hat needs a little more room. */
-const closerPicture = (character, look) => blobPicture(character, look, "smirk", Math.min(1, (SIZES[character].tall + CHARACTER_LAYERS[character].hatRoom(look)) / 104));
-const dollZoom = character => Math.min(1, (SIZES[character].tall + 8) / 100);           // the same with or without a hat, so trying one on doesn't make the doll jump
+const closerPicture = (character, look) => blobPicture(character, look, "smirk", Math.min(tallHat(character, look) ? 2 : 1, frameFor(character, look)));
+const dollZoom = character => tallHat(character, looks[character]) ? Math.max(1, frameFor(character, looks[character]) * 1.05) : Math.min(1, (SIZES[character].tall + 8) / 100);      // the same with or without an ordinary hat, so trying one on doesn't make the doll jump
 const wearPicture = (character, item) => `<svg viewBox="${CLOSE_UP[item.shape]}" aria-hidden="true">${BEHIND_HAIR[item.shape] ? BEHIND_HAIR[item.shape](item) : ""}${drawItem(item, CHARACTER_LAYERS[character].skin)}</svg>`;

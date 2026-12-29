@@ -322,7 +322,38 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 @keyframes swaying { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
 .yawning { animation: yawning 1s ease-in-out infinite alternate; transform-origin: 8px -30px; }
 @keyframes yawning { to { transform: rotate(7deg); } }
+/* The Jump-and-Run Kingdom. Small, slow loops, so the puzzle stays the thing to look at */
+.bobber { animation: bobber 1.5s ease-in-out infinite alternate; }
+@keyframes bobber { to { transform: translateY(-7px); } }
+.swayer { animation: swayer 3.1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes swayer { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
+.glint { animation: glint 3.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes glint { 0%, 55%, 100% { opacity: 0; transform: scale(.3); } 78% { opacity: 1; transform: scale(1.1); } }
+.glide { animation: glide 6s ease-in-out infinite alternate; }
+@keyframes glide { from { transform: translateX(-13px); } to { transform: translateX(13px); } }
+.lift { animation: lift 4.4s ease-in-out infinite alternate; }
+@keyframes lift { from { transform: translateY(9px); } to { transform: translateY(-9px); } }
+.whirl { animation: tire 9s linear infinite; }
+.whirl.slow { animation-duration: 40s; }
+.springy { animation: springy 3.1s ease-in-out infinite; }
+@keyframes springy { 0%, 70%, 100% { transform: scaleY(1); } 78% { transform: scaleY(.6); } 86% { transform: scaleY(1.16); } 93% { transform: scaleY(.95); } }
+.flutter { animation: flutter .9s ease-in-out infinite alternate; }
+@keyframes flutter { from { transform: skewY(-7deg) scaleX(1); } to { transform: skewY(7deg) scaleX(.9); } }
+.flit { animation: flit 7s ease-in-out infinite alternate; }
+@keyframes flit { 0% { transform: translate(-22px, 6px); } 35% { transform: translate(6px, -14px); } 70% { transform: translate(24px, 8px); } 100% { transform: translate(40px, -10px); } }
+.wing { animation: wing .28s ease-in-out infinite alternate; }
+@keyframes wing { to { transform: scaleX(.45); } }
+.hopper { animation: hopper .62s ease-in-out infinite; }
+@keyframes hopper { 50% { transform: translateY(-9px); } }
+.stroll { animation: stroll 50s linear infinite; }
+@keyframes stroll { from { transform: translateX(-420px); } to { transform: translateX(1100px); } }
+.spinner { animation: spinner .5s linear infinite; }
+@keyframes spinner { 50% { transform: scaleX(.25); } }
+.pennant { animation: pennant 1.1s ease-in-out infinite alternate; transform-origin: 1175px 680px; }
+@keyframes pennant { from { transform: skewY(-3deg); } to { transform: skewY(4deg) scaleX(.93); } }
+.blinker { animation: blinker 4.6s linear infinite; }
+@keyframes blinker { 0%, 8%, 52%, 100% { opacity: 0; } 14%, 28%, 31%, 46% { opacity: 1; } 29.5% { opacity: 0; } }
 /* On the little cards the scenery holds still */
 .still * { animation: none !important; }
-.still .mote { display: none; }
+.still .mote, .still .glint, .still .blinker, .still .stroll { display: none; }
 @media (orientation: portrait) { .lastalone > :last-child:nth-child(3n+1) { grid-column: 2; } }
