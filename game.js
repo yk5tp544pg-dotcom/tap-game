@@ -304,14 +304,17 @@ async function rollOver(prop) {
 /* The friend comes out in front of whatever was covering them */
 function stepOut() { $("obstacle").append(...$("front").childNodes); }
 
+/* Everyone else who is here: the friend, and somebody who helped to save them (teamwork.js) */
+const pals = () => [friend, helper].filter(pal => pal.here);
+
 /* Saved! They jump for joy together */
 async function hooray() {
-  blob.mood("giggle");
-  friend.mood("giggle");
+  const all = [blob, ...pals()];
+  for (const who of all) who.mood("giggle");
   Sound.play("magic");
   burst((blob.x + friend.x) / 2, -90, 14, [CORAL, RED, "#f7a8a0"], { fast: 90, fall: -40, seconds: 1.3, size: 7, draw: heart });
-  await animate(1, t => { blob.y = friend.y = -26 * Math.abs(Math.sin(t * Math.PI * 3)); friend.tilt = blob.tilt = 0; blob.draw(); friend.draw(); });
-  blob.y = friend.y = 0;
+  await animate(1, t => { for (const who of all) { who.y = -26 * Math.abs(Math.sin(t * Math.PI * 3)); who.tilt = 0; who.draw(); } });
+  for (const who of all) who.y = 0;
 }
 
 const SOLVE = {
@@ -889,7 +892,10 @@ async function playPart(number) {
   busy = true;
   const parts = partsOf(LEVELS[levelNumber]), level = { ...parts[number], chest: parts[0].chest, more: number + 1 < parts.length ? number + 1 : 0 };
   const info = obstacleInfo(level.obstacle);
-  level.helper = level.canCall && !info.friend ? whoCanHelp(levelNumber) : null;       // helpers.js. Never when a friend is stuck
+  /* Somebody to call over (helpers.js). When a friend is stuck, only in the rescues in teamwork.js */
+  const stuck = info.friend ? friendFor(levelNumber) : null;
+  level.helper = (stuck ? TEAMWORK[level.obstacle] : level.canCall) ? whoCanHelp(levelNumber, stuck) : null;
+  level.goesWell = level.helper && willHelp(level.helper);
   const others = level.helper ? [...level.wrong, level.helper] : level.wrong;
   setScene(level.place, others.length + 1);
   partNow = level.obstacle;
@@ -898,7 +904,7 @@ async function playPart(number) {
   $("snack").innerHTML = `<g transform="translate(${SNACK_X},0)">${level.more ? signArt(level.snack) : level.chest ? closedChest() : snackArt(level.snack)}</g>`;
   if (parts.length > 1) $("steps").innerHTML = parts.map((_, i) => `<i class="${i < number ? "done" : i === number ? "now" : ""}"></i>`).join("") + picture(snackArt(level.snack), "-38 -73 76 76");
   if (info.friend) {
-    friend.who = friendFor(levelNumber);
+    friend.who = stuck;
     friend.here = friend.stuck = true;
     friend.start(OBSTACLE_X + info.friend[0], info.friend[1]);
     friend.mood("worried");
@@ -937,7 +943,7 @@ function setScene(place, choices = 3) {
   show("game");
   $("tray").innerHTML = $("after").innerHTML = $("steps").innerHTML = "";
   $("tray").classList.toggle("four", choices === 4);
-  friend.here = false;
+  friend.here = helper.here = false;
   for (const id of ["obstacle", "snack", "friend", "front", "helper", "effects"]) $(id).innerHTML = "";
   $("background").innerHTML = backgroundArt(place);
   $("background").removeAttribute("transform");
@@ -972,7 +978,7 @@ async function solved(level, prop) {
   $("tray").innerHTML = "";
   if (!level.more) markSolved(levelNumber);
   blob.mood("wow");
-  await (SOLVE[level.obstacle] || SOLVE.other)(prop);
+  await (helper.here && TEAMWORK[level.obstacle] || SOLVE[level.obstacle] || SOLVE.other)(prop);
   friend.stuck = false;
   blob.mood("happy");
   await wait(.2);
@@ -995,7 +1001,7 @@ async function tryAgain(level, button) {
 
 /* Roll through, eat the snack, and dance (treats.js) */
 async function celebrate(level) {
-  if (friend.here) { friend.mood("happy"); friend.hopTo(SNACK_X - 150); }          // the friend comes too
+  pals().reverse().forEach((pal, i) => { pal.mood("happy"); pal.hopTo(SNACK_X - 150 - 92 * i); });          // everyone comes too
   await blob.hopTo(SNACK_X - (level.chest ? 74 : 56));
   if (level.chest) await openChest(level.snack);          // temple.js
   await eatTreat(level.snack);
@@ -1089,6 +1095,7 @@ onTap($("home"), sayAndChange);
 /* Tap anyone in the puzzle to hear them, even a friend who is stuck */
 onTap($("blob"), () => { if (!justWon) sayAnything(character); });
 for (const id of ["friend", "obstacle", "front"]) onTap($(id), () => { if (friend.here) sayAnything(friend.who); });
+onTap($("helper"), () => { if (helper.here) sayAnything(helper.who); });
 
 /* ---------- Lets the game open without internet after the first visit ---------- */
 

@@ -3,11 +3,11 @@
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
 Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
 the one object that solves the problem. Solving puzzles opens more of them, and finishing
-a level wins a new outfit. There are 9 levels, and each character has 9 outfits to win.
+a level wins a new outfit. There are 10 levels, and each character has at least 9 outfits to win.
 
-The levels, in order: the island, the jungle cruise, the spooky night, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, and the theme park.
+The levels, in order: the island, the jungle cruise, the spooky night, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, the theme park, and The Lost Temple.
 
-Every level has the same five puzzles:
+Every level has the same five puzzles (The Lost Temple adds two more rescues):
 
 | Puzzle | What is in the way | Choices |
 | --- | --- | --- |
@@ -16,6 +16,8 @@ Every level has the same five puzzles:
 | 3 | Two things | 3 objects each |
 | 4 | Three things | 3 objects, then 3 objects and a character, then 4 objects |
 | 5 | One thing, then a friend to rescue | 4 objects, then 3 objects |
+
+In four of the rescues, a character can be called over too.
 
 Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 
@@ -51,6 +53,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `places.js` | The scenery behind the path: barns, tents, palm trees, planets, and more |
 | `ruins.js` | The Lost Temple's ten painted scenes, from the jungle outside down to the treasure room. **Colors for the whole temple are at the top** |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
+| `gags.js` | The silly surprises that belong to one object: the tissue mummy, the dancing chicken, the bucket hat, the duck parade, and about 50 in all. **Copy one to invent your own** |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |
 | `acting.js` | The moves themselves, and what decides who does which one, and when |
 | `stares.js` | The shared faces: raised eyebrow, side-eye, wink, and so on, for every character |
@@ -60,7 +63,8 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
 | `skits.js` | The little moments during the title song: the kiss, the flower, the cool guys, and so on, with the beat each one starts on |
 | `cameos.js` | The little surprises on the pick-a-character screen, who does which one, and how long the quiet lasts in between |
-| `helpers.js` | The fourth choice: **who helps and who doesn't**, what each character does, and where the choices go in the tray |
+| `helpers.js` | The fourth choice: **how often each character manages to help** (0 is never, 100 is always), what each character does, and where the choices go in the tray |
+| `teamwork.js` | The four rescues where somebody else can be called over too (mud, cage, couch, and vine), and how all three do it together |
 | `theme.js` | **Every main color**: the six brand colors, the four skin colors and who has which, everyone's height and width, the paint box, and the sky, hills, and ground of each place |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
