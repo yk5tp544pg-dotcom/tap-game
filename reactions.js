@@ -43,11 +43,11 @@ const REACTIONS = [
       blob.mood("still");
       Sound.play("phone");
       await chat(.8, "listen");                          // listening...
-      Sound.talk(character, `${character}-huh`);
+      voice(character, "oops", { like: "huh" });
       await chat(.9, "chewing");                         // ...talking...
       Sound.play("phone");
       await chat(.8, "listen");
-      Sound.talk(character, `${character}-heck`);
+      voice(character, "oops", { like: "heck" });
       await chat(.9, "puzzled");                       // ...what the heck?!
       blob.tilt = 0;
       blob.draw();
@@ -64,7 +64,7 @@ const REACTIONS = [
       await wait(.55);
       await turnToYou(blob, .8);                         // ...then at you
       await wait(.45);
-      await Promise.all([wait(Math.max(1.1, sayReally(character))), animate(.5, t => { blob.wide = blob.tall = 1 + .08 * smooth(t); blob.draw(); })]);
+      await Promise.all([wait(Math.max(1.1, voice(character, "oops", { like: "huh" })?.seconds || 0)), animate(.5, t => { blob.wide = blob.tall = 1 + .08 * smooth(t); blob.draw(); })]);
       blob.wide = blob.tall = 1;
       blob.draw();
       blob.face("friendly");                             // just kidding
@@ -82,7 +82,7 @@ const REACTIONS = [
       blob.look(1);                                      // they look at each other...
       friend.look(-1);
       await wait(.9);
-      Sound.talk(friend.who, `${friend.who}-huh`, .9);
+      voice(friend.who, "oops", { like: "huh" });
       await wait(.5);
       await Promise.all([turnToYou(blob, .7), turnToYou(friend, .7)]);      // ...and then at you
       await wait(1);

@@ -5,7 +5,7 @@
    ============================================================ */
 
 const Sound = (() => {
-  let audio = null, volume = null, hiss = null;
+  let audio = null, volume = null, music = null, hiss = null, inSong = false;
 
   /* iPhones stay silent until a finger tap turns sound on. */
   async function unlock() {
@@ -22,6 +22,8 @@ const Sound = (() => {
     volume.gain.value = .35;                         // overall loudness, 0 to 1
     const limiter = audio.createDynamicsCompressor();  // keeps anything from being too loud
     volume.connect(limiter);
+    music = audio.createGain();                      // the songs go through here, so they can get quieter while somebody talks
+    music.connect(volume);
     limiter.connect(audio.destination);
     hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
     const data = hiss.getChannelData(0);
@@ -55,7 +57,7 @@ const Sound = (() => {
     g.gain.exponentialRampToValueAtTime(loud, start + .015);
     g.gain.exponentialRampToValueAtTime(.0001, start + length);
     node.connect(g);
-    g.connect(theme && themeOn ? theme : volume);
+    g.connect(theme && themeOn ? theme : inSong ? music : volume);
   }
 
   /* One note that can slide from one pitch to another */
@@ -80,11 +82,13 @@ const Sound = (() => {
 
   /* A tune: notes one after another (0 is a rest), with a drum-like bass under them */
   function song(tune, step, { type = "triangle", loud = .4, bass, every, clap = false }) {
+    inSong = true;
     tune.forEach((f, i) => {
       if (f) note(f, f, i * step, step * 1.2, type, loud);
       if (i % every === 0) { const low = bass[i / every % bass.length]; note(low, low * .62, i * step, .14, "sine", .7); }
       if (clap && i % 4 === 2) puff(2000, i * step, .06, .5);
     });
+    inSong = false;
   }
 
   /* ---------- Recorded voices ----------
@@ -98,18 +102,23 @@ const Sound = (() => {
   }
   const voicesReady = () => Promise.all(Object.values(clips).map(clip => clip.ready));
 
-  /* Say something. A character who is already talking stops first. Returns how long it takes. */
+  /* Say something. Only one voice at a time, so anyone who is already talking stops first.
+     Returns how long it takes, or 0 if there is nothing to hear. */
   function talk(who, name, speed = 1, delay = 0) {
     const sound = clips[name] && clips[name].sound;
-    if (!sound || audio.state !== "running") return .8;
-    if (speaking[who]) speaking[who].stop();
+    if (!sound || audio.state !== "running") return 0;
+    for (const one in speaking) { speaking[one].stop(); delete speaking[one]; }
     const player = speaking[who] = audio.createBufferSource(), loud = audio.createGain();
     player.buffer = sound;
     player.playbackRate.value = speed;
     loud.gain.value = 1.3;
     player.connect(loud);
     loud.connect(volume);
-    player.start(audio.currentTime + delay);
+    const start = audio.currentTime + delay, end = start + sound.duration / speed;
+    player.start(start);
+    music.gain.cancelScheduledValues(audio.currentTime);
+    music.gain.setTargetAtTime(.45, start, .04);                     // the music steps back...
+    music.gain.setTargetAtTime(1, end, .15);                         // ...and comes back
     return sound.duration / speed;
   }
 
@@ -158,7 +167,7 @@ const Sound = (() => {
     stopTheme();
     if (!audio || audio.state !== "running") return;
     theme = audio.createGain();
-    theme.connect(volume);
+    theme.connect(music);
     const begin = audio.currentTime + .03;
     let bar = 0;
     (function more() {                                 // write the music a little ahead of time

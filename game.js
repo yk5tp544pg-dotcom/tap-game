@@ -40,7 +40,7 @@ function show(screen) {
   clearTimeout(timer);                     // and any dress-up face
   if (screen !== "start") endShow();       // and the theme song (title.js)
   for (const id of ["start", "pick", "dress", "levels", "puzzles", "game"]) $(id).hidden = id !== screen;
-  if (screen !== "game") dressedFor = null;                    // back in their own clothes
+  if (screen !== "game") { dressedFor = null; endRound(); }    // back in their own clothes, and as noisy as they like (voices.js)
 }
 
 /* ---------- Pick your character ---------- */
@@ -463,6 +463,7 @@ const SOLVE = {
     await wait(.3);
     const foot = OBSTACLE_X - 74, top = OBSTACLE_X - 22;
     await blob.hopTo(foot);
+    effort(blob);
     for (let step = 0; step < 4; step++) {             // up, up, up, up
       Sound.play("bop");
       await animate(.3, t => { const s = (step + smooth(t)) / 4; blob.x = mix(foot, top, s); blob.y = -68 * s; blob.tilt = (step % 2 ? 7 : -7) * arc(t); blob.draw(); });
@@ -530,6 +531,7 @@ const SOLVE = {
   async rock(prop) {
     await prop.move({ x: OBSTACLE_X - 96, y: -36, size: .9 }, .7, 60);
     Sound.play("rumble");
+    effort(blob);
     await animate(.9, t => {                           // push... push...
       prop.x = OBSTACLE_X - 96 + 14 * smooth(t); prop.y = -36 - Math.abs(Math.sin(t * 40)) * 2; prop.draw();
       part$("boulder").setAttribute("transform", `translate(${8 * smooth(t) + Math.sin(t * 60)},0) rotate(${4 * t} 40 0)`);
@@ -713,6 +715,7 @@ const SOLVE = {
     await animate(.45, t => drawRope(420 * (1 - smooth(t)) + .01));                   // and down comes the loop
     drawRope();
     Sound.play("pop");
+    effort(blob);
     for (let i = 0; i < 3; i++) {                      // heave... ho!
       Sound.play("creak");
       await animate(.5, t => { blob.y = -16 * arc(t); friend.y = 26 - i * 6 - 6 * smooth(t) - 5 * arc(t); friend.tilt = Math.sin(t * 30) * 4 * (1 - t); blob.draw(); friend.draw(); drawRope(); });
@@ -885,7 +888,7 @@ const SILLY = {
 
 let levelNumber = 0, partNow = "", misses = 0, busy = true;
 
-const playLevel = number => { levelNumber = number; return playPart(0); };
+const playLevel = number => { levelNumber = number; startRound(); return playPart(0); };        // voices.js
 
 /* Every level's first puzzle has one part. Longer ones have signs pointing on to the treat. */
 async function playPart(number) {
@@ -919,9 +922,9 @@ async function playPart(number) {
   blob.start();
   comeThrough();                                      // out of the dark, if they came in by a door
   await blob.hopTo(OBSTACLE_X - info.half - (blob.rolls ? 57 : 50));          // the wheelchair needs a little more room
-  const reaction = sayFirstLook(character);       // voices.js
-  if (info.friend) speak(friend.who, "uhoh", reaction + .15);             // "over here!"
-  await Promise.all([wait(reaction), perform(blob, wonder)]);             // what's this? (acting.js)
+  const said = voice(character, "look");          // voices.js
+  if (info.friend && !said) voice(friend.who, "help", { delay: .4 });     // "over here!"
+  await Promise.all([wait(said?.seconds || 0), perform(blob, wonder, { said: said?.word })]);      // what's this? (acting.js)
 
   /* They stay where they are until the puzzle is solved */
   for (const name of arrange(level.answer, others)) {
@@ -975,7 +978,7 @@ async function choose(level, name, button) {
   const reaction = pickReaction(name);                // reactions.js
   await reaction.play(prop);
   if (reaction.after !== "nothing") blob.mood("giggle");
-  if (reaction.after === "both") speak(character, deal("oops", OOPS));
+  if (reaction.after === "both") { const said = voice(character, "oops"); if (said) { blob.face(WORD_FACES[said.word].face); await wait(said.seconds * .7); } }
   if (prop.el.isConnected) prop.vanish();
   return tryAgain(level, button);
 }
@@ -989,6 +992,7 @@ async function solved(level, prop) {
   friend.stuck = false;
   blob.mood("happy");
   await wait(.2);
+  if (level.door) sayHooray();                        // that was the whole round. The other rounds end with a dance
   await celebrateRight();
   if (level.obstacle === "campfire") await blob.hopTo(OBSTACLE_X + 74, true);   // hops over the logs
   if (level.door) return throughDoor(level.door);     // straight on to the next round (pirateplay.js)
@@ -1016,6 +1020,7 @@ async function celebrate(level) {
   await eatTreat(level.snack);
   if (friend.here) await shareTreat(level.snack);
   if (ENDINGS[level.place]?.treat) await ENDINGS[level.place].treat();
+  sayHooray();
   await dance();
   blob.mood("happy");
 
