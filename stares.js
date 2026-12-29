@@ -53,7 +53,7 @@ const EXPRESSIONS = {
 
 /* left, right = the middle and size of each eye.  mouthAt = the middle and width of the mouth.  iris = the color of the eyes.
    lids = the eyelid colors.  under, over = drawn below and on top, such as a nose or a mustache. */
-function expressionsFor({ left, right, mouthAt: [mx, my, mw], under = () => "", over = () => "", lids, iris, browColor = INK, fit = art => art }) {
+function expressionsFor({ left, right, mouthAt: [mx, my, mw], under = () => "", over = () => "", lids, iris, browColor = INK, browSize = .3, fit = art => art }) {
   const thick = left[2] * .34;
   const eye = ([x, y, r], [across, up], closed, lid) => {
     if (closed >= 1) return pen(`M${x - r},${y} Q${x},${y + r * .9} ${x + r},${y}`, INK, r * .3);
@@ -61,7 +61,7 @@ function expressionsFor({ left, right, mouthAt: [mx, my, mw], under = () => "", 
     return dot(x, y, r, "#fffaf0", r * .26) + (iris ? dot(px, py, r * .54, iris) : "") + dot(px, py, r * (iris ? .34 : .42), INK) +
       (closed > .05 ? `<path d="M${x - half},${y + edge} A${r},${r} 0 ${closed > .5 ? 1 : 0} 1 ${x + half},${y + edge}Z" fill="${lid}" stroke="${INK}" stroke-width="${r * .28}" stroke-linejoin="round"/>` : "");
   };
-  const brow = ([x, y, r], up, inner, outer) => tube(`M${x - r * .8},${y - r * (1.5 + up * .6 + inner)} Q${x},${y - r * (1.62 + up * .9)} ${x + r * .85},${y - r * (1.5 + up * .6 + outer)}`, browColor, r * .3, browColor === INK ? 0 : r * .4);
+  const brow = ([x, y, r], up, inner, outer) => tube(`M${x - r * .8},${y - r * (1.5 + up * .6 + inner)} Q${x},${y - r * (1.62 + up * .9)} ${x + r * .85},${y - r * (1.5 + up * .6 + outer)}`, browColor, r * browSize, browColor === INK ? 0 : r * .4);
   const mouths = {
     flat:  () => pen(`M${mx - mw * .62},${my + mw * .08} Q${mx},${my} ${mx + mw * .62},${my - mw * .08}`, INK, thick),
     small: () => pen(`M${mx - mw * .3},${my + mw * .05} Q${mx},${my - mw * .05} ${mx + mw * .3},${my + mw * .05}`, INK, thick),
@@ -80,9 +80,9 @@ function expressionsFor({ left, right, mouthAt: [mx, my, mw], under = () => "", 
 }
 
 Object.assign(FACES,            expressionsFor({ left: [163, 196, 36], right: [273, 194, 37], mouthAt: [219, 264, 46], iris: "#0a86bd" }));
-Object.assign(MUSTACHE_FACES,   expressionsFor({ left: [176, 206, 31], right: [277, 204, 37], mouthAt: [224, 326, 44], under: nose }));
-Object.assign(SUNGLASSES_FACES, expressionsFor({ left: [511, 154, 23], right: [580, 152, 26], mouthAt: [545, 208, 34], iris: "#0c5a60", over: () => lashes }));
-Object.assign(CURLY_FACES,      expressionsFor({ left: [158, 170, 20], right: [217, 172, 24], mouthAt: [184, 226, 32], iris: "#0b7b80", over: () => curlyLashes }));
+Object.assign(MUSTACHE_FACES,   expressionsFor({ left: [794, 344, 36], right: [903, 338, 43], mouthAt: [868, 443, 50], browSize: .8, under: nose }));
+Object.assign(SUNGLASSES_FACES, expressionsFor({ left: [289, 370, 35], right: [397, 367, 40], mouthAt: [347, 447, 48], iris: "#0c7276", over: () => lashes }));
+Object.assign(CURLY_FACES,      expressionsFor({ left: [1381, 375, 28], right: [1479, 370, 31], mouthAt: [1441, 443, 44], iris: "#3f8f1c", over: () => curlyLashes }));
 Object.assign(ROLL_FACES,       expressionsFor({ left: [460, 535, 66], right: [692, 535, 86], mouthAt: [622, 802, 90], iris: "#14525a", over: stacheAnd }));
 Object.assign(NANA_FACES,       expressionsFor({ left: [490, 605, 70], right: [738, 606, 84], mouthAt: [630, 815, 100], iris: TEAL_EYE, under: nanaHead }));
 Object.assign(PUP_FACES,        expressionsFor({ left: [262, 510, 48], right: [558, 555, 84], mouthAt: [366, 742, 80], iris: "#55301f", under: pupHead, over: () => pupNose }));
@@ -95,5 +95,5 @@ for (const { faces, faceKit } of Object.values(CHARACTER_LAYERS)) if (faceKit) {
 }
 
 /* Dark glasses hide the eyes, so they slide down a little for these faces. These ones never need to. */
-const SEE_THROUGH = new Set(["clearframes", "readers", "leopardframes", "goldhoops", "topsunnies", "sunglasses"]);
+const SEE_THROUGH = new Set(["clearframes", "amberframes", "readers", "leopardframes", "goldhoops", "topsunnies", "sunglasses"]);
 const hidesEyes = (who, look) => { const item = findItem(who, "glasses", look.glasses); return !!item && !item.clear && !SEE_THROUGH.has(item.shape); };

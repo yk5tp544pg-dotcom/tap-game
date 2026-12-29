@@ -29,7 +29,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `style.css` | Sizes, colors, and layout of the screens |
 | `blob-*.png` | The original character pictures that the drawings are based on |
 | `blob.js` | Draws the shaggy blob in layers, with his faces |
-| `mustache.js` | Draws the mustache blob, his faces, and his clothes |
+| `mustache.js` | Draws the mustache blob, his faces, and his clothes. He starts with stubble, and the mustache is in his dressing room |
 | `costumes.js` | Draws the shaggy blob's costumes: the explorer, the pirate, the alien, the striped suit, and the sorcerer's robe |
 | `sunglasses.js` | Draws the sunglasses blob, her faces, and her clothes |
 | `curly.js` | Draws the curly blob, her faces, and her clothes |

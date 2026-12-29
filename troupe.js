@@ -17,9 +17,9 @@
    head   where a hat sits: the middle, the height, half the width, and its tilt */
 const FITS = {
   shaggy:     { body: [224, 320, 205, 444], head: [224, 118, 150, 0],  cloth: (c, i) => solid(ROUND_NECK, c, { inside: i }) },
-  curly:      { body: [224, 320, 205, 444], head: [214, 82, 136, -3],  cloth: (c, i) => solid(ROUND_NECK, c, { inside: i }) },
+  curly:      { body: [224, 320, 205, 444], head: [214, 90, 136, -3],  cloth: (c, i) => solid(ROUND_NECK, c, { inside: i }) },
   sunglasses: { body: [223, 318, 205, 442], head: [222, 78, 126, 3],   cloth: (c, i) => solid(HER_TOP, c, { inside: i }) },
-  mustache:   { body: [224, 320, 208, 445], head: [240, 74, 134, 3],   cloth: (c, i) => solid(DAD_ROUND, c, { inside: i }) },
+  mustache:   { body: [224, 320, 208, 445], head: [240, 94, 134, 3],   cloth: (c, i) => solid(DAD_ROUND, c, { inside: i }) },
   catglasses: { body: [223, 288, 186, 443], head: [230, 82, 148, 4],   cloth: (c, i) => onNana(bigShape(NANA_TOP, c, unfit(i, NANA_X, NANA_Y, NANA_SIZE), 32)) },
   goatee:     { body: [198, 262, 166, 396], head: [212, 62, 128, 5],   cloth: (c, i) => onRoller(bigShape(ROLL_ROUND, c, unfit(i, ROLL_X, ROLL_Y, ROLL_SIZE))) },
   beard:      { body: [224, 296, 198, 441], head: [214, 76, 122, 3] },

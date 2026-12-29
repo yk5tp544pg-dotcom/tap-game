@@ -21,6 +21,16 @@ for (const who in WARDROBE) {
   } catch (e) { /* nothing saved yet */ }
 }
 
+/* He used to have his mustache on from the start, so it was saved without anybody picking it.
+   It comes off once, and only that. After this, it stays however it is left. */
+try {
+  if (!localStorage.getItem("snack-blob-stubble")) {
+    looks.mustache.mustache = FIRST_LOOK.mustache.mustache;
+    if (localStorage.getItem(LOOK_SAVE.mustache)) localStorage.setItem(LOOK_SAVE.mustache, JSON.stringify(looks.mustache));
+    localStorage.setItem("snack-blob-stubble", "1");
+  }
+} catch (e) { /* private browsing */ }
+
 function saveLook(who) {
   try { localStorage.setItem(LOOK_SAVE[who], JSON.stringify(looks[who])); } catch (e) { /* private browsing */ }
 }
