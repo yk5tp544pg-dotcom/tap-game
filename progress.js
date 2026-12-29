@@ -12,9 +12,6 @@
 const START_OUTFIT = { shaggy: "tunic", mustache: "flowers", sunglasses: "sunset", curly: "folk", chihuahua: "collar", goatee: "stripes", catglasses: "zip",
                        beard: "canvas", golfer: "dots", wavy: "brown", stubble: "flannel", redhead: "sundress", jolly: "stripes", specs: "palms", aussie: "collar" };
 
-/* When an outfit is changed for a new one, anyone who had won the old one gets the new one too */
-const REPLACED = { shaggy: [["outfit:racer", "outfit:sorcerer"]] };
-
 /* ---------- Remember it all on this device ----------
    solved  how many puzzles have been solved, in order
    stars   the puzzles solved in each level since its last present

@@ -12,14 +12,40 @@
 const LOOK_SAVE = { shaggy: "snack-blob-dressup", mustache: "snack-blob-dressup-mustache", sunglasses: "snack-blob-dressup-sunglasses", curly: "snack-blob-dressup-curly", chihuahua: "snack-blob-dressup-chihuahua",
                     goatee: "snack-blob-dressup-goatee", catglasses: "snack-blob-dressup-catglasses",
                     beard: "snack-blob-dressup-beard", golfer: "snack-blob-dressup-golfer", wavy: "snack-blob-dressup-wavy", stubble: "snack-blob-dressup-stubble", redhead: "snack-blob-dressup-redhead", jolly: "snack-blob-dressup-jolly", specs: "snack-blob-dressup-specs", aussie: "snack-blob-dressup-aussie" };
+/* When an outfit is changed for a new one, anyone who had won the old one gets the new one too (progress.js),
+   and anyone who was wearing the old one is wearing the new one */
+const REPLACED = {
+  shaggy: [["outfit:racer", "outfit:sorcerer"]],
+  curly: [["outfit:gardenqueen", "outfit:petalgown"], ["hat:petalcrown", "hat:flowercrown"]], sunglasses: [["outfit:starracer", "outfit:pinkgown"], ["hat:racegoggles", "hat:jewelcrown"]],
+  mustache: [["outfit:pitcrew", "outfit:greenoveralls"], ["hat:railcap", "hat:greencap"]], catglasses: [["outfit:toadstooldress", "outfit:swampdress"], ["hat:toadstool", "hat:swampcap"]],
+  beard: [["outfit:goodking", "outfit:bluevest"], ["hat:bigcrown", "hat:bluemushroom"]], golfer: [["outfit:champion", "outfit:gorilla"], ["hat:racehelmet", "hat:gorillahood"]],
+  wavy: [["outfit:inventor", "outfit:turtle"], ["hat:brassgoggles", "hat:turtlehood"]], stubble: [["outfit:dinosaur", "outfit:raccoon"], ["hat:dinohood", "hat:raccoonhat"]],
+  redhead: [["outfit:starempress", "outfit:stargown"], ["hat:startiara", "hat:starcrown"]], specs: [["outfit:blockbuilder", "outfit:shellinventor"], ["hat:hardhat", "hat:tealgoggles"]],
+  goatee: [["outfit:schemer", "outfit:karter"], ["hat:schemerhat", "hat:kartcap"]], jolly: [["outfit:overallstar", "outfit:redvest"], ["hat:spinnercap", "hat:redmushroom"]],
+  aussie: [["outfit:kartpup", "outfit:mushroomdress"], ["hat:pupgoggles", "hat:pinkmushroom"]], chihuahua: [["outfit:pupqueen", "outfit:pupdino"], ["hat:pupcrown", "hat:dinohat"]],
+};
+const newName = (who, slot, name) => findItem(who, slot, name) ? name : REPLACED[who]?.find(([had]) => had === `${slot}:${name}`)?.[1].split(":")[1] ?? name;
+
 const looks = {};
 for (const who in WARDROBE) {
   looks[who] = { ...FIRST_LOOK[who] };
   try {
     const saved = JSON.parse(localStorage.getItem(LOOK_SAVE[who])) || {};
+    if (newName(who, "outfit", saved.outfit) !== saved.outfit) for (const slot of ["shoes", "glasses"]) if (slot in WARDROBE[who] && saved[slot] !== undefined) saved[slot] = findItem(who, "outfit", newName(who, "outfit", saved.outfit))[slot] || null;
+    for (const slot in saved) if (WARDROBE[who][slot]) saved[slot] = newName(who, slot, saved[slot]);
     for (const slot in WARDROBE[who]) if ((saved[slot] === null && slot !== "outfit") || findItem(who, slot, saved[slot])) looks[who][slot] = saved[slot];
   } catch (e) { /* nothing saved yet */ }
 }
+
+/* He used to have his mustache on from the start, so it was saved without anybody picking it.
+   It comes off once, and only that. After this, it stays however it is left. */
+try {
+  if (!localStorage.getItem("snack-blob-stubble")) {
+    looks.mustache.mustache = FIRST_LOOK.mustache.mustache;
+    if (localStorage.getItem(LOOK_SAVE.mustache)) localStorage.setItem(LOOK_SAVE.mustache, JSON.stringify(looks.mustache));
+    localStorage.setItem("snack-blob-stubble", "1");
+  }
+} catch (e) { /* private browsing */ }
 
 function saveLook(who) {
   try { localStorage.setItem(LOOK_SAVE[who], JSON.stringify(looks[who])); } catch (e) { /* private browsing */ }

@@ -61,7 +61,7 @@ const skinOf = who => SKINS[SKIN_OF[who]];
    blob.js turns these into a separate size for the head and the body, and faces are never stretched.
    How big a picture is on each screen is a different thing. That is in style.css. */
 const SIZES = {
-  curly:      { tall: 98,   wide: 93,  head: .66 },
+  curly:      { tall: 98,   wide: 93,  head: .57 },
   beard:      { tall: 104,  wide: 100, head: .62 },
   golfer:     { tall: 110,  wide: 103, head: .63 },     // the tallest
   catglasses: { tall: 94,   wide: 102, head: .62 },
@@ -71,8 +71,8 @@ const SIZES = {
   redhead:    { tall: 96,   wide: 115, head: .66 },
   goatee:     { tall: 99.2, wide: 111, head: .6 },      // sitting down. Both numbers include the wheelchair, so change them together
   jolly:      { tall: 104,  wide: 108, head: .59 },
-  sunglasses: { tall: 100,  wide: 95,  head: .65 },
-  mustache:   { tall: 104,  wide: 104, head: .67 },
+  sunglasses: { tall: 100,  wide: 95,  head: .6 },
+  mustache:   { tall: 104,  wide: 104, head: .61 },
   shaggy:     { tall: 82,   wide: 86,  head: .68 },     // the kid: a bigger head and a shorter body
   chihuahua:  { tall: 82,   head: .59 },                // both dogs are exactly as tall as the kid, ears and all
   aussie:     { tall: 82,   head: .58 },

@@ -85,6 +85,23 @@ const FACES = {
      <g class="munchB"><path d="M190,262 C200,250 238,250 250,262 C242,280 200,280 190,262Z" fill="${INK}" stroke="${INK}" stroke-width="6"/><path d="M205,259 h12 v8 q-6,5 -12,0Z M222,259 h12 v8 q-6,5 -12,0Z" fill="#fffdf6"/>${pen("M134,244 C128,254 130,264 138,268 M306,240 C312,250 310,260 302,264", INK, 5.5)}</g>`,
 };
 
+/* Three faces with the eyes closed, for a head with this kind of eyes and mouth.
+   l, r = the middle and half the width of each eye.  mouth = the middle and half the width.  tilt = how much higher the right end of the smile is */
+function closedFaces({ l, r, mouth: [mx, my, mw], tilt, brows, under = () => "", over = "", teeth, line = 11 }) {
+  const arc = ([x, y, half], up) => `M${x - half},${y + up * half * .32} C${x - half * .7},${y - up * half * .62} ${x + half * .7},${y - up * half * .62} ${x + half},${y + up * half * .32}`;
+  const closed = up => pen(arc(l, up) + " " + arc(r, up), INK, line) + over;
+  const top = `M${mx - mw},${my} C${mx - mw * .4},${my + mw * .16} ${mx + mw * .4},${my + mw * .02 - tilt * .4} ${mx + mw},${my - tilt}`;
+  return {
+    happy: c => closed(1) + brows(5) + under(c) +
+      solid(`${top} C${mx + mw * .96},${my + mw * .5} ${mx + mw * .5},${my + mw * .92} ${mx},${my + mw * .92} C${mx - mw * .56},${my + mw * .92} ${mx - mw * .92},${my + mw * .5} ${mx - mw},${my}Z`, INK, { edge: line, inside:
+        `<ellipse cx="${mx + mw * .06}" cy="${my + mw * .86}" rx="${mw * .5}" ry="${mw * .36}" fill="#d2553c"/>` + pen(top, teeth, mw * .52) + pen(top, INK, 2) }) + dot(mx - mw, my, line / 2, INK) + dot(mx + mw, my - tilt, line / 2, INK),
+    sleepy: c => closed(-1) + brows(-2) + under(c) + `<ellipse cx="${mx}" cy="${my + mw * .3}" rx="${mw * .22}" ry="${mw * .24}" fill="${INK}"/>`,
+    chewing: c => closed(1) + brows(3) + under(c) +
+      `<g class="munchA">${pen(`M${mx - mw * .6},${my + mw * .3} q${mw * .3},${mw * .24} ${mw * .6},0 t${mw * .6},${-mw * .06}`, INK, line)}</g>
+       <g class="munchB">${solid(`M${mx - mw * .52},${my + mw * .3} C${mx - mw * .2},${my + mw * .06} ${mx + mw * .3},${my + mw * .06} ${mx + mw * .54},${my + mw * .22} C${mx + mw * .4},${my + mw * .72} ${mx - mw * .4},${my + mw * .74} ${mx - mw * .52},${my + mw * .3}Z`, INK, { edge: line * .8, inside: paint(`M${mx - mw},${my - mw * .2} H${mx + mw} V${my + mw * .34} H${mx - mw}Z`, teeth) })}</g>`,
+  };
+}
+
 /* ---------- Layer: hair (this one is the shaggy mop) ---------- */
 
 function shaggyHair(color) {
@@ -103,6 +120,10 @@ function shaggyHair(color) {
 const CHAIR_TRIM = {};
 /* A costume can bring its own shoes, for somebody without a shoe drawer */
 const COSTUME_FEET = {};
+/* What a costume has on its back, like a tail or a shell. It is drawn first, so everything else is in front of it. (troupe.js) */
+const BEHIND_BODY = {};
+/* And what goes in front of somebody's long hair, like puffed sleeves */
+const FRONT_OF_HAIR = {};
 const chairTrim = (outfit, side) => CHAIR_TRIM[outfit.shape] ? onRoller(CHAIR_TRIM[outfit.shape][side]) : "";
 
 const findItem = (character, slot, name) => (WARDROBE[character][slot] || []).find(item => item.name === name);
@@ -123,15 +144,15 @@ const GROUND = 505, MIDDLE = 224;
 const DRAWN_GROUND = 481, BARE_GROUND = 476;                // where the feet end in the drawings, with shoes on and without
 function buildOf(who, look = {}) {
   const c = CHARACTER_LAYERS[who], { tall, wide, head } = SIZES[who], [top, chin, left, right] = c.drawn;
-  const ground = c.ground || (c.feet ? DRAWN_GROUND : look.shoes ? GROUND : BARE_GROUND), height = tall / 100 * STANDARD_TALL;
+  const ground = c.ground || (c.feet || (c.bareFeet && !look.shoes) ? DRAWN_GROUND : look.shoes ? GROUND : BARE_GROUND), height = tall / 100 * STANDARD_TALL;
   const place = (x, y, across, up, toY) => art => `<g transform="translate(${(MIDDLE - x * across).toFixed(2)},${(toY - y * up).toFixed(2)}) scale(${across.toFixed(4)},${up.toFixed(4)})">${evenLines(art, Math.sqrt(across * up))}</g>`;
   if (!wide) {                                              // a dog: all of it, evenly
     const size = height / (ground - top), all = place(MIDDLE, ground, size, size, GROUND);
-    return { head: size, onHead: all, onBody: all };
+    return { head: size, stretch: [size, size], onHead: all, onBody: all };
   }
   const size = height * head / (chin - top), up = height * (1 - head) / (ground - chin), across = wide / 100 * STANDARD_WIDE / (right - left), x = (left + right) / 2;
   const neck = GROUND - height * (1 - head), headAt = place(x, chin, size, size, neck);
-  return { head: size, neck, onHead: art => `<g class="tip">${headAt(art)}</g>`, onBody: place(x, ground, across, up, GROUND), onChair: place(x, ground, (across + up) / 2, up, GROUND) };
+  return { head: size, neck, stretch: [across, up], onHead: art => `<g class="tip">${headAt(art)}</g>`, onBody: place(x, ground, across, up, GROUND), onChair: place(x, ground, (across + up) / 2, up, GROUND) };
 }
 /* Tilts just the head, with the hair, hat, and glasses, from the neck. The dogs tilt all over instead. */
 function tipHead(el, who, degrees) {
@@ -142,22 +163,26 @@ function tipHead(el, who, degrees) {
 const inkLine = new RegExp(`stroke="${INK}" stroke-width="([\\d.]+)"`, "g");
 const evenLines = (art, size) => art.replace(inkLine, (_, width) => `stroke="${INK}" stroke-width="${+(width / size).toFixed(2)}"`);
 
-/* Long hair hangs behind the clothes but in front of the cheeks, so its top part is drawn again over the head */
 const HEAD_LIFT = 14;
-function hairAbove(y, art) {
-  const id = "clip" + ++clipCount;
-  return `<clipPath id="${id}"><path d="M-200,-200 H700 V${y} H-200Z"/></clipPath><g clip-path="url(#${id})">${art}</g>`;
-}
+const BIG_COLLARS = new Set(["shearling", "swirlhoodie", "pinkgown", "petalgown"]);
+const OVER_HAIR = new Set(["pinkgown", "petalgown"]);          // big puffed sleeves go in front of long hair
 
 /* look = { outfit, hat, shoes, ... }, each the name of an item or null for none */
 function blobArt(character, look, face = "smirk") {
   const c = CHARACTER_LAYERS[character], item = slot => findItem(character, slot, look[slot]);
   const outfit = item("outfit") || PLAIN_OUTFIT[character], hat = item("hat"), shoes = item("shoes");
-  let hair = c.hair(c.hairColor, hat, item("hair"));
-  if (hat && TUCKS_HAIR[hat.shape]) {
+  const tuck = hair => {
+    if (!hat || !TUCKS_HAIR[hat.shape]) return hair;
     const id = "clip" + ++clipCount;
-    hair = `<clipPath id="${id}"><path d="${TUCKS_HAIR[hat.shape]}"/></clipPath><g clip-path="url(#${id})">${hair}</g>`;
-  }
+    return `<clipPath id="${id}"><path d="${TUCKS_HAIR[hat.shape]}"/></clipPath><g clip-path="url(#${id})">${hair}</g>`;
+  };
+  /* "shoulders" rounds off the top corners of the clothes, so they slope out from under a narrow jaw. Big collars and hoods stay whole. */
+  const sloped = art => {
+    if (!c.shoulders || BIG_COLLARS.has(outfit.shape)) return art;
+    const id = "clip" + ++clipCount, { x, y, side, low, bend } = c.shoulders, line = (sign, from = "M") => `${from}${MIDDLE + sign * x},${y - 14} C${MIDDLE + sign * (x + 22)},${y} ${MIDDLE + sign * (side - bend)},${low - 24} ${MIDDLE + sign * side},${low}`;
+    return `<clipPath id="${id}"><path d="${line(-1)} L-300,${low} V700 H750 V${low} H${MIDDLE + side} C${MIDDLE + side - bend},${low - 24} ${MIDDLE + x + 22},${y} ${MIDDLE + x},${y - 14}Z"/></clipPath><g clip-path="url(#${id})">${art}</g>` + pen(line(-1) + " " + line(1), INK, 11);
+  };
+  const hair = tuck(c.hair(c.hairColor, hat, item("hair")));
   const layer = (name, art) => `<g class="layer-${name}">${art}</g>`;
   const hairdo = item("hair"), tuckedBehind = hairdo && DRAWN_BEHIND.has(hairdo.shape);
   const build = buildOf(character, look), { onBody, onChair } = build;
@@ -167,12 +192,15 @@ function blobArt(character, look, face = "smirk") {
   const grown = art => c.headSize ? `<g transform="translate(${224 * (1 - c.headSize[0])},${290 * (1 - c.headSize[1])}) scale(${c.headSize})">${art}</g>` : art;
   const up = art => build.onHead(c.headSize ? grown(art) : c.head ? `<g transform="translate(0,${-(c.headLift ?? HEAD_LIFT)})">${art}</g>` : art);
   /* The face changes on its own later, so faceLayer has already evened out its lines. It goes in last. */
-  const FACE = "<!--face-->", faceArt = layer("face", FACE), clothes = onBody(layer("outfit", drawItem(outfit, c.skin))), hairArt = layer("hair", hair);
+  const FACE = "<!--face-->", faceArt = layer("face", FACE), clothes = onBody(layer("outfit", sloped(drawItem(outfit, c.skin)))), hairArt = layer("hair", hair);
+  /* "bangs" is hair in front of the face. Then c.hair is all behind the head: behind the clothes too, unless "hairOverClothes" is on */
+  const bangs = c.bangs && layer("hair", tuck(c.bangs(c.hairColor, hat, item("hair")))), backHair = c.bangs ? up(hairArt) : "";
   const slippers = shoes && DRAWN_IN_FRONT.has(shoes.shape);
-  const art = onBody(layer("shoes", !shoes ? (COSTUME_FEET[outfit.shape] || c.feet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
-    `<g class="layer-body">${up(back)}${c.behind ? onChair(chairTrim(outfit, "behind") + c.behind()) : ""}${c.head ? onBody(solid(TORSO, c.skin)) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>${c.rolls ? `<g class="underneath"></g>` : ""}` +
-    (c.head ? (c.hairBehindClothes ? up(hairArt + c.hairBehindJaw(c.hairColor)) : "") + clothes + up(layer("head", c.head(outfit.shape === "skeleton" ? { ...c, skin: INK } : c)) + faceArt + (c.hairBehindClothes ? hairAbove(c.hairBehindClothes, hairArt) : hairArt)) :
-     c.hairBehindClothes ? up(hairArt + faceArt) + clothes : clothes + up(faceArt + hairArt)) +
+  const onBack = BEHIND_BODY[outfit.shape] ? onBody(layer("back", BEHIND_BODY[outfit.shape]())) : "";
+  const art = onBack + onBody(layer("shoes", !shoes ? (COSTUME_FEET[outfit.shape] || c.feet || c.bareFeet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
+    `<g class="layer-body">${up(back)}${c.behind ? onChair(chairTrim(outfit, "behind") + c.behind()) : ""}${c.head ? onBody(sloped(solid(TORSO, c.skin))) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>${c.rolls ? `<g class="underneath"></g>` : ""}` +
+    (c.head ? (c.hairOverClothes && !OVER_HAIR.has(outfit.shape) ? clothes + backHair : backHair + clothes) + up(layer("head", c.head(outfit.shape === "skeleton" ? { ...c, skin: INK } : c)) + faceArt + (bangs || hairArt)) :
+     c.hairBehindClothes ? up(hairArt + faceArt) + clothes : clothes + up(faceArt + hairArt)) + (FRONT_OF_HAIR[outfit.shape] ? onBody(layer("sleeves", FRONT_OF_HAIR[outfit.shape]())) : "") +
     up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
     layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? onChair(layer("front", c.front() + chairTrim(outfit, "front"))) : "") + (slippers ? onBody(layer("shoes", drawItem(shoes))) : "");
   return `<g>${art.replace(FACE, () => faceLayer(character, look, face))}</g>`;

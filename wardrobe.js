@@ -116,14 +116,14 @@ const WARDROBE = {
       { name: "cowgirl",  shape: "cowgirl",  main: "#d02324", trim: "#fff3dc" },
     ],
     hair: [
-      { name: "ponytail", shape: "ponytail", main: "#fbdb82", trim: "#cf2224" },
-      { name: "braid",    shape: "braid",    main: "#fbdb82", trim: "#c4551c" },
+      { name: "ponytail", shape: "ponytail", main: "#fbcb62", trim: "#cf2224" },
+      { name: "braid",    shape: "braid",    main: "#fbcb62", trim: "#c4551c" },
     ],
     glasses: [
       { name: "sunnies",      shape: "topsunnies",  main: "#d4651a", lens: "#1d1310" },
       { name: "brownsquare",  shape: "bigsquare",   main: "#8a4a26", lens: "#1d1310" },
       { name: "redcateye",    shape: "cateye",      main: "#ee4a30", lens: "#1d1310" },
-      { name: "orangeframes", shape: "clearframes", main: "#a83c1c", lens: "#8a5a1e", clear: true },
+      { name: "orangeframes", shape: "amberframes", main: "#a83c1c", lens: "#8a5a1e", clear: true },
       { name: "shield",       shape: "shield",      main: "#ffd00a", trim: "#ff7a0d" },
     ],
     shoes: [
@@ -466,7 +466,7 @@ const WARDROBE = {
 /* What each one wears the very first time, and when an outfit is taken off */
 const FIRST_LOOK = {
   shaggy:   { outfit: "tunic", hat: null, shoes: null },
-  mustache: { outfit: "flowers", hat: "navycap", mustache: "mustache", glasses: null, shoes: null },
+  mustache: { outfit: "flowers", hat: "navycap", mustache: null, glasses: null, shoes: null },
   sunglasses: { outfit: "sunset", hat: null, hair: null, glasses: "sunnies", shoes: null },
   curly: { outfit: "folk", hat: null, glasses: null, shoes: null },
   chihuahua: { outfit: "collar", hat: null, glasses: null, shoes: null },
