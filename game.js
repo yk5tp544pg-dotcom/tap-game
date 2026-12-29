@@ -893,7 +893,7 @@ async function playPart(number) {
   busy = true;
   const parts = partsOf(LEVELS[levelNumber]), level = { ...parts[number], chest: parts[0].chest, more: number + 1 < parts.length ? number + 1 : 0 };
   const info = obstacleInfo(level.obstacle, level.place);
-  const theme = dressedFor = THEMES[levelOf(levelNumber)], round = puzzlesIn(levelOf(levelNumber)).indexOf(levelNumber), rounds = PUZZLES_PER_LEVEL;
+  const theme = dressedFor = THEMES[levelOf(levelNumber)], round = puzzlesIn(levelOf(levelNumber)).indexOf(levelNumber), rounds = theme.puzzles.length;
   level.door = theme.doors && round + 1 < rounds ? levelNumber + 1 : 0;      // which puzzle is behind the door (pirateplay.js)
   /* Somebody to call over (helpers.js). When a friend is stuck, only in the rescues in teamwork.js */
   const stuck = info.friend ? friendFor(levelNumber) : null;

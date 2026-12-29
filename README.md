@@ -40,7 +40,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `bells.js` | Draws the body and clothes those six and the specs blob share |
 | `specs.js` | Draws the blob with clear glasses, and the clothes only he has |
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
-| `troupe.js` | The four sets of costumes for the whole cast: the kingdom's, the theme park's, the pirates', and the 1930s expedition's. **The list of who wears what is at the end.** Everybody wears them on their own in those four levels, and it never changes the clothes you picked |
+| `troupe.js` | The five sets of costumes for the whole cast: the kingdom's, the theme park's, the pirates', the 1930s expedition's, and a day at the shore (drawn, but no level uses it yet). **The list of who wears what is at the end.** Everybody wears them on their own in those four levels, and it never changes the clothes you picked |
 | `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
 | `oddhouse.js` | The strange house level: the giant foot, the door with a face, the thirsty plant, the skeleton, the rude TV, and the hungry couch |
 | `camping.js` | The raccoon, the sheep, the scarecrow, and the cow |

@@ -124,6 +124,7 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 .cards .view { width: 100%; height: 100%; }
 .cards .stars { position: absolute; left: 0; right: 0; bottom: 3%; display: flex; justify-content: center; }
 .cards .stars svg { width: 18%; height: auto; }
+.cards .stars svg:nth-last-child(6):first-child, .cards .stars svg:nth-last-child(6):first-child ~ svg { width: 13.5%; }      /* six in a row */
 .cards .stars svg:only-child { width: 32%; }
 .cards .locked .view { filter: grayscale(1) opacity(.3); }
 .lockbadge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }

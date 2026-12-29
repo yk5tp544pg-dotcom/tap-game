@@ -50,7 +50,6 @@ const LEVEL_PLAN = [
   [{ objects: 3 }, { objects: 3, helper: true }, { objects: 4 }],
   [{ objects: 4 }, { objects: 3, rescue: true }],
 ];
-const PUZZLES_PER_LEVEL = LEVEL_PLAN.length;
 
 /* A theme can bring its own plan. The Lost Temple has three rescues, so its helpers come when nobody is stuck */
 const TEMPLE_PLAN = [
@@ -295,10 +294,10 @@ function wrongObjects(obstacle, chosen, count) {
 }
 
 const LEVELS = THEMES.flatMap(theme => (theme.plan || LEVEL_PLAN).map((plan, p) => {
-  const { snack, path, places, chest } = theme.puzzles[p];
+  const { snack, path, places, chest, stuck } = theme.puzzles[p];
   const [first, ...then] = plan.map(({ objects, helper = false }, i) => {
     const [obstacle, ...chosen] = path[i], { answer, place } = ANSWERS[obstacle];
     return { obstacle, answer, wrong: wrongObjects(obstacle, chosen, objects - 1), canCall: helper, place: places?.[i] || place || theme.places[(p + i) % theme.places.length] };
   });
-  return { ...first, snack, then, ...(chest && { chest }) };
+  return { ...first, snack, then, ...(chest && { chest }), ...(stuck && { stuck }) };
 }));
