@@ -318,7 +318,7 @@ function relax(actor) {
   const p = PERSONALITIES[actor.who], el = elementOf(actor);
   if (actor === friend && friend.stuck) { friend.mood("worried"); friend.pleading(); return; }
   const face = el.querySelector(".layer-face");
-  if (face) face.innerHTML = faceLayer(actor.who, looks[actor.who], p.rest.face);
+  if (face) face.innerHTML = faceLayer(actor.who, lookNow(actor.who), p.rest.face);
   el.querySelector(".layer-glasses")?.removeAttribute("transform");
   const act = el.querySelector(".act");
   if (act) { act.setAttribute("class", "act rest-" + p.rest.loop); act.style.setProperty("--rest", mix(2.6, 1.1, p.energy).toFixed(2) + "s"); }
@@ -352,8 +352,8 @@ function cue(actor, more = {}) {
       if (!scene.live || mine !== run) return;
       if (actor.turned) name = name.replace(/[LR]$/, side => FLIPPED[side]);          // he is drawn facing the other way
       const face = el.querySelector(".layer-face");
-      if (face) face.innerHTML = faceLayer(who, looks[who], name);
-      if (name in EXPRESSIONS && hidesEyes(who, looks[who])) el.querySelector(".layer-glasses").setAttribute("transform", "translate(0,34)");       // a look over the top of the glasses
+      if (face) face.innerHTML = faceLayer(who, lookNow(who), name);
+      if (name in EXPRESSIONS && hidesEyes(who, lookNow(who))) el.querySelector(".layer-glasses").setAttribute("transform", "translate(0,34)");       // a look over the top of the glasses
       else el.querySelector(".layer-glasses")?.removeAttribute("transform");
     },
     effect(art) { if (actor === doll) return document.createElementNS("http://www.w3.org/2000/svg", "g"); const g = addEffect(art); scene.undo.push(() => g.remove()); return g; },

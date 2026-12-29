@@ -1,8 +1,8 @@
 /* ============================================================
    WRONG-ANSWER REACTIONS that can happen with more than one object.
-   The ones that belong to a single object (the sock lands on a head)
-   are in SILLY, in game.js. One is picked each time, and never the
-   same one twice in a row. Nothing is ever lost.
+   The ones that belong to a single object are in gags.js (the sock talks),
+   and in SILLY, in game.js (the sock lands on a head). One is picked each
+   time, and never the same one twice in a row. Nothing is ever lost.
 
    Everyone also has some of their own (WRONG_MOVES in acting.js), and
    personality.js says how much each character likes each one.
@@ -119,10 +119,11 @@ const REACTIONS = [
 
 const lastReactions = [];
 
-/* Pick one that fits, but not either of the last two. An object's own silly ending is always in the mix. */
+/* Pick one that fits, but not either of the last two. An object's own silly endings are always in the mix. */
 function pickReaction(object) {
   const { wrong } = PERSONALITIES[character], own = object === "boat" ? "sock" : SILLY[object] ? object : "other";       // the boat lands on a head, like the sock
   const fitting = [{ name: own, chance: wrong.silly ?? OWN_CHANCE, after: "both", play: SILLY[own] },
+    ...(GAGS[object] || []).map(gag => ({ ...gag, chance: GAG_CHANCE })),
     ...REACTIONS.filter(r => r.fits({ object, together: friend.here })).map(r => ({ ...r, chance: wrong[r.name] ?? r.chance * .5 }))].filter(r => r.chance > 0);
   const fresh = fitting.filter(r => !lastReactions.includes(r.name));
   let spin = Math.random() * fresh.reduce((sum, r) => sum + r.chance, 0);

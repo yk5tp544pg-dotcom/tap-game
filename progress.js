@@ -85,20 +85,26 @@ function markSolved(puzzle) {
 /* A puzzle can have more parts, met farther down the path */
 const partsOf = puzzle => [puzzle, ...[puzzle.then || []].flat().map(part => ({ place: puzzle.place, snack: puzzle.snack, ...part }))];
 
-/* Who needs rescuing: never the one you are playing as, and a different friend in each level.
+/* Who needs rescuing: never the one you are playing as, and a different friend for each rescue.
    The main characters go first, then the extras, starting with a different one for each character.
    The very last rescue is a rival, for anyone who has one. */
 function friendFor(puzzle) {
-  const level = Math.max(0, levelOf(puzzle)), rival = rivalOf(character), start = EVERYONE.indexOf(character) * 2 % EXTRAS.length;
+  const rescues = LEVELS.map((_, i) => i).filter(i => partsOf(LEVELS[i]).some(part => obstacleInfo(part.obstacle).friend)), turn = Math.max(0, rescues.indexOf(puzzle)), rival = rivalOf(character), start = EVERYONE.indexOf(character) * 2 % EXTRAS.length;
   const friends = [...MAIN_CAST, ...EXTRAS.slice(start), ...EXTRAS.slice(0, start)].filter(who => who !== character && who !== rival);
-  if (rival) friends.splice(levelCount - 1, 0, rival);
-  const inTree = LEVELS.findIndex(puzzle => partsOf(puzzle).some(part => part.obstacle === "tree")), up = levelOf(inTree), other = up ? up - 1 : 1;
-  if (inTree >= 0 && CHARACTER_LAYERS[friends[up]].rolls) [friends[up], friends[other]] = [friends[other], friends[up]];      // no wheelchairs up trees, so two friends trade levels
-  return friends[level % friends.length];
+  if (rival) friends.splice(rescues.length - 1, 0, rival);
+  rescues.forEach((i, up) => {                               // no wheelchairs up in trees or vines, so two friends trade places
+    if (!CHARACTER_LAYERS[friends[up % friends.length]].rolls || !partsOf(LEVELS[i]).some(part => ["tree", "vine"].includes(part.obstacle))) return;
+    const other = up ? up - 1 : 1;
+    [friends[up], friends[other]] = [friends[other], friends[up]];
+  });
+  return friends[turn % friends.length];
 }
 
 /* Every level has its own outfit for each character: the one its theme asks for (levels.js), or level 1 has the first one to win, and so on */
 const outfitFor = level => findItem(character, "outfit", THEMES[level]?.outfits?.[character]) || prizesOf(character).filter(o => o.name !== START_OUTFIT[character])[level];
+
+/* It comes in a present, or in whatever the theme says */
+const presentFor = level => THEMES[level]?.present || "gift";
 
 /* What a level's present holds. Won that one already? Then the next one for whoever is playing, then for the others. */
 function nextPrize(level) {
@@ -134,6 +140,7 @@ const prizeBadge = (who, outfit) => outfit ? `<span class="prize${owns(who, "out
 /* Fit any number of cards: 2 or 3 across upright, 1 or 2 rows sideways */
 function fitCards(grid, count) {
   const rows = count > 4 ? 2 : 1, across = count > 6 ? 3 : 2;
+  grid.classList.toggle("lastalone", count % across === 1);
   for (const [name, value] of [["--up-cols", across], ["--up-rows", Math.ceil(count / across)], ["--side-rows", rows], ["--side-cols", Math.ceil(count / rows)]]) grid.style.setProperty(name, value);
 }
 
@@ -143,7 +150,7 @@ function openLevels() {
   fitCards($("levelgrid"), levelCount);
   for (let level = 0; level < levelCount; level++) {
     const all = puzzlesIn(level), open = isOpen(all[0]), mine = outfitFor(level), prize = mine ? { who: character, outfit: mine } : nextPrize(level);
-    const b = addButton($("levelgrid"), "Level " + (level + 1), sceneCard(LEVELS[all[0]]) + (open ? starRow(starsIn(level), all.length) : LOCK) + (prize ? prizeBadge(prize.who, prize.outfit) : ""), () => {
+    const b = addButton($("levelgrid"), "Level " + (level + 1), (THEMES[level].cover ? coverCard(THEMES[level].cover) : sceneCard(LEVELS[all[0]])) + (open ? starRow(starsIn(level), all.length) : LOCK) + (prize ? prizeBadge(prize.who, prize.outfit) : ""), () => {
       if (!open) return sayLocked(b);
       Sound.play("tap");
       openPuzzles(level);
@@ -171,7 +178,7 @@ function openPuzzles(level) {
   }
   /* The present waits at the end, and wiggles when it is ready to open */
   const ready = presentReady(level), prize = nextPrize(level);
-  const gift = addButton($("puzzlegrid"), "Present", itemPicture("gift") + starRow(stars.length, all.length) + (prize ? prizeBadge(prize.who, prize.outfit) : ""), () => { if (ready) { Sound.play("tap"); party(level); } else sayLocked(gift); });
+  const gift = addButton($("puzzlegrid"), "Present", itemPicture(presentFor(level)) + starRow(stars.length, all.length) + (prize ? prizeBadge(prize.who, prize.outfit) : ""), () => { if (ready) { Sound.play("tap"); party(level); } else sayLocked(gift); });
   gift.classList.add("gift");
   gift.classList.toggle("next", ready);
 }

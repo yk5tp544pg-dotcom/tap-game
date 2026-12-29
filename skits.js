@@ -149,7 +149,7 @@ const ownFace = el => [...el.querySelectorAll(".layer-face")].find(face => !face
 function showFace(el, who, face) {
   if (el.dataset.face === face) return;
   el.dataset.face = face;
-  ownFace(el).innerHTML = faceLayer(who, looks[who], face);
+  ownFace(el).innerHTML = faceLayer(who, lookNow(who), face);
 }
 
 /* Hands, flowers, and hearts go in two see-through pictures: one behind the character and one in front */

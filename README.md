@@ -3,11 +3,11 @@
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
 Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
 the one object that solves the problem. Solving puzzles opens more of them, and finishing
-a level wins a new outfit. There are 9 levels, and each character has 9 outfits to win.
+a level wins a new outfit. There are 10 levels, and each character has at least 9 outfits to win.
 
-The levels, in order: the island, the jungle cruise, the spooky night, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, and the theme park.
+The levels, in order: the island, the jungle cruise, the spooky night, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, the theme park, and The Lost Temple.
 
-Every level has the same five puzzles:
+Every level has the same five puzzles (The Lost Temple adds two more rescues):
 
 | Puzzle | What is in the way | Choices |
 | --- | --- | --- |
@@ -17,11 +17,13 @@ Every level has the same five puzzles:
 | 4 | Three things | 3 objects, then 3 objects and a character, then 4 objects |
 | 5 | One thing, then a friend to rescue | 4 objects, then 3 objects |
 
+In four of the rescues, a character can be called over too.
+
 Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 
 | File | What it does |
 | --- | --- |
-| `levels.js` | The plan every level follows, the nine themes, and their puzzles. **Edit this one to change what is in a level, its backgrounds, its treats, or its outfits.** There is an empty spot for each level's own music too, but nothing plays it yet |
+| `levels.js` | The plan the levels follow, the ten themes, and their puzzles. **Edit this one to change what is in a level, its backgrounds, its treats, or its outfits.** There is an empty spot for each level's own music too, but nothing plays it yet |
 | `wardrobe.js` | The list of outfits, hats, and shoes. **Edit this one to add clothes.** The ones marked `bonus` are put away for later |
 | `index.html` | The page itself: the six screens and their buttons |
 | `style.css` | Sizes, colors, and layout of the screens |
@@ -38,6 +40,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `bells.js` | Draws the body and clothes those six and the specs blob share |
 | `specs.js` | Draws the blob with clear glasses, and the clothes only he has |
 | `aussie.js` | Draws the fluffy dog with the black ears, with faces and clothes |
+| `troupe.js` | The three sets of costumes for the whole cast: the kingdom's, the theme park's, and the 1930s expedition's. **The list of who wears what is at the end.** Everybody wears them on their own in those three levels, and it never changes the clothes you picked |
 | `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
 | `oddhouse.js` | The strange house level: the giant foot, the door with a face, the thirsty plant, the skeleton, the rude TV, and the hungry couch |
 | `camping.js` | The raccoon, the sheep, the scarecrow, and the cow |
@@ -47,8 +50,15 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `toybox.js` | The wind-up mouse, the big teddy, the rocking horse, and the jigsaw puzzle |
 | `spooky.js` | The pumpkin, the ghost, the mummy, the witch, and the giant web |
 | `space.js` | The astronaut, the fallen star, and the planet with no ring |
+| `temple.js` | Everything in the way in The Lost Temple (the vine, the bridge, the crocodile, the secret door, and more), its objects, and its treasure chest |
 | `places.js` | The scenery behind the path: barns, tents, palm trees, planets, and more |
+| `ruins.js` | The Lost Temple's ten painted scenes, from the jungle outside down to the treasure room. **Colors for the whole temple are at the top** |
+| `kingdom.js` | The Jump-and-Run Kingdom's ten painted scenes: hills, mushroom forest, caverns, sky, and castle. **Colors for the whole kingdom are at the top** |
+| `kingdomplay.js` | How the things in the way look in the kingdom, the drawbridge, the throne room celebration, and the golden star cookie |
+| `park.js` | The theme park's ten painted scenes, morning to night: the main street, the storybook village and its carousel, the riverside, the plaza of tomorrow, and the castle |
+| `parkplay.js` | The park's snacks (popcorn, churros, and pineapple soft serve), how the things in the way look there, and the fireworks at the end |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
+| `gags.js` | The silly surprises that belong to one object: the tissue mummy, the dancing chicken, the bucket hat, the duck parade, and about 50 in all. **Copy one to invent your own** |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |
 | `acting.js` | The moves themselves, and what decides who does which one, and when |
 | `stares.js` | The shared faces: raised eyebrow, side-eye, wink, and so on, for every character |
@@ -58,7 +68,8 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `title.js` | The title screen and its dancing band. The song is in `sounds.js` |
 | `skits.js` | The little moments during the title song: the kiss, the flower, the cool guys, and so on, with the beat each one starts on |
 | `cameos.js` | The little surprises on the pick-a-character screen, who does which one, and how long the quiet lasts in between |
-| `helpers.js` | The fourth choice: **who helps and who doesn't**, what each character does, and where the choices go in the tray |
+| `helpers.js` | The fourth choice: **how often each character manages to help** (0 is never, 100 is always), what each character does, and where the choices go in the tray |
+| `teamwork.js` | The four rescues where somebody else can be called over too (mud, cage, couch, and vine), and how all three do it together |
 | `theme.js` | **Every main color**: the six brand colors, the four skin colors and who has which, everyone's height and width, the paint box, and the sky, hills, and ground of each place |
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |

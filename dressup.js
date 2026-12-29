@@ -25,6 +25,15 @@ function saveLook(who) {
   try { localStorage.setItem(LOOK_SAVE[who], JSON.stringify(looks[who])); } catch (e) { /* private browsing */ }
 }
 
+/* Some levels dress everybody up while they are there ("everyone: true" in levels.js).
+   It is only for show: nothing here is saved, and their own clothes are back on as soon as they leave. */
+let dressedFor = null;                                // the level's theme, or null
+function lookNow(who) {
+  const costume = dressedFor?.everyone && findItem(who, "outfit", dressedFor.outfits[who]);
+  if (!costume) return looks[who];
+  return { ...wholeLook(costume, who), ...("mustache" in looks[who] && { mustache: looks[who].mustache }) };
+}
+
 /* ---------- Drawing ---------- */
 
 function drawDoll(face) {
@@ -75,7 +84,7 @@ const shownIn = slot => WARDROBE[character][slot].filter(item => !item.bonus || 
 function openTab({ name, lists }) {
   tab = name;
   const count = lists.reduce((n, slot) => n + shownIn(slot).length, 0);
-  $("closet").className = name === "outfit" ? "outfit" : count === 2 || count === 4 ? "two" : "three";   // cards in each row
+  $("closet").className = name === "outfit" ? (count > 12 ? "outfit lots" : "outfit") : count === 2 || count === 4 ? "two" : "three";   // cards in each row
   $("closet").innerHTML = "";
   for (const slot of lists) for (const item of shownIn(slot)) {
     const art = slot === "outfit" ? closerPicture(character, { ...FIRST_LOOK[character], ...wholeLook(item) }) : wearPicture(character, item);

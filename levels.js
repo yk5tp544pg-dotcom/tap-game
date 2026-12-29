@@ -9,21 +9,29 @@
      name      only for us, it never shows
      places    the backgrounds, taking turns through the level (they are in theme.js):
                camp  campnight  farm  farmdusk  island  jungle  cove  bigtop  fair  parknight  snowwoods
+               templegate  ravine  oldmine  sunkenruins  rootgate  torchhall  machinehall  sealedhall  goldgate  treasury  (the temple)
                snownight  bedroom  playroom  haunted  pumpkins  moon  mars  oddroom  oddhall  blockland  castle
                and the plain ones: meadow  canyon  garden  dusk  night  snow  beach
      music     nothing yet: an empty spot for this level's own song later. Nothing plays it so far
      outfits   the outfit each character wins here, by its name in wardrobe.js: { shaggy: "safari", curly: "tulips" }
                Anyone who isn't listed wins the next outfit in their own list
+     everyone  true dresses the whole cast in those outfits while they are in this level. It is only for show: nobody's own clothes change
      puzzles   five of them, in order. Each one has:
        snack   what they eat at the end:
                cookie  strawberry  cupcake  watermelon  donut  popsicle  apple
                pizza  icecream  grapes  pancakes  cheese  lollipop  hotdog
-               corn  taco  cake  orange  carrot  pretzel
+               corn  taco  cake  orange  carrot  pretzel  goldcoins  starcookie
+               popcorn  churro  pineapple
        path    what is in the way, in order. Each has its name first, and then the silly
                objects that don't work: ["campfire", "sock", "banana"]
        places  only if this puzzle needs its own backgrounds, one for each thing in the way
+       chest   true hides the treat in a treasure chest
+     plan      only if this level is laid out differently from the others
+     cover     a painted place (ruins.js) for this level's card
+     party     where the present is opened (the meadow, if it isn't listed)
+     present   what the new clothes come in (a gift, if it isn't listed)
 
-   The last thing in the last puzzle is always a rescue: tree  mud  ice  cage  balloons  ocean  ufo  couch  web
+   The last thing in the last puzzle is always a rescue: tree  mud  ice  cage  balloons  ocean  ufo  couch  web  vine  quicksand  goldcage
 
    The game decides where each button goes, so the order of the objects doesn't matter.
    Too many objects? The extra ones are left out. Too few? It adds safe ones by itself.
@@ -32,7 +40,7 @@
 /* The five puzzles in every level. Each { } is one thing in the way.
      objects  how many objects to choose from. One is right
      helper   a character is there too, as one more choice (helpers.js)
-     rescue   a friend is stuck there, so nobody can be called over */
+     rescue   a friend is stuck there. In a few of them somebody can be called over too: teamwork.js says which */
 const LEVEL_PLAN = [
   [{ objects: 3 }],
   [{ objects: 3 }, { objects: 3, helper: true }],
@@ -42,6 +50,15 @@ const LEVEL_PLAN = [
 ];
 const PUZZLES_PER_LEVEL = LEVEL_PLAN.length;
 
+/* A theme can bring its own plan. The Lost Temple has three rescues, so its helpers come when nobody is stuck */
+const TEMPLE_PLAN = [
+  [{ objects: 3, rescue: true }],
+  [{ objects: 3 }, { objects: 3, helper: true }],
+  [{ objects: 3 }, { objects: 3, rescue: true }],
+  [{ objects: 3 }, { objects: 3, helper: true }, { objects: 4 }],
+  [{ objects: 4 }, { objects: 3, rescue: true }],
+];
+
 /* What fixes each obstacle. Each one has its own ending made for its own answer, so keep those together.
      maybe  objects that sound like they could work too. They are never used as a wrong choice here, because that wouldn't be fair
      place  only if it always needs the same background
@@ -49,60 +66,60 @@ const PUZZLES_PER_LEVEL = LEVEL_PLAN.length;
    For example, a monkey who wants a coconut: "🐵": { answer: "🥥", maybe: "banana" }, */
 const ANSWERS = {
   campfire: { answer: "bucket",     maybe: "umbrella soap bottle digger broom pillow" },
-  gap:      { answer: "bridge",     maybe: "ladder rope rocket boat balloon saucer umbrella digger lifering" },
-  gate:     { answer: "key",        maybe: "bridge ladder rocket scissors digger rope balloon saucer remote" },
+  gap:      { answer: "bridge",     maybe: "ladder rope rocket boat balloon saucer umbrella digger lifering plank rock" },
+  gate:     { answer: "key",        maybe: "bridge ladder rocket scissors digger rope balloon saucer remote goldkey" },
   cave:     { answer: "flashlight", maybe: "teddy sun rocket battery remote digger candle" },
   bear:     { answer: "clock",      maybe: "trumpet banana carrot bottle bucket teddy digger rocket balloon candle toothbrush" },
   snowman:  { answer: "sun",        maybe: "bucket digger rocket carrot umbrella flashlight broom candle" },
   rain:     { answer: "umbrella",   maybe: "sun boat bucket lifering saucer rocket" },
-  dog:      { answer: "bone",       maybe: "bucket saucer banana carrot teddy pizzabox bottle duck sock rope digger ball shell" },
-  river:    { answer: "boat",       maybe: "bridge rope lifering rocket balloon saucer ladder duck digger bucket" },
-  wall:     { answer: "ladder",     maybe: "digger rocket balloon rope saucer bridge chest" },
-  baby:     { answer: "bottle",     maybe: "teddy pillow duck banana carrot nose tissue balloon pizzabox sock flower ball" },
+  dog:      { answer: "bone",       maybe: "bucket saucer banana carrot teddy pizzabox bottle duck sock rope digger ball shell fish shoe egg" },
+  river:    { answer: "boat",       maybe: "bridge rope lifering rocket balloon saucer ladder duck digger bucket plank fish rock" },
+  wall:     { answer: "ladder",     maybe: "digger rocket balloon rope saucer bridge chest plank rock" },
+  baby:     { answer: "bottle",     maybe: "teddy pillow duck banana carrot nose tissue balloon pizzabox sock flower ball spoon" },
   bee:      { answer: "flower",     maybe: "broom bucket umbrella nest sun carrot" },
   leaves:   { answer: "broom",      maybe: "digger bucket scissors rocket nest tissue comb" },
   pig:      { answer: "soap",       maybe: "bucket broom tissue duck bottle umbrella carrot banana pizzabox toothbrush comb" },
-  rock:     { answer: "digger",     maybe: "rocket rope ladder wheel bridge balloon saucer" },
-  robot:    { answer: "battery",    maybe: "flashlight sun key remote wheel rocket candle" },
+  rock:     { answer: "digger",     maybe: "rocket rope ladder wheel bridge balloon saucer lever plank spoon" },
+  robot:    { answer: "battery",    maybe: "flashlight sun key remote wheel rocket candle lever goldkey" },
   vines:    { answer: "scissors",   maybe: "digger ladder rocket rope balloon saucer" },
-  car:      { answer: "wheel",      maybe: "battery key rope digger rocket lifering ladder saucer remote ball" },
+  car:      { answer: "wheel",      maybe: "battery key rope digger rocket lifering ladder saucer remote ball cone" },
   elephant: { answer: "tissue",     maybe: "sun nose flower pillow sock banana bottle umbrella soap bucket" },
   mountain: { answer: "rocket",     maybe: "ladder rope balloon digger saucer bridge sun" },
-  monkey:   { answer: "banana",     maybe: "carrot bottle teddy pizzabox rope nose ball shell" },
-  bunny:    { answer: "carrot",     maybe: "banana flower teddy bottle pizzabox tissue nest" },
-  mamaduck: { answer: "duck",       maybe: "boat nest teddy tissue lifering bottle flower ball" },
-  lion:     { answer: "pillow",     maybe: "teddy clock bone nest bottle banana trumpet comb" },
-  penguin:  { answer: "sock",       maybe: "sun pillow umbrella teddy tissue nest shell" },
-  clown:    { answer: "nose",       maybe: "balloon tissue flower teddy trumpet soap umbrella ball" },
+  monkey:   { answer: "banana",     maybe: "carrot bottle teddy pizzabox rope nose ball shell egg" },
+  bunny:    { answer: "carrot",     maybe: "banana flower teddy bottle pizzabox tissue nest egg" },
+  mamaduck: { answer: "duck",       maybe: "boat nest teddy tissue lifering bottle flower ball egg" },
+  lion:     { answer: "pillow",     maybe: "teddy clock bone nest bottle banana trumpet comb fish egg" },
+  penguin:  { answer: "sock",       maybe: "sun pillow umbrella teddy tissue nest shell fish shoe" },
+  clown:    { answer: "nose",       maybe: "balloon tissue flower teddy trumpet soap umbrella ball cone" },
   alien:    { answer: "saucer",     maybe: "rocket remote key balloon boat wheel flashlight" },
-  pirate:   { answer: "chest",      maybe: "boat key digger flashlight lifering bottle shell" },
-  monster:  { answer: "teddy",      maybe: "nest pillow bottle flashlight sock soap tissue flower bone clock pizzabox balloon bandage ball candle" },
-  toilet:   { answer: "plunger",    maybe: "broom bucket rope duck soap tissue boat umbrella nest lifering toothbrush" },
-  hen:      { answer: "nest",       maybe: "pillow bucket teddy sock carrot pizzabox tissue chest" },
-  sink:     { answer: "pizzabox",   maybe: "plunger umbrella broom bucket soap duck tissue boat nest banana carrot flashlight" },
-  foot:     { answer: "sock",       maybe: "soap bucket pillow scissors bottle umbrella boat bandage" },
-  door:     { answer: "key",        maybe: "bridge ladder rocket scissors digger rope balloon saucer remote" },
+  pirate:   { answer: "chest",      maybe: "boat key digger flashlight lifering bottle shell goldkey goldtriangle fish spoon rock" },
+  monster:  { answer: "teddy",      maybe: "nest pillow bottle flashlight sock soap tissue flower bone clock pizzabox balloon bandage ball candle egg" },
+  toilet:   { answer: "plunger",    maybe: "broom bucket rope duck soap tissue boat umbrella nest lifering toothbrush cone" },
+  hen:      { answer: "nest",       maybe: "pillow bucket teddy sock carrot pizzabox tissue chest egg" },
+  sink:     { answer: "pizzabox",   maybe: "plunger umbrella broom bucket soap duck tissue boat nest banana carrot flashlight cone" },
+  foot:     { answer: "sock",       maybe: "soap bucket pillow scissors bottle umbrella boat bandage shoe" },
+  door:     { answer: "key",        maybe: "bridge ladder rocket scissors digger rope balloon saucer remote goldkey" },
   plant:    { answer: "bucket",     maybe: "bottle umbrella sun scissors digger bone pizzabox banana carrot teddy" },
   skeleton: { answer: "bone",       maybe: "sock pillow broom teddy nose bandage" },
   tv:       { answer: "remote",     maybe: "battery key pillow flashlight bucket clock scissors rocket saucer" },
-  raccoon:   { answer: "pizzabox",    maybe: "banana carrot bone nest duck teddy bucket sock soap bottle flower shell nose" },
-  crab:      { answer: "shell",       maybe: "bucket nest umbrella pillow chest sock pizzabox lifering boat flower duck" },
-  whale:     { answer: "bucket",      maybe: "umbrella bottle boat sun lifering rocket duck soap balloon rope digger" },
-  volcano:   { answer: "plunger",     maybe: "bucket umbrella digger nose pillow ball flower soap boat rope rocket nest" },
+  raccoon:   { answer: "pizzabox",    maybe: "banana carrot bone nest duck teddy bucket sock soap bottle flower shell nose fish egg spoon shoe" },
+  crab:      { answer: "shell",       maybe: "bucket nest umbrella pillow chest sock pizzabox lifering boat flower duck cone egg" },
+  whale:     { answer: "bucket",      maybe: "umbrella bottle boat sun lifering rocket duck soap balloon rope digger fish" },
+  volcano:   { answer: "plunger",     maybe: "bucket umbrella digger nose pillow ball flower soap boat rope rocket nest cone rock" },
   sheep:     { answer: "scissors",    maybe: "comb broom sock soap flower umbrella" },
   scarecrow: { answer: "trumpet",     maybe: "broom clock umbrella pillow bone rocket balloon nest teddy scissors flower" },
   cow:       { answer: "rocket",      maybe: "balloon ladder saucer flower bottle rope bucket umbrella" },
-  seal:      { answer: "ball",        maybe: "balloon duck bone nose clock teddy bucket umbrella plunger" },
-  popcorn:   { answer: "broom",       maybe: "digger bucket umbrella tissue pizzabox pillow scissors rocket nest bottle" },
+  seal:      { answer: "ball",        maybe: "balloon duck bone nose clock teddy bucket umbrella plunger fish rock" },
+  popcorn:   { answer: "broom",       maybe: "digger bucket umbrella tissue pizzabox pillow scissors rocket nest bottle spoon" },
   hoop:      { answer: "bucket",      maybe: "umbrella soap bottle digger broom pillow sun candle boat" },
-  walrus:    { answer: "toothbrush",  maybe: "soap bucket broom comb tissue bottle scissors carrot" },
+  walrus:    { answer: "toothbrush",  maybe: "soap bucket broom comb tissue bottle scissors carrot fish egg" },
   moose:     { answer: "battery",     maybe: "remote key flashlight sun candle scissors carrot flower" },
   yeti:      { answer: "comb",        maybe: "scissors broom soap toothbrush sock teddy umbrella flashlight" },
-  snowdrift: { answer: "digger",      maybe: "broom bucket sun rocket flashlight umbrella candle sock carrot" },
-  windup:    { answer: "key",         maybe: "battery wheel remote clock scissors trumpet" },
+  snowdrift: { answer: "digger",      maybe: "broom bucket sun rocket flashlight umbrella candle sock carrot spoon" },
+  windup:    { answer: "key",         maybe: "battery wheel remote clock scissors trumpet goldkey" },
   bigteddy:  { answer: "bandage",     maybe: "scissors tissue pillow teddy sock flower rope" },
   rocker:    { answer: "carrot",      maybe: "banana rope wheel flower bucket bone bottle" },
-  jigsaw:    { answer: "piece",       maybe: "scissors key ball teddy" },
+  jigsaw:    { answer: "piece",       maybe: "scissors key ball teddy goldtriangle rock" },
   pumpkin:   { answer: "candle",      maybe: "flashlight sun battery nose key bucket teddy" },
   ghost:     { answer: "flashlight",  maybe: "sun candle teddy battery pillow sock remote tissue" },
   mummy:     { answer: "tissue",      maybe: "sock bandage pillow rope scissors broom bone" },
@@ -112,14 +129,24 @@ const ANSWERS = {
   planet:    { answer: "lifering",    maybe: "ball wheel rope saucer sun balloon rocket bandage bridge umbrella" },
   /* rescues */
   tree:     { answer: "ladder",     maybe: "rope balloon rocket umbrella saucer bridge digger scissors pillow broom" },
-  mud:      { answer: "rope",       maybe: "ladder lifering bridge digger soap bucket boat broom balloon umbrella rocket plunger" },
+  mud:      { answer: "rope",       maybe: "ladder lifering bridge digger soap bucket boat broom balloon umbrella rocket plunger plank" },
   ice:      { answer: "sun",        maybe: "flashlight digger rocket bucket umbrella broom candle", place: "snowwoods" },
-  cage:     { answer: "key",        maybe: "scissors digger ladder rocket remote saucer" },
+  cage:     { answer: "key",        maybe: "scissors digger ladder rocket remote saucer goldkey" },
   balloons: { answer: "scissors",   maybe: "pillow ladder rope digger umbrella rocket" },
   ocean:    { answer: "lifering",   maybe: "boat rope bridge duck balloon ladder saucer rocket bucket umbrella ball", place: "island" },
   ufo:      { answer: "remote",     maybe: "ladder rope rocket saucer balloon battery scissors umbrella key" },
-  couch:    { answer: "pizzabox",   maybe: "banana carrot bone teddy pillow bottle broom rope scissors trumpet clock balloon flashlight flower soap plunger" },
+  couch:    { answer: "pizzabox",   maybe: "banana carrot bone teddy pillow bottle broom rope scissors trumpet clock balloon flashlight flower soap plunger egg spoon shoe fish" },
   web:      { answer: "scissors",   maybe: "broom ladder rope digger umbrella rocket balloon comb bucket pillow" },
+  vine:       { answer: "ladder",       maybe: "scissors rocket balloon rope digger saucer pillow bridge plank goldkey nest lifering" },
+  oldbridge:  { answer: "plank",        maybe: "bridge ladder rope rocket boat balloon saucer umbrella digger lifering rock" },
+  minecart:   { answer: "wheel",        maybe: "battery rope digger rocket lifering ladder saucer remote ball goldkey lever plank bandage" },
+  crocodile:  { answer: "fish",         maybe: "banana carrot bone pizzabox teddy pillow toothbrush duck sock bucket broom rope plank ladder boat chest egg shoe" },
+  quicksand:  { answer: "rope",         maybe: "ladder bridge plank lifering balloon digger bucket umbrella boat broom rocket saucer" },
+  darktunnel: { answer: "flashlight",   maybe: "candle sun battery teddy remote rocket goldkey digger fish" },
+  boulder:    { answer: "lever",        maybe: "digger rocket rope ladder bridge plank wheel balloon saucer remote key goldkey broom rock" },
+  secretdoor: { answer: "goldtriangle", maybe: "key goldkey piece lever digger rocket scissors remote saucer ladder rock" },
+  guardian:   { answer: "clock",        maybe: "trumpet banana carrot bucket teddy digger rocket balloon candle flashlight fish bone toothbrush tissue" },
+  goldcage:   { answer: "goldkey",      maybe: "key goldtriangle lever scissors digger rocket rope remote saucer" },
 };
 
 const THEMES = [
@@ -127,9 +154,9 @@ const THEMES = [
   { name: "island", places: ["island", "island", "jungle"], music: "", outfits: { shaggy: "tropical" },
     puzzles: [
       { snack: "popsicle",     path: [["crab", "battery", "ladder"]] },
-      { snack: "orange",       path: [["mamaduck", "battery", "ladder"], ["pig", "nose", "nest"]] },
-      { snack: "grapes",       path: [["dog", "balloon", "lifering"], ["campfire", "clock", "key"]] },
-      { snack: "watermelon",   path: [["leaves", "bottle", "balloon"], ["seal", "scissors", "sock"], ["hen", "remote", "wheel", "umbrella"]] },
+      { snack: "orange",       path: [["mamaduck", "battery", "ladder"], ["pig", "nose", "cone"]] },
+      { snack: "grapes",       path: [["dog", "balloon", "lifering"], ["campfire", "shoe", "key"]] },
+      { snack: "watermelon",   path: [["leaves", "bottle", "balloon"], ["seal", "spoon", "sock"], ["hen", "remote", "wheel", "umbrella"]] },
       { snack: "icecream",     path: [["volcano", "teddy", "key", "bone"], ["ocean", "banana", "clock"]] },
     ] },
 
@@ -137,16 +164,16 @@ const THEMES = [
   { name: "junglecruise", places: ["jungle"], music: "", outfits: { shaggy: "safari" },
     puzzles: [
       { snack: "strawberry",   path: [["monkey", "rocket", "umbrella"]] },
-      { snack: "grapes",       path: [["vines", "boat", "clock"], ["elephant", "battery", "rocket"]] },
+      { snack: "grapes",       path: [["vines", "boat", "clock"], ["elephant", "battery", "rock"]] },
       { snack: "orange",       path: [["river", "trumpet", "battery"], ["rock", "pizzabox", "sock"]] },
-      { snack: "apple",        path: [["bee", "sock", "key"], ["bear", "scissors", "soap"], ["gap", "flower", "plunger", "teddy"]] },
-      { snack: "watermelon",   path: [["lion", "digger", "bridge", "wheel"], ["mud", "sock", "clock"]] },
+      { snack: "apple",        path: [["bee", "sock", "key"], ["bear", "shoe", "soap"], ["gap", "flower", "plunger", "teddy"]] },
+      { snack: "watermelon",   path: [["lion", "digger", "bridge", "wheel"], ["mud", "shoe", "fish"]] },
     ] },
 
   /* 3. The Spooky Night: friendly things that go bump */
   { name: "spooky", places: ["haunted", "pumpkins"], music: "", outfits: { shaggy: "skeleton" },
     puzzles: [
-      { snack: "pretzel",      path: [["pumpkin", "sock", "duck"]] },
+      { snack: "pretzel",      path: [["pumpkin", "spoon", "duck"]] },
       { snack: "lollipop",     path: [["ghost", "boat", "carrot"], ["gate", "duck", "nose"]] },
       { snack: "cupcake",      path: [["mummy", "key", "boat"], ["campfire", "banana", "plunger"]] },
       { snack: "corn",         path: [["witch", "banana", "clock"], ["monster", "trumpet", "carrot"], ["scarecrow", "sock", "boat", "key"]] },
@@ -158,17 +185,17 @@ const THEMES = [
     puzzles: [
       { snack: "cookie",       path: [["pirate", "duck", "flower"]] },
       { snack: "taco",         path: [["raccoon", "ladder", "clock"], ["walrus", "ladder", "boat"]] },
-      { snack: "orange",       path: [["cave", "rope", "banana"], ["rain", "chest", "bone"]] },
-      { snack: "pretzel",      path: [["penguin", "broom", "boat"], ["gate", "bucket", "pillow"], ["river", "scissors", "bone", "clock"]] },
-      { snack: "watermelon",   path: [["whale", "ladder", "flower", "key"], ["cage", "tissue", "broom"]] },
+      { snack: "orange",       path: [["cave", "egg", "banana"], ["rain", "chest", "bone"]] },
+      { snack: "pretzel",      path: [["penguin", "broom", "boat"], ["gate", "fish", "pillow"], ["river", "scissors", "bone", "clock"]] },
+      { snack: "watermelon",   path: [["whale", "ladder", "flower", "key"], ["cage", "tissue", "cone"]] },
     ] },
 
   /* 5. Outer Space: aliens, astronauts, and a planet with no ring */
   { name: "space", places: ["moon", "mars"], music: "", outfits: { shaggy: "alien" },
     puzzles: [
       { snack: "cheese",       path: [["alien", "carrot", "bucket"]] },
-      { snack: "icecream",     path: [["fallenstar", "key", "sock"], ["robot", "duck", "bone"]] },
-      { snack: "cookie",       path: [["rock", "pizzabox", "sock"], ["planet", "carrot", "banana"]] },
+      { snack: "icecream",     path: [["fallenstar", "key", "sock"], ["robot", "egg", "bone"]] },
+      { snack: "cookie",       path: [["rock", "pizzabox", "sock"], ["planet", "carrot", "shoe"]] },
       { snack: "taco",         path: [["astronaut", "banana", "duck"], ["gap", "flower", "plunger"], ["mountain", "bone", "sock", "teddy"]] },
       { snack: "cake",         path: [["toilet", "trumpet", "scissors", "bone"], ["ufo", "nest", "banana"]] },
     ] },
@@ -178,8 +205,8 @@ const THEMES = [
     puzzles: [
       { snack: "grapes",       path: [["wall", "trumpet", "duck"]] },
       { snack: "cupcake",      path: [["robot", "duck", "bone"], ["windup", "banana", "sock"]] },
-      { snack: "pancakes",     path: [["rocker", "key", "broom"], ["bigteddy", "boat", "key"]] },
-      { snack: "pizza",        path: [["car", "nose", "flower"], ["jigsaw", "sock", "banana"], ["baby", "ladder", "bridge", "saucer"]] },
+      { snack: "pancakes",     path: [["rocker", "key", "broom"], ["bigteddy", "boat", "rock"]] },
+      { snack: "pizza",        path: [["car", "nose", "flower"], ["jigsaw", "flashlight", "banana"], ["baby", "ladder", "bridge", "saucer"]] },
       { snack: "strawberry",   path: [["bunny", "clock", "chest", "umbrella"], ["tree", "bucket", "sock"]], places: ["garden", "garden"] },
     ] },
 
@@ -187,30 +214,50 @@ const THEMES = [
   { name: "oddhouse", places: ["oddroom", "oddhall"], music: "", outfits: { shaggy: "spooky" },
     puzzles: [
       { snack: "donut",        path: [["foot", "duck", "wheel"]] },
-      { snack: "grapes",       path: [["door", "banana", "tissue"], ["sink", "clock", "bone"]] },
+      { snack: "grapes",       path: [["door", "banana", "tissue"], ["sink", "clock", "shoe"]] },
       { snack: "cheese",       path: [["skeleton", "flower", "bucket"], ["toilet", "teddy", "trumpet"]] },
-      { snack: "lollipop",     path: [["clown", "ladder", "battery"], ["plant", "clock", "wheel"], ["tv", "duck", "boat", "nest"]] },
-      { snack: "cake",         path: [["monster", "plunger", "key", "carrot"], ["couch", "wheel", "umbrella"]] },
+      { snack: "lollipop",     path: [["clown", "ladder", "battery"], ["plant", "flashlight", "wheel"], ["tv", "duck", "boat", "nest"]] },
+      { snack: "cake",         path: [["monster", "plunger", "key", "carrot"], ["couch", "wheel", "cone"]] },
     ] },
 
-  /* 8. The Jump-and-Run Game: block walls, star power, a castle on fire, and a world of ice */
-  { name: "jumpgame", places: ["blockland"], music: "", outfits: { shaggy: "overalls" },
+  /* 8. The Jump-and-Run Kingdom: over the hills, through the mushroom forest, under the ground, up in the sky, and into the castle. Its backgrounds are in kingdom.js, and kingdomplay.js has the rest */
+  { name: "jumpgame", places: ["kingdomhills"], music: "", everyone: true,
+    outfits: { shaggy: "overalls", curly: "gardenqueen", sunglasses: "starracer", mustache: "pitcrew", catglasses: "toadstooldress", beard: "goodking", golfer: "champion", wavy: "inventor",
+               stubble: "dinosaur", redhead: "starempress", specs: "blockbuilder", goatee: "schemer", jolly: "overallstar", aussie: "kartpup", chihuahua: "pupqueen" },
+    cover: "kingdomhills", party: "throneroom", present: "starblock",
     puzzles: [
       { snack: "carrot",       path: [["fallenstar", "key", "sock"]] },
-      { snack: "corn",         path: [["gap", "flower", "plunger"], ["wall", "trumpet", "duck"]] },
-      { snack: "hotdog",       path: [["cave", "rope", "banana"], ["hoop", "teddy", "clock"]], places: ["castle", "castle"] },
-      { snack: "donut",        path: [["snowdrift", "duck", "clock"], ["yeti", "key", "wheel"], ["mountain", "bucket", "teddy", "clock"]], places: ["snowwoods", "snowwoods", "snownight"] },
-      { snack: "cake",         path: [["snowman", "bone", "nest", "key"], ["ice", "pillow", "flower"]], places: ["snownight", "snownight"] },
+      { snack: "corn",         path: [["gap", "flower", "plunger"], ["wall", "trumpet", "duck"]], places: ["mushroompaths", "mushroomvillage"] },
+      { snack: "hotdog",       path: [["cave", "rope", "banana"], ["hoop", "teddy", "rock"]], places: ["crystalcave", "underworks"] },
+      { snack: "donut",        path: [["snowdrift", "duck", "clock"], ["yeti", "egg", "wheel"], ["mountain", "bucket", "teddy", "clock"]], places: ["cloudroad", "rainbowroad", "skypeak"] },
+      { snack: "starcookie",   path: [["snowman", "bone", "nest", "key"], ["ice", "pillow", "flower"]], places: ["castlegate", "throneroom"] },
     ] },
 
-  /* 9. The Theme Park: popcorn, rides, a light parade, and balloons at the end */
-  { name: "themepark", places: ["fair", "bigtop", "parknight"], music: "", outfits: { shaggy: "sorcerer" },
+  /* 9. The Theme Park: one whole day there. The main street in the morning, the storybook village, the riverside, the plaza of tomorrow, and fireworks over the castle at night.
+        Its backgrounds are in park.js, and parkplay.js has the rest */
+  { name: "themepark", places: ["mainstreet"], music: "", everyone: true,
+    outfits: { shaggy: "sorcerer", curly: "storybook", sunglasses: "dotdress", mustache: "castletee", catglasses: "furcoat", beard: "barberblue", golfer: "engineer", wavy: "racesuit",
+               stubble: "barberred", redhead: "ballgown", specs: "futuresuit", goatee: "atomjacket", jolly: "postcards", aussie: "dotpup", chihuahua: "parkpup" },
+    cover: "castlegarden", party: "castlenight", present: "castlebox",
     puzzles: [
-      { snack: "pretzel",      path: [["popcorn", "clock", "key"]] },
-      { snack: "hotdog",       path: [["car", "banana", "umbrella"], ["clown", "ladder", "broom"]] },
-      { snack: "lollipop",     path: [["rocker", "key", "broom"], ["sheep", "key", "boat"]], places: ["fair", "fair"] },
-      { snack: "icecream",     path: [["ghost", "boat", "carrot"], ["moose", "bucket", "duck"], ["cow", "clock", "key", "sock"]], places: ["haunted", "parknight", "parknight"] },
-      { snack: "cupcake",      path: [["elephant", "lifering", "pizzabox", "boat"], ["balloons", "plunger", "clock"]], places: ["parknight", "parknight"] },
+      { snack: "popcorn",      path: [["popcorn", "flashlight", "key"]] },
+      { snack: "churro",       path: [["sheep", "key", "boat"], ["rocker", "key", "broom"]], places: ["storyvillage", "storycourt"] },
+      { snack: "pineapple",    path: [["ghost", "boat", "carrot"], ["river", "trumpet", "sock"]], places: ["gaslane", "riverwalk"] },
+      { snack: "pretzel",      path: [["car", "banana", "umbrella"], ["robot", "duck", "bone"], ["cow", "clock", "spoon", "sock"]], places: ["skyway", "orbitplaza", "rocketport"] },
+      { snack: "icecream",     path: [["moose", "bucket", "duck", "boat"], ["balloons", "plunger", "shoe"]], places: ["castlegarden", "castlecourt"] },
+    ] },
+
+  /* 10. The Lost Temple: through the jungle, under the ground, and all the way down to the treasure. It has its own plan (above), its own backgrounds (ruins.js), and its own obstacles (temple.js) */
+  { name: "losttemple", plan: TEMPLE_PLAN, places: ["templegate"], music: "", everyone: true,
+    outfits: { shaggy: "adventurer", curly: "botanist", sunglasses: "silverscreen", mustache: "flyer", catglasses: "grandtour", beard: "trailguide", golfer: "photographer", wavy: "rivercaptain",
+               stubble: "wayfarer", redhead: "adventuress", specs: "professor", goatee: "showman", jolly: "quartermaster", aussie: "trackerpup", chihuahua: "skypup" },
+    cover: "templegate", party: "treasury", present: "treasure",
+    puzzles: [
+      { snack: "orange",       path: [["vine", "sock", "trumpet"]] },
+      { snack: "grapes",       path: [["oldbridge", "spoon", "clock"], ["minecart", "pillow", "bottle"]], places: ["ravine", "oldmine"] },
+      { snack: "corn",         path: [["crocodile", "wheel", "candle"], ["quicksand", "bottle", "egg"]], places: ["sunkenruins", "rootgate"] },
+      { snack: "cookie",       path: [["darktunnel", "duck", "comb"], ["boulder", "flower", "sock"], ["secretdoor", "banana", "teddy", "umbrella"]], places: ["torchhall", "machinehall", "sealedhall"] },
+      { snack: "goldcoins",    path: [["guardian", "soap", "wheel", "sock"], ["goldcage", "banana", "pillow"]], places: ["goldgate", "treasury"], chest: true },
     ] },
 ];
 
@@ -227,11 +274,11 @@ function wrongObjects(obstacle, chosen, count) {
   return [...fair, ...spare].slice(0, count);
 }
 
-const LEVELS = THEMES.flatMap(theme => LEVEL_PLAN.map((plan, p) => {
-  const { snack, path, places } = theme.puzzles[p];
+const LEVELS = THEMES.flatMap(theme => (theme.plan || LEVEL_PLAN).map((plan, p) => {
+  const { snack, path, places, chest } = theme.puzzles[p];
   const [first, ...then] = plan.map(({ objects, helper = false }, i) => {
     const [obstacle, ...chosen] = path[i], { answer, place } = ANSWERS[obstacle];
     return { obstacle, answer, wrong: wrongObjects(obstacle, chosen, objects - 1), canCall: helper, place: places?.[i] || place || theme.places[(p + i) % theme.places.length] };
   });
-  return { ...first, snack, then };
+  return { ...first, snack, then, ...(chest && { chest }) };
 }));

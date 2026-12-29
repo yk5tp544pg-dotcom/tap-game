@@ -147,18 +147,20 @@ async function eatTreat(name) {
   }, biteSound(name));
 }
 
-/* A rescued friend gets some too */
-async function shareTreat(name) {
+/* A rescued friend gets some too, and so does somebody who helped */
+const shareTreat = name => Promise.all(pals().map((pal, i) => passBite(name, pal, i * .45)));
+async function passBite(name, pal, later) {
+  await wait(later);
   const bite = addEffect(snackArt(name)), from = blob.x;
-  friend.mood("eat");
+  pal.mood("eat");
   Sound.play("bop");
-  await animate(.55, t => bite.setAttribute("transform", `translate(${mix(from, friend.x, smooth(t))},${friend.mouth + 12 - 60 * arc(t)}) scale(${.65 - .35 * t})`));
+  await animate(.55, t => bite.setAttribute("transform", `translate(${mix(from, pal.x, smooth(t))},${pal.mouth + 12 - 60 * arc(t)}) scale(${.65 - .35 * t})`));
   bite.remove();
-  friend.mood("chew");
+  pal.mood("chew");
   Sound.play(biteSound(name));
-  say(friend.who, "yum", .3);
-  crumbs(friend.x);
-  await friend.squish(.7);
+  say(pal.who, "yum", .3);
+  crumbs(pal.x);
+  await pal.squish(.7);
 }
 
 /* ---------- Dances ----------
@@ -228,10 +230,10 @@ async function dance(seconds = 2.7) {
   blob.mood("giggle");
   Sound.play(song);
   deal("shower", SHOWERS)();
-  const pal = friend.here && friend, gap = pal ? friend.x - x : 0;
-  if (pal) pal.mood("giggle");
-  const together = () => { if (!pal) return; for (const k in rest) pal[k] = blob[k]; pal.x += gap; pal.draw(); };   // a friend dances along
-  await animate(seconds, t => { Object.assign(blob, rest); step(t, x); blob.draw(); together(); });
+  const others = pals().map(pal => ({ pal, gap: pal.x - x }));
+  for (const { pal } of others) pal.mood("giggle");
+  const together = () => { for (const { pal, gap } of others) { for (const k in rest) pal[k] = blob[k]; pal.x += gap; pal.draw(); } };   // friends dance along
+  await animate(seconds, t => { Object.assign(blob, rest); step(t, x); if (others.length > 1) blob.x = mix(x, blob.x, .4); blob.draw(); together(); });        // three in a row need the room
   Object.assign(blob, rest);
   together();
   await blob.squish();
