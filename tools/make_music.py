@@ -74,8 +74,8 @@ def tinkle(length=.3):
 
 ORCHESTRA = "/usr/share/sounds/sf2/MuseScore_General_Full.sf2"
 PLAYERS = {                                         # which set, and which one in it
-    "violins": (20, 48), "violins slow": (20, 49), "violins shiver": (20, 44), "violins pluck": (20, 45), "second violins": (25, 48),
-    "violas": (30, 48), "violas shiver": (30, 44), "violas pluck": (30, 45),
+    "violins": (20, 48), "violins slow": (20, 49), "violins shiver": (20, 44), "violins pluck": (20, 45), "second violins pluck": (25, 45), "second violins": (25, 48),
+    "violas": (30, 48), "violas shiver": (30, 44), "violas slow": (30, 49), "violas pluck": (30, 45),
     "cellos": (40, 48), "cellos slow": (40, 49), "cellos shiver": (40, 44), "cellos pluck": (40, 45),
     "basses": (50, 48), "basses slow": (50, 49), "basses pluck": (50, 45),
     "cello alone": (0, 42), "fiddle": (0, 110), "choir": (0, 52), "ghosts": (0, 53), "organ": (8, 19), "harpsichord": (0, 6), "music box": (0, 10),
@@ -113,6 +113,7 @@ class Part:
         subprocess.run(["fluidsynth", "-ni", "-q", "-R", "0", "-C", "0", "-g", ".6", "-r", str(RATE), "-O", "float", "-T", "wav", "-F", f"{folder}/{number}.wav", ORCHESTRA, f"{folder}/{number}.mid"],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         x = wavfile.read(f"{folder}/{number}.wav")[1].astype(float); bits = x[: len(x) // 2205 * 2205].reshape(-1, 2205, 2); power = (bits ** 2).mean((1, 2)); busy = power > power.max() * .003
+        if not power.max() > 1e-9: raise SystemExit(f"{self.player} made no sound")
         return x / np.sqrt(power[busy].mean())
 
 def hall(length=2.7):

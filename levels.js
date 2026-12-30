@@ -186,7 +186,7 @@ const ANSWERS = {
 const THEMES = [
   /* 1. The Bay: one sunny day out, in six rounds, each with a treat, and then a door or a ride to the next one. A ferry, a little golf course, a golf cart,
         a submarine, an old movie palace, and roller skating in the ballroom. Its backgrounds are in bay.js, and bayplay.js has the rest */
-  { name: "bay", plan: BAY_PLAN, places: ["ferrydock"], music: "", everyone: true, doors: true, treats: true,
+  { name: "bay", plan: BAY_PLAN, places: ["ferrydock"], music: "bay", everyone: true, doors: true, treats: true,
     outfits: { shaggy: "tropical", sunglasses: "sunset", mustache: "flowers", chihuahua: "shorescarf", curly: "shorestripes", beard: "harborjacket", golfer: "shoreargyle", wavy: "denimcrew",
                stubble: "shorezip", redhead: "shoredots", jolly: "shorelinen", catglasses: "shoresquares", specs: "shorevest", goatee: "shorewaves", aussie: "shorecollar" },
     cover: "bayview", party: "seafront", present: "suitcase",
@@ -254,7 +254,7 @@ const THEMES = [
     ] },
 
   /* 7. The Strange House: stripes, slime, and crooked doors */
-  { name: "oddhouse", places: ["oddroom", "oddhall"], music: "", outfits: { shaggy: "spooky" },
+  { name: "oddhouse", places: ["oddroom", "oddhall"], music: "oddhouse", outfits: { shaggy: "spooky" },
     puzzles: [
       { snack: "donut",        path: [["foot", "duck", "wheel"]] },
       { snack: "grapes",       path: [["door", "banana", "tissue"], ["sink", "clock", "shoe"]] },
@@ -264,7 +264,7 @@ const THEMES = [
     ] },
 
   /* 8. The Jump-and-Run Kingdom: over the hills, through the mushroom forest, under the ground, up in the sky, and into the castle. Its backgrounds are in kingdom.js, and kingdomplay.js has the rest */
-  { name: "jumpgame", places: ["kingdomhills"], music: "", everyone: true,
+  { name: "jumpgame", places: ["kingdomhills"], music: "jumpgame", everyone: true,
     outfits: { shaggy: "overalls", chihuahua: "pupdino", sunglasses: "pinkgown", mustache: "greenoveralls", curly: "petalgown", beard: "bluevest", golfer: "gorilla", wavy: "turtle",
                stubble: "raccoon", redhead: "stargown", jolly: "redvest", catglasses: "swampdress", specs: "shellinventor", goatee: "karter", aussie: "mushroomdress" },
     cover: "kingdomhills", party: "throneroom", present: "starblock",
@@ -278,7 +278,7 @@ const THEMES = [
 
   /* 9. The Theme Park: one whole day there. The main street in the morning, the storybook village, the riverside, the plaza of tomorrow, and fireworks over the castle at night.
         Its backgrounds are in park.js, and parkplay.js has the rest */
-  { name: "themepark", places: ["mainstreet"], music: "", everyone: true,
+  { name: "themepark", places: ["mainstreet"], music: "themepark", everyone: true,
     outfits: { shaggy: "sorcerer", curly: "storybook", sunglasses: "dotdress", mustache: "castletee", catglasses: "furcoat", beard: "barberblue", golfer: "engineer", wavy: "racesuit",
                stubble: "barberred", redhead: "ballgown", specs: "futuresuit", goatee: "atomjacket", jolly: "postcards", aussie: "dotpup", chihuahua: "parkpup" },
     cover: "castlegarden", party: "castlenight", present: "castlebox",
@@ -291,7 +291,7 @@ const THEMES = [
     ] },
 
   /* 10. The Lost Temple: through the jungle, under the ground, and all the way down to the treasure. It has its own plan (above), its own backgrounds (ruins.js), and its own obstacles (temple.js) */
-  { name: "losttemple", plan: TEMPLE_PLAN, places: ["templegate"], music: "", everyone: true,
+  { name: "losttemple", plan: TEMPLE_PLAN, places: ["templegate"], music: "losttemple", everyone: true,
     outfits: { shaggy: "adventurer", curly: "botanist", sunglasses: "silverscreen", mustache: "flyer", catglasses: "grandtour", beard: "trailguide", golfer: "photographer", wavy: "rivercaptain",
                stubble: "wayfarer", redhead: "adventuress", specs: "professor", goatee: "showman", jolly: "quartermaster", aussie: "trackerpup", chihuahua: "skypup" },
     cover: "templegate", party: "treasury", present: "treasure",
