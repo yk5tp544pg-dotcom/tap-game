@@ -1,7 +1,7 @@
 /* ============================================================
    THE SOUNDS. The phone's built-in synthesizer plays beeps,
-   slides, and hiss in different shapes. Only the voices are
-   recorded (see voices.js).
+   slides, and hiss in different shapes. The voices (voices.js)
+   and the music in the levels (music.js) are files.
    ============================================================ */
 
 const Sound = (() => {
@@ -13,6 +13,7 @@ const Sound = (() => {
       if (audio && isStuck()) startOver();
       if (!audio) build();
       if (audio.state !== "running") await Promise.race([audio.resume(), new Promise(done => setTimeout(done, 700))]);      // never wait forever
+      startLoops();
     } catch (e) { /* no sound available: the game still works */ }
   }
 
@@ -24,6 +25,8 @@ const Sound = (() => {
     volume.connect(limiter);
     music = audio.createGain();                      // the songs go through here, so they can get quieter while somebody talks
     music.connect(volume);
+    songs = audio.createGain();                      // and the level's own song, so it can wait while there is another tune
+    songs.connect(music);
     limiter.connect(audio.destination);
     hiss = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
     const data = hiss.getChannelData(0);
@@ -45,6 +48,7 @@ const Sound = (() => {
   function startOver() {
     stopTheme();
     for (const who in speaking) delete speaking[who];
+    playing = {};
     const old = audio;
     audio = null;
     wasAway = false;
@@ -82,6 +86,7 @@ const Sound = (() => {
 
   /* A tune: notes one after another (0 is a rest), with a drum-like bass under them */
   function song(tune, step, { type = "triangle", loud = .4, bass, every, clap = false }) {
+    hush(tune.length * step);
     inSong = true;
     tune.forEach((f, i) => {
       if (f) note(f, f, i * step, step * 1.2, type, loud);
@@ -120,6 +125,54 @@ const Sound = (() => {
     music.gain.setTargetAtTime(.45, start, .04);                     // the music steps back...
     music.gain.setTargetAtTime(1, end, .15);                         // ...and comes back
     return sound.duration / speed;
+  }
+
+  /* ---------- Music in the levels ----------
+     Loops that go around and around (music.js). "parts" says which ones should be playing now, and how loud.
+     Loops that were already playing just get louder or softer, so a song goes on from room to room. */
+  const loaded = {};
+  let wanted = {}, playing = {}, songs = null, songStart = 0;
+
+  function background(parts) {
+    wanted = parts;
+    for (const name in playing) {
+      const { loud, wall, player } = playing[name], now = player.context.currentTime, part = wanted[name];
+      loud.gain.cancelScheduledValues(now);
+      loud.gain.setTargetAtTime(part ? part.loud : 0, now, part ? .5 : .3);
+      if (part) wall.frequency.setTargetAtTime(part.behind || 18000, now, .5);
+      else { player.stop(now + 2); delete playing[name]; }
+    }
+    for (const name in loaded) if (!Object.keys(wanted).length) delete loaded[name];      // out of the level: make room
+    startLoops();
+  }
+
+  /* Starts whatever should be playing and isn't yet */
+  async function startLoops() {
+    if (!audio || audio.state !== "running") return;                 // the next tap tries again
+    const here = audio;
+    await Promise.all(Object.keys(wanted).map(async name => {
+      if (playing[name]) return;
+      const sound = await (loaded[name] ||= fetch(loopFile(name)).then(r => r.arrayBuffer()).then(data => here.decodeAudioData(data)).catch(() => { delete loaded[name]; }));
+      if (!sound || !wanted[name] || playing[name] || audio !== here) return;             // something changed while it was loading
+      const { loud, behind, song } = wanted[name], now = audio.currentTime + .05, long = LOOPS[name];
+      if (song && !Object.keys(playing).some(other => wanted[other]?.song)) songStart = now;
+      const player = audio.createBufferSource(), wall = audio.createBiquadFilter(), gain = audio.createGain();
+      player.buffer = sound; player.loop = true;
+      player.loopStart = .1; player.loopEnd = .1 + long;             // the files have a little extra at both ends
+      wall.type = "lowpass"; wall.frequency.value = behind || 18000; wall.Q.value = .3;
+      gain.gain.setValueAtTime(0, now); gain.gain.setTargetAtTime(loud, now, .7);
+      player.connect(wall); wall.connect(gain); gain.connect(song ? songs : music);
+      player.start(now, .1 + (song ? (now - songStart) % long : 0));                       // the drums join in at the right spot
+      playing[name] = { player, wall, loud: gain };
+    }));
+  }
+
+  /* The level's song waits while another tune plays */
+  function hush(seconds) {
+    const now = audio.currentTime;
+    songs.gain.cancelScheduledValues(now);
+    songs.gain.setTargetAtTime(0, now, .06);
+    songs.gain.setTargetAtTime(1, now + seconds, .5);
   }
 
   /* ---------- The theme song: 16 bars, 30 seconds ----------
@@ -258,6 +311,7 @@ const Sound = (() => {
     sign4:  () => { note(784, 784, 0, .9, "sine", .4); note(1568, 1568, 0, .8, "triangle", .12); },
     /* Our own little treasure tune: brass, with strings and a big drum under it */
     fanfare: () => {
+      hush(2);
       [[294, 0, .13], [294, .15, .13], [440, .3, .42], [392, .75, .14], [466, .9, .14], [587, 1.06, .9]].forEach(([f, d, l]) => { note(f, f, d, l, "sawtooth", .17); note(f * 1.004, f * 1.004, d, l, "square", .06); note(f / 2, f / 2, d, l, "triangle", .3); });
       [[349, .3], [466, 1.06], [698, 1.06]].forEach(([f, d]) => note(f, f, d, .85, "triangle", .16));
       [0, .3, .75, 1.06].forEach(d => { note(92, 48, d, .26, "sine", .8); puff(240, d, .12, .4); });
@@ -282,5 +336,5 @@ const Sound = (() => {
   ["touchend", "pointerup", "click"].forEach(e => addEventListener(e, () => { if (audio) unlock(); }, true));
   document.addEventListener("visibilitychange", () => { if (audio && document.hidden) { wasAway = true; audio.suspend(); } });
 
-  return { unlock, play, talk, record, voicesReady, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
+  return { unlock, play, background, talk, record, voicesReady, startTheme, stopTheme, state: () => audio ? audio.state : "off", names: Object.keys(list) };
 })();

@@ -14,7 +14,7 @@
                templegate  ravine  oldmine  sunkenruins  rootgate  torchhall  machinehall  sealedhall  goldgate  treasury  (the temple)
                snownight  bedroom  playroom  haunted  pumpkins  moon  mars  oddroom  oddhall  blockland  castle
                and the plain ones: meadow  canyon  garden  dusk  night  snow  beach
-     music     nothing yet: an empty spot for this level's own song later. Nothing plays it so far
+     music     this level's own song (music.js). Empty means no music yet
      outfits   the outfit each character wins here, by its name in wardrobe.js: { shaggy: "safari", curly: "tulips" }
                Anyone who isn't listed wins the next outfit in their own list
      everyone  true dresses the whole cast in those outfits while they are in this level. It is only for show: nobody's own clothes change
@@ -221,7 +221,7 @@ const THEMES = [
 
   /* 4. The Pirates: one night by the sea. Five rounds, and a door from each one to the next: a dark cave, two ships at play, the old town, a chicken auction, and the jail.
         Its backgrounds are in harbor.js, and pirateplay.js has the rest */
-  { name: "pirates", plan: COVE_PLAN, places: ["bonecave"], music: "", everyone: true, doors: true,
+  { name: "pirates", plan: COVE_PLAN, places: ["bonecave"], music: "pirates", everyone: true, doors: true,
     outfits: { shaggy: "pirate", chihuahua: "compasspup", sunglasses: "bodice", mustache: "captain", curly: "greencoat", beard: "wayfinder", golfer: "shipwright", wavy: "deckhand",
                stubble: "sashed", redhead: "finecoat", jolly: "admiral", catglasses: "patchwork", specs: "mapkeeper", goatee: "helmsman", aussie: "sailorpup" },
     cover: "seabattle", party: "harbortown", present: "treasure",
