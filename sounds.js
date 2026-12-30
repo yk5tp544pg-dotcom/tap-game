@@ -237,6 +237,13 @@ const Sound = (() => {
     sparkle: () => [1568, 2093, 2637].forEach((f, i) => note(f, f, i * .09, .4, "sine", .07)),
     waves:  () => { puff(380, 0, 1.8, .06); puff(620, .8, 1.5, .045); },
     farbattle: () => { note(120, 48, 0, .5, "sine", .16); puff(260, 0, .5, .07); puff(1500, .75, .5, .045); },
+    /* The bay */
+    ferryhorn: () => [0, .5].forEach((d, i) => { note(98, 98, d, i ? .8 : .3, "sawtooth", .16); note(147, 147, d, i ? .8 : .3, "sawtooth", .1); }),
+    putt:   () => { note(900, 500, 0, .06, "triangle", .7); puff(2600, 0, .04, .5); },
+    engine: () => { for (let i = 0; i < 14; i++) { note(70 + i * 5, 58 + i * 5, i * .09, .07, "sawtooth", .16); puff(300, i * .09, .04, .16); } },
+    shake:  () => [0, .09].forEach(d => puff(4200, d, .06, .45)),
+    gulp:   () => { note(300, 120, 0, .14, "sine", .7); note(160, 260, .14, .1, "sine", .5); },
+    reel:   () => { for (let i = 0; i < 22; i++) puff(i % 2 ? 3000 : 2300, i * .062, .02, .16); [523, 659, 587, 698, 659, 784].forEach((f, i) => note(f, f, i * .2, .13, "square", .05)); },
     softboom: () => { note(150, 60, 0, .3, "sine", .5); puff(420, 0, .3, .22); note(500, 900, .05, .14, "triangle", .16); },
     jingle: () => [2100, 2650, 1900, 2400].forEach((f, i) => note(f, f * .97, i * .07, .22, "triangle", .13)),
     echo:   () => [0, .15, .3].forEach((d, i) => { note(170, 105, d, .1, "sine", [.42, .14, .05][i]); puff(900, d, .05, [.22, .07, .03][i]); }),

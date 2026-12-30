@@ -265,24 +265,39 @@ const iris = (x, y) => { const g = addEffect(""); return { set(r) { g.innerHTML 
 const DOOR_X = 316, FAR = 700;
 let arriving = false;
 
-globalThis.throughDoor = async next => {
-  const door = $("background").querySelector(".exit"), way = door.dataset.way, leaves = [...door.querySelectorAll(".leaf")];
-  Sound.play(way === "lift" ? "stone" : "creak");
-  await animate(way === "lift" ? 1.2 : .8, t => {
+/* The parts of going through a door. A place whose way out is a ride puts them together its own way (DEPARTURES in bayplay.js) */
+const leaving = {
+  async openDoor() {
+    const door = $("background").querySelector(".exit"), way = door.dataset.way, leaves = [...door.querySelectorAll(".leaf")];
+    Sound.play(way === "lift" ? "stone" : "creak");
+    await animate(way === "lift" ? 1.2 : .8, t => {
+      const s = smooth(t);
+      for (const leaf of leaves) leaf.setAttribute("transform", way === "lift" ? `translate(${1.4 * Math.sin(t * 60) * (1 - t)},${-112 * s})` : `translate(${34 * leaf.dataset.side * s},0) scale(${1 - .92 * s},1)`);
+    });
+    Sound.play("sparkle");
+  },
+  /* Smaller and smaller, all the way inside. "floor" is how high the doorstep is */
+  goInside: (floor = 0, less = .5) => animate(1.1, t => {
     const s = smooth(t);
-    for (const leaf of leaves) leaf.setAttribute("transform", way === "lift" ? `translate(${1.4 * Math.sin(t * 60) * (1 - t)},${-112 * s})` : `translate(${34 * leaf.dataset.side * s},0) scale(${1 - .92 * s},1)`);
-  });
-  Sound.play("sparkle");
-  await blob.hopTo(DOOR_X);
-  await animate(1.1, t => {                            // smaller and smaller, all the way inside
-    const s = smooth(t);
-    blob.y = -9 * s - 6 * Math.abs(Math.sin(t * Math.PI * 3)) * (blob.rolls ? 0 : 1);
-    blob.wide = blob.tall = 1 - .5 * s;
+    blob.y = floor - 9 * s - 6 * Math.abs(Math.sin(t * Math.PI * 3)) * (blob.rolls ? 0 : 1);
+    blob.wide = blob.tall = 1 - less * s;
     blob.draw();
     $("blob").setAttribute("opacity", Math.min(1, (1 - t) * 4));
-  });
-  const dark = iris(DOOR_X, -46);
-  await animate(.6, t => dark.set(FAR * (1 - smooth(t))));
+  }),
+  async darken(x, y) { const dark = iris(x, y); await animate(.6, t => dark.set(FAR * (1 - smooth(t)))); },
+  async lighten(x, y) { const dark = iris(x, y); dark.set(0); await animate(.6, t => dark.set(FAR * smooth(t))); dark.done(); },
+};
+globalThis.DEPARTURES = {};
+
+globalThis.throughDoor = async next => {
+  let to = [DOOR_X, -46];
+  if (DEPARTURES[placeNow]) to = await DEPARTURES[placeNow](leaving);
+  else {
+    await leaving.openDoor();
+    await blob.hopTo(DOOR_X);
+    await leaving.goInside();
+  }
+  await leaving.darken(...to);
   arriving = true;
   return playLevel(next);
 };
@@ -290,8 +305,6 @@ globalThis.throughDoor = async next => {
 globalThis.comeThrough = () => {
   if (!arriving) return;
   arriving = false;
-  const dark = iris(40, -46);
-  dark.set(0);
-  animate(.6, t => dark.set(FAR * smooth(t))).then(() => dark.done());
+  leaving.lighten(40, -46);
 };
 }
