@@ -7,8 +7,8 @@
 const ALWAYS = ["puzzle", "eat"];
 
 /* Everything else is an extra: wrong answers, hard work, cheering, and taps.
-   There is only an extra if the whole round stays at this many, and those two come first. Make it 3 for more talking. */
-const MOST_IN_A_ROUND = 2;
+   There is only an extra if the whole round stays at this many, and those two come first. Make it 2 for less talking. */
+const MOST_IN_A_ROUND = 3;
 
 /* How often each extra gets a voice, if there is room. 1 is always, .5 is half the time. */
 const HOW_OFTEN = { look: .45, oops: .35, effort: .6, win: .6, help: .3 };
@@ -23,9 +23,9 @@ let inRound = false, saidThisRound = 0, stillToCome = 0, quietAt = 0;
 const lastSaid = {};                                     // each character's last word
 
 function startRound() { inRound = true; saidThisRound = stillToCome = 0; }
-/* How many of the ones that always happen are still ahead (game.js) */
+/* How many of the ones that always happen are still ahead (game.js). Friends who are there will want a bite too. */
 function expectVoices(many) { stillToCome = many; }
-const roomForMore = () => saidThisRound + stillToCome < MOST_IN_A_ROUND;
+const roomForMore = () => saidThisRound + stillToCome + (stillToCome ? pals().length : 0) < MOST_IN_A_ROUND;
 function endRound() { inRound = false; }
 const someoneIsTalking = () => performance.now() < quietAt;
 
