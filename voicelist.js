@@ -29,7 +29,7 @@ const VOICES = {
   stubble:    { heck: "puzzle look", huh: "puzzle look", googa: "puzzle look", ohno: "look oops", grunt: "effort", yum: "eat", yeah: "win" },
   mustache:   { ...FIRST_FOUR, grunt: "effort oops" },
   goatee:     { ...FIRST_FOUR, grunt: "effort oops" },
-  sunglasses: { heck: "puzzle look", huh: "puzzle look", what: "puzzle look", yum: "eat", alright: "win", woohoo: "win", yay: "win" },
+  sunglasses: { heck: "puzzle look", huh: "puzzle look", what: "puzzle look", yum: "eat", alright: "win", woohoo: "win", yay: "win", castle: "win" },
   chihuahua:  FIRST_FOUR,
   curly:      FIRST_FOUR,
   catglasses: FIRST_FOUR,
@@ -56,6 +56,7 @@ const WORD_FACES = {
   yeah:    { face: "happy", seconds: 1.4 },
   woohoo:  { face: "happy", seconds: 1.5 },
   yay:     { face: "happy", seconds: 1.5 },
+  castle:  { face: "happy", seconds: 2 },
 };
 
 const voiceFile = (who, word) => `voices/${who}-${word}.mp3`;
