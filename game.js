@@ -40,7 +40,7 @@ function show(screen) {
   clearTimeout(timer);                     // and any dress-up face
   if (screen !== "start") endShow();       // and the theme song (title.js)
   for (const id of ["start", "pick", "dress", "levels", "puzzles", "game"]) $(id).hidden = id !== screen;
-  if (screen !== "game") { dressedFor = null; endRound(); }    // back in their own clothes, and as noisy as they like (voices.js)
+  if (screen !== "game") { dressedFor = null; endRound(); Sound.background({}); }    // back in their own clothes, and as noisy as they like (voices.js)
 }
 
 /* ---------- Pick your character ---------- */
@@ -944,7 +944,7 @@ function listenFar() {
   airTimer = setTimeout(() => {
     const { air } = PLACES[placeNow] || {};
     if ($("game").hidden) return;
-    if (air && !document.hidden) Sound.play(air);
+    if (air && !document.hidden && !PLACE_SOUNDS[placeNow]?.hear) Sound.play(air);
     listenFar();
   }, 2500 + Math.random() * 4500);
 }
@@ -962,6 +962,7 @@ function setScene(place, choices = 3) {
   $("obstacle").removeAttribute("transform");
   for (const id of ["blob", "snack"]) for (const what of ["opacity", "visibility", "transform"]) $(id).removeAttribute(what);
   placeNow = place;
+  Sound.background(musicFor(THEMES[levelOf(levelNumber)].music, place));      // music.js
   listenFar();
   $("home").innerHTML = homePicture(character);
   fitScene();
@@ -1066,6 +1067,7 @@ async function party(level) {
 async function openPresent(level, button) {
   if (button.classList.contains("used")) return;      // only once
   button.classList.add("used");
+  Sound.background({});                               // the music has done its job
   run++;                                              // stop the dance
   Object.assign(blob, { x: 180, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0 });
   blob.draw();

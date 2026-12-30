@@ -79,6 +79,9 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `sounds.js` | Makes every sound effect and tune |
 | `voicelist.js` | **Who has which recordings, and when they use them.** Everybody has a list of their own, and this is where a new recording goes |
 | `voices.js` | How often they talk: always something like "what the heck?" at the puzzle, and always "mmmm" for a treat. Everything else only if there is room |
+| `music.js` | **The music in each level, and what each place sounds like.** How loud everything is |
+| `music/` | The music files. The tunes are our own, played by recorded instruments from MuseScore General (free, MIT license, © S. Christian Collins, Frank Wen, Michael Cowgill, and others) |
+| `tools/make_music.py`, `tools/make_songs.py` | Where the music comes from: the notes and the instruments. The game never runs these |
 | `voices/` | The recordings, named like `mustache-heck.mp3` |
 | `game.js` | The rules: tapping, bouncing, right and wrong answers |
 | `manifest.webmanifest`, `icon-180.png`, `icon-512.png` | Home Screen name and icon |
