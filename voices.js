@@ -70,10 +70,10 @@ function voice(who, moment, { delay = 0, like, extra = false } = {}) {
   return seconds ? { word, seconds: always && delay > .05 ? delay + seconds : seconds } : null;
 }
 
-/* Tapping a character makes any of their sounds, except the ones for finishing a round.
+/* Tapping a character goes through all of their sounds. During a round, the ones for finishing are saved for the end.
    In a round, taps count too. Once there have been enough, a tap is just a soft pop. */
 function sayAnything(who, delay = 0) {
-  const words = Object.keys(VOICES[who]).filter(word => VOICES[who][word] !== "win"), word = pickWord(who, "tap", words);
+  const words = Object.keys(VOICES[who]).filter(word => !inRound || VOICES[who][word] !== "win"), word = pickWord(who, inRound ? "tap" : "hello", words);
   if (inRound && (!roomForMore() || hasSaidEnough(who) || someoneIsTalking())) Sound.play("bop");
   else playWord(who, word, delay);
   return word;
