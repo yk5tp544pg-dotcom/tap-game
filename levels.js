@@ -11,8 +11,9 @@
                camp  campnight  farm  farmdusk  island  jungle  cove  bigtop  fair  parknight  snowwoods
                bonecave  seabattle  harbortown  chickenmarket  oldjail  (the pirates)
                ferrydock  golfgarden  hillroad  submarine  moviepalace  ballroom  seafront  (the bay)
+               mansionfront  portraithall  crystalparlor  ghostball  moonyard  (the mansion)
                templegate  ravine  oldmine  sunkenruins  rootgate  torchhall  machinehall  sealedhall  goldgate  treasury  (the temple)
-               snownight  bedroom  playroom  haunted  pumpkins  moon  mars  oddroom  oddhall  blockland  castle
+               snownight  bedroom  playroom  moon  mars  oddroom  oddhall  blockland  castle
                and the plain ones: meadow  canyon  garden  dusk  night  snow  beach
      music     this level's own song (music.js). Empty means no music yet
      outfits   the outfit each character wins here, by its name in wardrobe.js: { shaggy: "safari", curly: "tulips" }
@@ -36,7 +37,7 @@
      treats    true, along with doors, if there is a treat to eat in every round. Then the arrow button opens the door. Without it, the only treat is at the very end
      present   what the new clothes come in (a gift, if it isn't listed)
 
-   The last thing in the last puzzle is always a rescue: tree  mud  ice  cage  balloons  ocean  ufo  couch  web  vine  quicksand  goldcage  jaildog  skatebench
+   The last thing in the last puzzle is always a rescue: tree  mud  ice  cage  balloons  ocean  ufo  couch  vine  quicksand  goldcage  jaildog  skatebench  gateweb
 
    The game decides where each button goes, so the order of the objects doesn't matter.
    Too many objects? The extra ones are left out. Too few? It adds safe ones by itself.
@@ -90,8 +91,8 @@ const BAY_PLAN = [
 const ANSWERS = {
   campfire: { answer: "bucket",     maybe: "umbrella soap bottle digger broom pillow sponge" },
   gap:      { answer: "bridge",     maybe: "ladder rope rocket boat balloon saucer umbrella digger lifering plank rock" },
-  gate:     { answer: "key",        maybe: "bridge ladder rocket scissors digger rope balloon saucer remote goldkey" },
-  cave:     { answer: "flashlight", maybe: "teddy sun rocket battery remote digger candle lantern" },
+  gate:     { answer: "key",        maybe: "bridge ladder rocket scissors digger rope balloon saucer remote goldkey moonkey" },
+  cave:     { answer: "flashlight", maybe: "teddy sun rocket battery remote digger candle lantern crystalball" },
   bear:     { answer: "clock",      maybe: "trumpet banana carrot bottle bucket teddy digger rocket balloon candle toothbrush lantern" },
   snowman:  { answer: "sun",        maybe: "bucket digger rocket carrot umbrella flashlight broom candle lantern" },
   rain:     { answer: "umbrella",   maybe: "sun boat bucket lifering saucer rocket" },
@@ -103,28 +104,28 @@ const ANSWERS = {
   leaves:   { answer: "broom",      maybe: "digger bucket scissors rocket nest tissue comb" },
   pig:      { answer: "soap",       maybe: "bucket broom tissue duck bottle umbrella carrot banana pizzabox toothbrush comb sponge feed" },
   rock:     { answer: "digger",     maybe: "rocket rope ladder wheel bridge balloon saucer lever plank spoon" },
-  robot:    { answer: "battery",    maybe: "flashlight sun key remote wheel rocket candle lever goldkey lantern" },
+  robot:    { answer: "battery",    maybe: "flashlight sun key remote wheel rocket candle lever goldkey lantern moonkey" },
   vines:    { answer: "scissors",   maybe: "digger ladder rocket rope balloon saucer" },
-  car:      { answer: "wheel",      maybe: "battery key rope digger rocket lifering ladder saucer remote ball cone" },
+  car:      { answer: "wheel",      maybe: "battery key rope digger rocket lifering ladder saucer remote ball cone moonkey" },
   elephant: { answer: "tissue",     maybe: "sun nose flower pillow sock banana bottle umbrella soap bucket sponge" },
   mountain: { answer: "rocket",     maybe: "ladder rope balloon digger saucer bridge sun" },
   monkey:   { answer: "banana",     maybe: "carrot bottle teddy pizzabox rope nose ball shell egg feed" },
   bunny:    { answer: "carrot",     maybe: "banana flower teddy bottle pizzabox tissue nest egg feed" },
   mamaduck: { answer: "duck",       maybe: "boat nest teddy tissue lifering bottle flower ball egg feed" },
   lion:     { answer: "pillow",     maybe: "teddy clock bone nest bottle banana trumpet comb fish egg" },
-  penguin:  { answer: "sock",       maybe: "sun pillow umbrella teddy tissue nest shell fish shoe" },
+  penguin:  { answer: "sock",       maybe: "sun pillow umbrella teddy tissue nest shell fish shoe dancingshoes" },
   clown:    { answer: "nose",       maybe: "balloon tissue flower teddy trumpet soap umbrella ball cone sponge" },
-  alien:    { answer: "saucer",     maybe: "rocket remote key balloon boat wheel flashlight lantern" },
-  pirate:   { answer: "chest",      maybe: "boat key digger flashlight lifering bottle shell goldkey goldtriangle fish spoon rock lantern" },
+  alien:    { answer: "saucer",     maybe: "rocket remote key balloon boat wheel flashlight lantern moonkey" },
+  pirate:   { answer: "chest",      maybe: "boat key digger flashlight lifering bottle shell goldkey goldtriangle fish spoon rock lantern moonkey" },
   monster:  { answer: "teddy",      maybe: "nest pillow bottle flashlight sock soap tissue flower bone clock pizzabox balloon bandage ball candle egg lantern sponge" },
   toilet:   { answer: "plunger",    maybe: "broom bucket rope duck soap tissue boat umbrella nest lifering toothbrush cone sponge" },
   hen:      { answer: "nest",       maybe: "pillow bucket teddy sock carrot pizzabox tissue chest egg feed" },
   sink:     { answer: "pizzabox",   maybe: "plunger umbrella broom bucket soap duck tissue boat nest banana carrot flashlight cone lantern sponge" },
-  foot:     { answer: "sock",       maybe: "soap bucket pillow scissors bottle umbrella boat bandage shoe sponge" },
-  door:     { answer: "key",        maybe: "bridge ladder rocket scissors digger rope balloon saucer remote goldkey" },
+  foot:     { answer: "sock",       maybe: "soap bucket pillow scissors bottle umbrella boat bandage shoe sponge dancingshoes" },
+  door:     { answer: "key",        maybe: "bridge ladder rocket scissors digger rope balloon saucer remote goldkey moonkey" },
   plant:    { answer: "bucket",     maybe: "bottle umbrella sun scissors digger bone pizzabox banana carrot teddy" },
   skeleton: { answer: "bone",       maybe: "sock pillow broom teddy nose bandage" },
-  tv:       { answer: "remote",     maybe: "battery key pillow flashlight bucket clock scissors rocket saucer lantern" },
+  tv:       { answer: "remote",     maybe: "battery key pillow flashlight bucket clock scissors rocket saucer lantern moonkey" },
   raccoon:   { answer: "pizzabox",    maybe: "banana carrot bone nest duck teddy bucket sock soap bottle flower shell nose fish egg spoon shoe sponge feed" },
   crab:      { answer: "shell",       maybe: "bucket nest umbrella pillow chest sock pizzabox lifering boat flower duck cone egg" },
   whale:     { answer: "bucket",      maybe: "umbrella bottle boat sun lifering rocket duck soap balloon rope digger fish sponge" },
@@ -132,55 +133,56 @@ const ANSWERS = {
   sheep:     { answer: "scissors",    maybe: "comb broom sock soap flower umbrella sponge" },
   scarecrow: { answer: "trumpet",     maybe: "broom clock umbrella pillow bone rocket balloon nest teddy scissors flower" },
   cow:       { answer: "rocket",      maybe: "balloon ladder saucer flower bottle rope bucket umbrella feed" },
-  seal:      { answer: "ball",        maybe: "balloon duck bone nose clock teddy bucket umbrella plunger fish rock" },
+  seal:      { answer: "ball",        maybe: "balloon duck bone nose clock teddy bucket umbrella plunger fish rock crystalball" },
   popcorn:   { answer: "broom",       maybe: "digger bucket umbrella tissue pizzabox pillow scissors rocket nest bottle spoon" },
   hoop:      { answer: "bucket",      maybe: "umbrella soap bottle digger broom pillow sun candle boat lantern sponge" },
   walrus:    { answer: "toothbrush",  maybe: "soap bucket broom comb tissue bottle scissors carrot fish egg sponge" },
-  moose:     { answer: "battery",     maybe: "remote key flashlight sun candle scissors carrot flower lantern" },
+  moose:     { answer: "battery",     maybe: "remote key flashlight sun candle scissors carrot flower lantern moonkey" },
   yeti:      { answer: "comb",        maybe: "scissors broom soap toothbrush sock teddy umbrella flashlight lantern sponge" },
   snowdrift: { answer: "digger",      maybe: "broom bucket sun rocket flashlight umbrella candle sock carrot spoon lantern" },
-  windup:    { answer: "key",         maybe: "battery wheel remote clock scissors trumpet goldkey" },
+  windup:    { answer: "key",         maybe: "battery wheel remote clock scissors trumpet goldkey moonkey" },
   bigteddy:  { answer: "bandage",     maybe: "scissors tissue pillow teddy sock flower rope" },
   rocker:    { answer: "carrot",      maybe: "banana rope wheel flower bucket bone bottle feed" },
-  jigsaw:    { answer: "piece",       maybe: "scissors key ball teddy goldtriangle rock" },
-  pumpkin:   { answer: "candle",      maybe: "flashlight sun battery nose key bucket teddy lantern" },
+  jigsaw:    { answer: "piece",       maybe: "scissors key ball teddy goldtriangle rock moonkey portrait" },
   ghost:     { answer: "flashlight",  maybe: "sun candle teddy battery pillow sock remote tissue lantern" },
-  mummy:     { answer: "tissue",      maybe: "sock bandage pillow rope scissors broom bone" },
-  witch:     { answer: "broom",       maybe: "rocket balloon saucer wheel bandage umbrella boat" },
   astronaut: { answer: "rope",        maybe: "rocket saucer lifering balloon ladder bridge umbrella remote battery scissors digger" },
-  fallenstar: { answer: "balloon",    maybe: "rocket ladder saucer bandage rope sun battery umbrella bridge flashlight candle remote lantern" },
-  planet:    { answer: "lifering",    maybe: "ball wheel rope saucer sun balloon rocket bandage bridge umbrella" },
-  darkcave:  { answer: "lantern",     maybe: "flashlight candle sun battery rocket key goldkey digger teddy remote lever fish" },
+  fallenstar: { answer: "balloon",    maybe: "rocket ladder saucer bandage rope sun battery umbrella bridge flashlight candle remote lantern crystalball" },
+  planet:    { answer: "lifering",    maybe: "ball wheel rope saucer sun balloon rocket bandage bridge umbrella crystalball" },
+  darkcave:  { answer: "lantern",     maybe: "flashlight candle sun battery rocket key goldkey digger teddy remote lever fish moonkey crystalball" },
   shipgap:   { answer: "plank",       maybe: "bridge ladder rope rocket boat balloon saucer umbrella digger lifering rock duck fish" },
   muddypigs: { answer: "sponge",      maybe: "soap bucket broom tissue duck bottle umbrella carrot banana pizzabox toothbrush comb feed corn sock" },
   chickenrun: { answer: "feed",       maybe: "nest egg carrot banana pizzabox teddy bucket flower rope broom spoon bottle trumpet pillow" },
-  ferrygate: { answer: "ticket",      maybe: "boat lifering rocket balloon saucer key goldkey cartkey rope bridge plank fish ladder" },
+  ferrygate: { answer: "ticket",      maybe: "boat lifering rocket balloon saucer key goldkey cartkey rope bridge plank fish ladder moonkey" },
   minigolf:  { answer: "putter",      maybe: "broom umbrella plunger ball digger lever spoon trumpet ladder rock bone toothbrush plank" },
-  golfcart:  { answer: "cartkey",     maybe: "key goldkey battery wheel remote rope rocket scissors goldtriangle piece" },
+  golfcart:  { answer: "cartkey",     maybe: "key goldkey battery wheel remote rope rocket scissors goldtriangle piece moonkey" },
   fishwindow: { answer: "fishfood",   maybe: "feed bottle shell fish egg pizzabox banana carrot bone duck spoon flashlight lantern bucket" },
-  moviereel: { answer: "filmreel",    maybe: "remote battery flashlight wheel candle lantern key ball lifering piece" },
-  skatebench: { answer: "skates",     maybe: "sock shoe wheel rocket ball boat saucer teddy" },
+  moviereel: { answer: "filmreel",    maybe: "remote battery flashlight wheel candle lantern key ball lifering piece moonkey" },
+  skatebench: { answer: "skates",     maybe: "sock shoe wheel rocket ball boat saucer teddy dancingshoes" },
+  frontdoors:    { answer: "moonkey",      maybe: "key goldkey cartkey goldtriangle ladder rocket scissors digger rope remote battery lever" },
+  emptyframe:    { answer: "portrait",     maybe: "piece goldtriangle clock filmreel" },
+  crystaltable:  { answer: "crystalball",  maybe: "candle lantern flashlight sun lifering clock" },
+  shoelessghost: { answer: "dancingshoes", maybe: "shoe sock skates boot wheel" },
   /* rescues */
   tree:     { answer: "ladder",     maybe: "rope balloon rocket umbrella saucer bridge digger scissors pillow broom" },
   mud:      { answer: "rope",       maybe: "ladder lifering bridge digger soap bucket boat broom balloon umbrella rocket plunger plank sponge" },
   ice:      { answer: "sun",        maybe: "flashlight digger rocket bucket umbrella broom candle lantern", place: "snowwoods" },
-  cage:     { answer: "key",        maybe: "scissors digger ladder rocket remote saucer goldkey" },
+  cage:     { answer: "key",        maybe: "scissors digger ladder rocket remote saucer goldkey moonkey" },
   balloons: { answer: "scissors",   maybe: "pillow ladder rope digger umbrella rocket" },
   ocean:    { answer: "lifering",   maybe: "boat rope bridge duck balloon ladder saucer rocket bucket umbrella ball", place: "island" },
-  ufo:      { answer: "remote",     maybe: "ladder rope rocket saucer balloon battery scissors umbrella key" },
+  ufo:      { answer: "remote",     maybe: "ladder rope rocket saucer balloon battery scissors umbrella key moonkey" },
   couch:    { answer: "pizzabox",   maybe: "banana carrot bone teddy pillow bottle broom rope scissors trumpet clock balloon flashlight flower soap plunger egg spoon shoe fish lantern sponge" },
-  web:      { answer: "scissors",   maybe: "broom ladder rope digger umbrella rocket balloon comb bucket pillow" },
-  vine:       { answer: "ladder",       maybe: "scissors rocket balloon rope digger saucer pillow bridge plank goldkey nest lifering" },
+  gateweb:  { answer: "broom",      maybe: "scissors ladder rope digger umbrella rocket balloon comb bucket pillow sponge feed" },
+  vine:       { answer: "ladder",       maybe: "scissors rocket balloon rope digger saucer pillow bridge plank goldkey nest lifering moonkey" },
   oldbridge:  { answer: "plank",        maybe: "bridge ladder rope rocket boat balloon saucer umbrella digger lifering rock" },
-  minecart:   { answer: "wheel",        maybe: "battery rope digger rocket lifering ladder saucer remote ball goldkey lever plank bandage" },
+  minecart:   { answer: "wheel",        maybe: "battery rope digger rocket lifering ladder saucer remote ball goldkey lever plank bandage moonkey" },
   crocodile:  { answer: "fish",         maybe: "banana carrot bone pizzabox teddy pillow toothbrush duck sock bucket broom rope plank ladder boat chest egg shoe feed" },
   quicksand:  { answer: "rope",         maybe: "ladder bridge plank lifering balloon digger bucket umbrella boat broom rocket saucer" },
-  darktunnel: { answer: "flashlight",   maybe: "candle sun battery teddy remote rocket goldkey digger fish lantern" },
-  boulder:    { answer: "lever",        maybe: "digger rocket rope ladder bridge plank wheel balloon saucer remote key goldkey broom rock" },
-  secretdoor: { answer: "goldtriangle", maybe: "key goldkey piece lever digger rocket scissors remote saucer ladder rock" },
+  darktunnel: { answer: "flashlight",   maybe: "candle sun battery teddy remote rocket goldkey digger fish lantern moonkey crystalball" },
+  boulder:    { answer: "lever",        maybe: "digger rocket rope ladder bridge plank wheel balloon saucer remote key goldkey broom rock moonkey" },
+  secretdoor: { answer: "goldtriangle", maybe: "key goldkey piece lever digger rocket scissors remote saucer ladder rock moonkey" },
   guardian:   { answer: "clock",        maybe: "trumpet banana carrot bucket teddy digger rocket balloon candle flashlight fish bone toothbrush tissue lantern" },
-  jaildog:    { answer: "bone",         maybe: "bucket saucer banana carrot teddy pizzabox bottle duck sock rope digger ball shell fish shoe egg key goldkey lever scissors rocket feed ladder" },
-  goldcage:   { answer: "goldkey",      maybe: "key goldtriangle lever scissors digger rocket rope remote saucer" },
+  jaildog:    { answer: "bone",         maybe: "bucket saucer banana carrot teddy pizzabox bottle duck sock rope digger ball shell fish shoe egg key goldkey lever scissors rocket feed ladder moonkey" },
+  goldcage:   { answer: "goldkey",      maybe: "key goldtriangle lever scissors digger rocket rope remote saucer moonkey" },
 };
 
 const THEMES = [
@@ -209,14 +211,18 @@ const THEMES = [
       { snack: "watermelon",   path: [["lion", "digger", "bridge", "wheel"], ["mud", "shoe", "fish"]] },
     ] },
 
-  /* 3. The Spooky Night: friendly things that go bump */
-  { name: "spooky", places: ["haunted", "pumpkins"], music: "", outfits: { shaggy: "skeleton" },
+  /* 3. The Old Mansion: a mysterious house where everybody is friendly, in five rounds, each with a treat, and then through a door to the next room.
+        Its backgrounds are in mansion.js, and mansionplay.js has the rest. In round 1, the right key has the same shape on it as the lock */
+  { name: "spooky", plan: COVE_PLAN, places: ["mansionfront"], music: "", everyone: true, doors: true, treats: true,
+    outfits: { shaggy: "skeleton", chihuahua: "batpup", sunglasses: "tealgown", mustache: "undertaker", curly: "mosscape", beard: "tweedcoat", golfer: "groundskeeper", wavy: "bellhop",
+               stubble: "sheetghost", redhead: "winegown", jolly: "butler", catglasses: "mothmaid", specs: "clockkeeper", goatee: "pinstripes", aussie: "sheetpup" },
+    cover: "mansionfront", party: "ghostball",
     puzzles: [
-      { snack: "pretzel",      path: [["pumpkin", "spoon", "duck"]] },
-      { snack: "lollipop",     path: [["ghost", "boat", "carrot"], ["gate", "duck", "nose"]] },
-      { snack: "cupcake",      path: [["mummy", "key", "boat"], ["campfire", "banana", "plunger"]] },
-      { snack: "corn",         path: [["witch", "banana", "clock"], ["monster", "trumpet", "carrot"], ["scarecrow", "sock", "boat", "key"]] },
-      { snack: "donut",        path: [["skeleton", "flower", "bucket", "clock"], ["web", "duck", "banana"]] },
+      { snack: "pretzel",      path: [["frontdoors", "starkey", "heartkey"]],         places: ["mansionfront"] },
+      { snack: "lollipop",     path: [["emptyframe", "banana", "plunger"]],           places: ["portraithall"] },
+      { snack: "cupcake",      path: [["crystaltable", "teddy", "portrait"]],          places: ["crystalparlor"] },
+      { snack: "corn",         path: [["shoelessghost", "crystalball", "boat"]],      places: ["ghostball"] },
+      { snack: "donut",        path: [["gateweb", "dancingshoes", "portrait"]],        places: ["moonyard"] },
     ] },
 
   /* 4. The Pirates: one night by the sea. Five rounds, and a door from each one to the next: a dark cave, two ships at play, the old town, a chicken auction, and the jail.

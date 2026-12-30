@@ -5,7 +5,7 @@ Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the 
 the one object that solves the problem. Solving puzzles opens more of them, and finishing
 a level wins a new outfit. There are 10 levels, and each character has at least 9 outfits to win.
 
-The levels, in order: a day across the bay (six rounds), the jungle cruise, the spooky night, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, the theme park, and The Lost Temple.
+The levels, in order: a day across the bay (six rounds), the jungle cruise, the old mansion, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, the theme park, and The Lost Temple.
 
 Every level has the same five puzzles (The Lost Temple adds two more rescues):
 
@@ -48,7 +48,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `circus.js` | The seal, the popcorn machine, and the hot hoop |
 | `snowday.js` | The walrus, the moose, the yeti, and the snowdrift |
 | `toybox.js` | The wind-up mouse, the big teddy, the rocking horse, and the jigsaw puzzle |
-| `spooky.js` | The pumpkin, the ghost, the mummy, the witch, and the giant web |
+| `spooky.js` | The friendly ghost in the dark, and the candle |
 | `space.js` | The astronaut, the fallen star, and the planet with no ring |
 | `temple.js` | Everything in the way in The Lost Temple (the vine, the bridge, the crocodile, the secret door, and more), its objects, and its treasure chest |
 | `places.js` | The scenery behind the path: barns, tents, palm trees, planets, and more |
@@ -61,6 +61,8 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `pirateplay.js` | What is in the way in each pirate round, the lantern, sponge, and chicken feed, and how a door opens onto the next round |
 | `bay.js` | The bay level's painted scenes: the ferry dock, the golf course, the road over the harbor, the submarine, the movie palace, and the ballroom. Also the two rides in between |
 | `bayplay.js` | What is in the way in each bay round, the six new objects, the ferry and golf cart rides, the little movie, and the roller skating |
+| `mansion.js` | The old mansion's five painted scenes: the front doors, the portrait hall, the parlor, the ballroom, and the garden wall. **Colors for the whole mansion are at the top** |
+| `mansionplay.js` | What is in the way in each mansion round, the three keys, the portrait, the crystal ball, the dancing shoes, and how each door opens |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
 | `gags.js` | The silly surprises that belong to one object: the tissue mummy, the dancing chicken, the bucket hat, the duck parade, and about 50 in all. **Copy one to invent your own** |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |

@@ -267,10 +267,10 @@ let arriving = false;
 
 /* The parts of going through a door. A place whose way out is a ride puts them together its own way (DEPARTURES in bayplay.js) */
 const leaving = {
-  async openDoor() {
+  async openDoor(seconds, sound) {
     const door = $("background").querySelector(".exit"), way = door.dataset.way, leaves = [...door.querySelectorAll(".leaf")];
-    Sound.play(way === "lift" ? "stone" : "creak");
-    await animate(way === "lift" ? 1.2 : .8, t => {
+    Sound.play(sound || (way === "lift" ? "stone" : "creak"));
+    await animate(seconds || (way === "lift" ? 1.2 : .8), t => {
       const s = smooth(t);
       for (const leaf of leaves) leaf.setAttribute("transform", way === "lift" ? `translate(${1.4 * Math.sin(t * 60) * (1 - t)},${-112 * s})` : `translate(${34 * leaf.dataset.side * s},0) scale(${1 - .92 * s},1)`);
     });
@@ -288,6 +288,7 @@ const leaving = {
   async lighten(x, y) { const dark = iris(x, y); dark.set(0); await animate(.6, t => dark.set(FAR * smooth(t))); dark.done(); },
 };
 globalThis.DEPARTURES = {};
+globalThis.openWay = leaving.openDoor;      // for a place where solving the puzzle opens the door (mansionplay.js)
 
 globalThis.throughDoor = async next => {
   let to = [DOOR_X, -46];

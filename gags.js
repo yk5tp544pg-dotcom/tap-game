@@ -551,4 +551,28 @@ add("candle", "again", "laugh", async prop => {
   }
   await wait(.4);
 });
+
+/* ---------- From the old mansion ---------- */
+
+/* Boo. Well, almost */
+add("portrait", "sneeze", "both", async prop => {
+  await prop.move(beside({ x: blob.x + 74, y: -40, size: .8 }), .6, 40); await wait(.3); await animate(.7, t => { prop.turn = -14 * smooth(t); prop.draw(); });
+  Sound.play("achoo"); puff(prop.x - 30, prop.y, 12); prop.turn = 12; prop.draw(); blob.look(0); const x = blob.x; await pose(.7, t => { blob.x = x + 5 * Math.sin(t * 70) * (1 - t); prop.turn = 12 * easeOff(t); prop.draw(); });
+});
+/* It can see the future, and the future is a duck */
+add("crystalball", "duck", "laugh", async prop => {
+  await prop.move(beside({ x: blob.x + 72, y: -40, size: .8 }), .6, 40); Sound.play("twinkle"); blob.mood("wow"); await animate(.9, t => { prop.turn = 8 * Math.sin(t * 18); prop.draw(); });
+  prop.el.innerHTML = draws(ITEMS.crystalball + `<g transform="scale(.6)">${pics("duck")}</g>`); Sound.play("quack"); blob.look(0); await wait(.8); Sound.play("quack"); await blob.squish(.35);
+});
+/* These know the steps already */
+add("dancingshoes", "tap", "both", async prop => {
+  await prop.move(beside({ x: blob.x + 76, y: 0, size: .8 }), .6, 40); const x = prop.x; let step = 0;
+  await animate(1.9, t => { prop.x = x + 22 * Math.sin(t * Math.PI * 4); prop.y = -16 * Math.abs(Math.sin(t * Math.PI * 8)); prop.turn = 14 * Math.sin(t * Math.PI * 8); prop.draw(); if (t > step / 8) { step++; Sound.play("clunk"); } });
+  blob.look(0); await blob.squish(.3);
+});
+/* The wrong keys only want to be keys */
+for (const key of ["starkey", "heartkey"]) add(key, "ticklish", "laugh", async prop => {
+  await prop.move({ x: OBSTACLE_X - 34, y: -44, size: .55, turn: 90 }, .6, 30); Sound.play("locked"); await animate(.6, t => { prop.turn = 90 + 16 * Math.sin(t * 30); prop.draw(); });
+  Sound.play("giggle"); await animate(.8, t => { prop.y = -44 - 12 * Math.abs(Math.sin(t * Math.PI * 4)); prop.turn = 90 + 360 * smooth(t); prop.draw(); }); blob.look(0); await wait(.3);
+});
 }

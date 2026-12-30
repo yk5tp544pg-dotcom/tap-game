@@ -122,8 +122,6 @@ const PLACES = {
   snownight: { sky: "#7E97B8", rays: "#879FBE", far: "#8FA9C2", near: "#C6D6E0", ground: "#B2C6D3", light: BUTTER, moon: true, leaf: "#6F8F94", snowy: true, behind: [["pine", 40, 1.1], ["pine", 100, .8], ["igloo", 300, 1]] },
   bedroom:  { sky: "#CFE2E6", rays: "#D8E8EB", far: "#EBC48F", near: "#E2B57C", ground: "#C98F78", tile: "#D7A089", light: BUTTER, glass: "#E6F2F2", straight: true, shape: "room", curtain: ["#E08B70", "#F7EBD4"], behind: [["shelf", 66, 1], ["blocks", 30, .9], ["toybox", 330, .9]] },      // a sunny kid's room
   playroom: { sky: "#F2DFA9", rays: "#F6E7BC", far: "#9CC0B4", near: "#8AB2A5", ground: "#7E9DB0", tile: "#8FAEBF", light: BUTTER, glass: "#E6F2F2", straight: true, shape: "room", curtain: ["#6BA89C", "#F7EBD4"], behind: [["shelf", 70, 1], ["toybox", 36, .85], ["blocks", 326, 1]] },
-  haunted:  { sky: "#8579A8", rays: "#8D82AF", far: "#6C5F8E", near: "#5E527D", ground: "#51486B", light: "#F3DC9A", moon: true, bigmoon: true, behind: [["haunted", 70, 1], ["deadtree", 330, 1.1]] },      // a cozy Halloween night
-  pumpkins: { sky: "#E9A97F", rays: "#EDB68F", far: "#A87A86", near: "#8A6A80", ground: "#6F5870", light: "#F6DFA6", moon: true, bigmoon: true, behind: [["deadtree", 26, 1.2], ["patch", 105, 1], ["patch", 322, 1.1]] },
   moon:     { sky: "#4F5D86", rays: "#56648D", far: "#8C93AE", near: "#A2A8BE", ground: "#B4B8C8", light: BUTTER, moon: true, space: true, behind: [["ringworld", 285, 1.15], ["crater", 40, 1], ["base", 330, .85]] },      // gray moon dust
   mars:     { sky: "#6B4F74", rays: "#73577B", far: "#C07A62", near: "#D08A68", ground: "#D79A72", light: BUTTER, moon: true, space: true, behind: [["ringworld", 60, .9], ["crater", 320, 1.05], ["crater", 100, .7]] },
   /* The Jump-and-Run Kingdom, painted one by one in kingdom.js. "props" is how the things in the way look here (kingdomplay.js) */
@@ -166,6 +164,12 @@ const PLACES = {
   ballroom:    { paint: "ballroom",    sky: "#E9D3A8", ground: "#D79A4E", air: "sparkle", step: "echo" },
   bayview:     { paint: "bayview",     sky: "#A9D6E2", ground: "#3F8CAE" },
   seafront:    { paint: "seafront",    sky: "#A9D6E2", ground: "#E3C79C", air: "waves" },
+  /* The Old Mansion, painted one by one in mansion.js */
+  mansionfront:  { paint: "mansionfront",  sky: "#26364D", ground: "#5A5759", air: "owl" },
+  portraithall:  { paint: "portraithall",  sky: "#3F2A32", ground: "#7C4F45", step: "plank" },
+  crystalparlor: { paint: "crystalparlor", sky: "#24403F", ground: "#50474C", air: "sparkle" },
+  ghostball:     { paint: "ghostball",     sky: "#3C3239", ground: "#83584A", air: "sparkle", step: "plank" },
+  moonyard:      { paint: "moonyard",      sky: "#26364D", ground: "#5A5759", air: "owl" },
   /* The Lost Temple. These are painted one by one in ruins.js.  step = how the footsteps sound.  air = what you hear in the distance (sounds.js) */
   templegate:  { paint: "templegate",  sky: "#EBD49B", ground: "#4F6240", air: "birds" },
   ravine:      { paint: "ravine",      sky: "#EAD09A", ground: "#2B4745", air: "wind", step: "plank" },
