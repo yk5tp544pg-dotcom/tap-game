@@ -3,14 +3,14 @@
    Two things play at the same time, softly, under everything else:
      - the level's song, which keeps going from room to room
      - the place itself: dripping water, waves, creaky wood
-   The files are in the "music" folder. They are all our own, made by tools/make_music.py.
+   The files are in the "music" folder. The tunes are all our own, made by tools/make_music.py.
 
    To give another level a song: add it to SONGS, and put its name in that level's "music" in levels.js.
    ============================================================ */
 
 /* Every file, and how many seconds it takes before it goes around again */
 const LOOPS = {
-  "pirates-tune": 66.24, "pirates-drums": 11.04,
+  "pirates-tune": 70.56, "pirates-drums": 10.08,
   "place-cave": 18, "place-ship": 18, "place-town": 18, "place-market": 18, "place-jail": 18,
 };
 const loopFile = name => `music/${name}.mp3`;
@@ -24,11 +24,11 @@ const PLACE_LOUDNESS = .6;
 /* In each place: what you hear there, how much of the tune and the drums (1 is all of it),
    and "behind", if the song sounds like it comes from behind a wall. Smaller is a thicker wall. */
 const PLACE_SOUNDS = {
-  bonecave:      { hear: "place-cave",   tune: .75, drums: 0,  behind: 1500 },
+  bonecave:      { hear: "place-cave",   tune: 1,   drums: 0,  behind: 4500 },
   seabattle:     { hear: "place-ship",   tune: 1,   drums: 1 },
   harbortown:    { hear: "place-town",   tune: 1,   drums: .55 },
   chickenmarket: { hear: "place-market", tune: 1,   drums: .85 },
-  oldjail:       { hear: "place-jail",   tune: .8,  drums: .3, behind: 2200 },
+  oldjail:       { hear: "place-jail",   tune: .9,  drums: .3, behind: 3500 },
 };
 
 /* Everything that should be playing for this song in this place */
