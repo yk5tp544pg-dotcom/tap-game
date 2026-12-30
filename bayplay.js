@@ -127,7 +127,6 @@ addScene("minigolf", {
     Sound.play("pop");
     await animate(.2, t => up(70 * (1 - t)));
     hidden.remove();
-    await blob.hopTo(X - 80);
   },
 });
 
@@ -319,13 +318,6 @@ addScene("skatebench", {
     blob.mood("giggle"); friend.mood("giggle");
     await glide(3.4, 2, 180, 92, [blob, friend]);
     await hooray();
-    /* A treat rolls in, on skates of its own */
-    const treat = $("snack");
-    treat.innerHTML = `<g transform="translate(${SNACK_X},0)">${at(-9, -2, .5, inked(skate, 5)) + at(0, -22, 1, snackArt("icecream"))}</g>`;
-    treat.removeAttribute("visibility");
-    Sound.play("whee");
-    await animate(.8, t => treat.setAttribute("transform", `translate(${180 * (1 - smooth(t))},0)`));
-    treat.removeAttribute("transform");
   },
 });
 /* After the treat: once more around the floor, with a spin at the end */
@@ -346,8 +338,8 @@ const dolphinArt = shape("M-34,8 L-54,18 Q-50,6 -56,-6 Q-42,-6 -34,2Z M2,-15 Q0,
 /* Up the ramp, onto the ferry, and across the water */
 DEPARTURES.ferrydock = async ({ openDoor, goInside, darken, lighten }) => {
   await openDoor();
-  await blob.hopTo(256);
-  await animate(.6, t => { blob.x = mix(256, 316, t); blob.y = -14 * Math.min(1, t * 1.8) - (blob.rolls ? 0 : 5 * Math.abs(Math.sin(t * Math.PI * 2))); blob.draw(); });
+  const from = blob.x;
+  await animate(.6, t => { blob.x = mix(from, 316, t); blob.y = -14 * Math.min(1, t * 1.8) - (blob.rolls ? 0 : 5 * Math.abs(Math.sin(t * Math.PI * 2))); blob.draw(); });
   await goInside(-14, .3);
   Sound.play("ferryhorn");
   await darken(316, -50);

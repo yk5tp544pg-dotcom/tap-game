@@ -33,6 +33,7 @@
      cover     a painted place (ruins.js) for this level's card
      party     where the present is opened (the meadow, if it isn't listed)
      doors     true if every puzzle but the last ends at a door that leads straight into the next one (pirateplay.js). The background needs an "exit"
+     treats    true, along with doors, if there is a treat to eat in every round. Then the arrow button opens the door. Without it, the only treat is at the very end
      present   what the new clothes come in (a gift, if it isn't listed)
 
    The last thing in the last puzzle is always a rescue: tree  mud  ice  cage  balloons  ocean  ufo  couch  web  vine  quicksand  goldcage  jaildog  skatebench
@@ -183,9 +184,9 @@ const ANSWERS = {
 };
 
 const THEMES = [
-  /* 1. The Bay: one sunny day out, in six rounds, with a door or a ride from each one to the next. A ferry, a little golf course, a golf cart,
+  /* 1. The Bay: one sunny day out, in six rounds, each with a treat, and then a door or a ride to the next one. A ferry, a little golf course, a golf cart,
         a submarine, an old movie palace, and roller skating in the ballroom. Its backgrounds are in bay.js, and bayplay.js has the rest */
-  { name: "bay", plan: BAY_PLAN, places: ["ferrydock"], music: "", everyone: true, doors: true,
+  { name: "bay", plan: BAY_PLAN, places: ["ferrydock"], music: "", everyone: true, doors: true, treats: true,
     outfits: { shaggy: "tropical", sunglasses: "sunset", mustache: "flowers", chihuahua: "shorescarf", curly: "shorestripes", beard: "harborjacket", golfer: "shoreargyle", wavy: "denimcrew",
                stubble: "shorezip", redhead: "shoredots", jolly: "shorelinen", catglasses: "shoresquares", specs: "shorevest", goatee: "shorewaves", aussie: "shorecollar" },
     cover: "bayview", party: "seafront", present: "suitcase",
