@@ -11,7 +11,7 @@ const ALWAYS = ["puzzle", "eat"];
 const MOST_IN_A_ROUND = 3;
 
 /* How often each extra gets a voice, if there is room. 1 is always, .5 is half the time. */
-const HOW_OFTEN = { look: .45, oops: .35, effort: .6, win: .6, help: .3 };
+const HOW_OFTEN = { look: .45, oops: .35, effort: .6, eat: .5, win: .6, help: .3 };
 
 for (const who in VOICES) for (const word in VOICES[who]) Sound.record(`${who}-${word}`, voiceFile(who, word));
 
@@ -25,7 +25,7 @@ const lastSaid = {};                                     // each character's las
 function startRound() { inRound = true; saidThisRound = stillToCome = 0; }
 /* How many of the ones that always happen are still ahead (game.js). Friends who are there will want a bite too. */
 function expectVoices(many) { stillToCome = many; }
-const roomForMore = () => saidThisRound + stillToCome + (stillToCome ? pals().length : 0) < MOST_IN_A_ROUND;
+const roomForMore = () => saidThisRound + stillToCome + (stillToCome && friend.here ? pals().length : 0) < MOST_IN_A_ROUND;
 function endRound() { inRound = false; }
 const someoneIsTalking = () => performance.now() < quietAt;
 
@@ -43,15 +43,17 @@ function playWord(who, word, delay) {
 }
 
 /* ---------- Something happened, so somebody might say something ----------
+   "extra" is for things that aren't really treats.
    "moment" is one of the words in voicelist.js. "like" is the word that suits it best, for those who have it.
    Returns { word, seconds } when they do, and null when they stay quiet. */
-function voice(who, moment, { delay = 0, like } = {}) {
-  const always = ALWAYS.includes(moment), words = wordsFor(who, moment);
+function voice(who, moment, { delay = 0, like, extra = false } = {}) {
+  const always = ALWAYS.includes(moment) && !extra, words = wordsFor(who, moment);
   if (!inRound || !words.length) return null;
   if (always) {
     stillToCome = Math.max(0, stillToCome - 1);
     delay = Math.max(delay, (quietAt - performance.now()) / 1000 + .05);       // wait for whoever is talking
-  } else if (!roomForMore() || someoneIsTalking() || Math.random() >= HOW_OFTEN[moment]) return null;
+  } else if (!roomForMore() || (someoneIsTalking() && moment !== "win") || Math.random() >= HOW_OFTEN[moment]) return null;
+  if (moment === "win") delay = Math.max(delay, (quietAt - performance.now()) / 1000 + .05);      // the cheer comes after the "mmmm"
   const word = words.includes(like) && like !== lastSaid[who] ? like : pickWord(who, moment, words), seconds = playWord(who, word, delay);
   return seconds ? { word, seconds: always && delay > .05 ? delay + seconds : seconds } : null;
 }
