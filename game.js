@@ -900,6 +900,7 @@ async function playPart(number) {
   level.door = theme.doors && round + 1 < rounds ? levelNumber + 1 : 0;      // which puzzle is behind the door (pirateplay.js)
   level.treat = !level.door || theme.treats;          // with "treats", there is something to eat in every round, and the door opens after it
   /* Somebody to call over (helpers.js). When a friend is stuck, only in the rescues in teamwork.js */
+  expectVoices(parts.length - number + (level.treat ? 1 : 0));      // voices.js
   const stuck = info.friend ? friendFor(levelNumber) : null;
   level.helper = (stuck ? TEAMWORK[level.obstacle] : level.canCall) ? whoCanHelp(levelNumber, stuck) : null;
   level.goesWell = level.helper && willHelp(level.helper);
@@ -924,7 +925,7 @@ async function playPart(number) {
   blob.start();
   comeThrough();                                      // out of the dark, if they came in by a door
   await blob.hopTo(OBSTACLE_X - info.half - (blob.rolls ? 57 : 50));          // the wheelchair needs a little more room
-  const said = voice(character, "look");          // voices.js
+  const said = voice(character, "puzzle");        // "what the heck?" (voices.js)
   if (info.friend && !said) voice(friend.who, "help", { delay: .4 });     // "over here!"
   await Promise.all([wait(said?.seconds || 0), perform(blob, wonder, { said: said?.word })]);      // what's this? (acting.js)
 

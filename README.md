@@ -78,7 +78,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
 | `voicelist.js` | **Who has which recordings, and when they use them.** Everybody has a list of their own, and this is where a new recording goes |
-| `voices.js` | How often they talk: never more than two sounds in a round |
+| `voices.js` | How often they talk: always something like "what the heck?" at the puzzle, and always "mmmm" for a treat. Everything else only if there is room |
 | `voices/` | The recordings, named like `mustache-heck.mp3` |
 | `game.js` | The rules: tapping, bouncing, right and wrong answers |
 | `manifest.webmanifest`, `icon-180.png`, `icon-512.png` | Home Screen name and icon |

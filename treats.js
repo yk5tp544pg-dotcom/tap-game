@@ -158,9 +158,9 @@ async function passBite(name, pal, later) {
   bite.remove();
   pal.mood("chew");
   Sound.play(biteSound(name));
-  voice(pal.who, "eat", { delay: .3 });
+  const said = voice(pal.who, "eat", { delay: .3 });
   crumbs(pal.x);
-  await pal.squish(.7);
+  await Promise.all([pal.squish(.7), wait(said?.seconds || 0)]);      // everybody gets a turn to say "mmmm"
 }
 
 /* ---------- Dances ----------
