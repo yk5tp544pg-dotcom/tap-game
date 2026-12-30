@@ -47,7 +47,7 @@ const Sound = (() => {
   }
   function startOver() {
     stopTheme();
-    for (const who in speaking) delete speaking[who];
+    speaking.clear();
     playing = {};
     const old = audio;
     audio = null;
@@ -98,7 +98,7 @@ const Sound = (() => {
 
   /* ---------- Recorded voices ----------
      The files load right away, and get ready to play after the first tap. */
-  const clips = {}, speaking = {};
+  const clips = {}, speaking = new Set();
   function record(name, file) {
     clips[name] = { file: fetch(file).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) };
   }
@@ -112,14 +112,17 @@ const Sound = (() => {
   function talk(who, name, speed = 1, delay = 0) {
     const sound = clips[name] && clips[name].sound;
     if (!sound || audio.state !== "running") return 0;
-    for (const one in speaking) { speaking[one].stop(); delete speaking[one]; }
-    const player = speaking[who] = audio.createBufferSource(), loud = audio.createGain();
+    const start = audio.currentTime + delay, end = start + sound.duration / speed;
+    for (const one of speaking) one.stop(one.until = Math.min(one.until, start));       // one at a time, but whoever is talking can go on until this one starts
+    const player = audio.createBufferSource(), loud = audio.createGain();
+    player.until = end;
+    player.onended = () => speaking.delete(player);
+    speaking.add(player);
     player.buffer = sound;
     player.playbackRate.value = speed;
     loud.gain.value = 1.3;
     player.connect(loud);
     loud.connect(volume);
-    const start = audio.currentTime + delay, end = start + sound.duration / speed;
     player.start(start);
     music.gain.cancelScheduledValues(audio.currentTime);
     music.gain.setTargetAtTime(.45, start, .04);                     // the music steps back...
