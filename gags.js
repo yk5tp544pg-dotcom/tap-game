@@ -345,7 +345,7 @@ add("wheel", "donut", "laugh", async prop => {
   await prop.move(beside({ y: -27, size: .6 }), .5, 30); const x = prop.x; Sound.play("sweep"); blob.look(-1); await prop.move({ x: view.left - 60, turn: -620 }, .7);
   prop.el.innerHTML = draws(circle(0, 0, 45, TAN) + shape("M-40,0 Q-44,-40 0,-41 Q44,-40 40,2 Q34,16 24,6 Q12,24 2,10 Q-14,26 -22,8 Q-36,16 -40,0Z", CORAL) + circle(0, -2, 14, CREAM) + [[-24, -14, 30], [-6, -30, -40], [16, -28, 60], [28, -10, 10]].map(([a, b, r]) => `<g transform="translate(${a},${b}) rotate(${r})">${line("M-4,0 H4", WHITE, 5)}</g>`).join(""));
   await wait(.3); Sound.play("sweep"); await prop.move({ x: x - 4, turn: 0 }, .7); blob.look(1); await wait(.35);
-  blob.mood("eat"); Sound.play("munch"); await prop.move({ x: blob.x + 22, y: faceAt(.2), size: .3 }, .35); prop.el.remove(); blob.mood("chew"); burst(blob.x + 10, -30, 8, [TAN, CORAL], { fast: 70, seconds: .6, size: 3 }); voice(character, "eat"); await blob.squish(.8);
+  blob.mood("eat"); Sound.play("munch"); await prop.move({ x: blob.x + 22, y: faceAt(.2), size: .3 }, .35); prop.el.remove(); blob.mood("chew"); burst(blob.x + 10, -30, 8, [TAN, CORAL], { fast: 70, seconds: .6, size: 3 }); voice(character, "eat", { extra: true }); await blob.squish(.8);
 });
 
 /* There was a cuckoo in there the whole time */

@@ -7,10 +7,11 @@
      1. Put the file in the "voices" folder, named for the character and
         the word, like voices/stubble-googa.mp3.
      2. Add the word to that character's list, with when to use it:
-          look     sees something in the way
+          puzzle   meets the puzzle. They always say one of these, some kind of "what the heck?"
+          look     something odd, later on
           oops     a wrong answer, or something didn't work
           effort   pushing, pulling, or lifting
-          eat      eating a treat
+          eat      eating a treat. They always say this
           win      finished the whole round
           help     stuck, and calling to be rescued
      If a character has nothing for a moment, they stay quiet.
@@ -20,11 +21,11 @@
    ============================================================ */
 
 /* For everybody who has no recordings of their own yet */
-const FIRST_FOUR = { heck: "look oops", huh: "look oops", uhoh: "look oops help", yum: "eat" };
+const FIRST_FOUR = { heck: "puzzle look oops", huh: "puzzle look oops", uhoh: "look oops help", yum: "eat" };
 
 const VOICES = {
-  shaggy:     { heck: "look", huh: "look", grunt: "effort", yum: "eat", alright: "win" },
-  stubble:    { heck: "look", huh: "look", googa: "look", ohno: "look oops", grunt: "effort", yum: "eat", yeah: "win" },
+  shaggy:     { heck: "puzzle look", huh: "puzzle look", grunt: "effort", yum: "eat", alright: "win" },
+  stubble:    { heck: "puzzle look", huh: "puzzle look", googa: "puzzle look", ohno: "look oops", grunt: "effort", yum: "eat", yeah: "win" },
   mustache:   { ...FIRST_FOUR, grunt: "effort oops" },
   goatee:     { ...FIRST_FOUR, grunt: "effort oops" },
   sunglasses: FIRST_FOUR,

@@ -5,7 +5,7 @@ Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the 
 the one object that solves the problem. Solving puzzles opens more of them, and finishing
 a level wins a new outfit. There are 10 levels, and each character has at least 9 outfits to win.
 
-The levels, in order: the island, the jungle cruise, the spooky night, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, the theme park, and The Lost Temple.
+The levels, in order: a day across the bay (six rounds), the jungle cruise, the spooky night, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, the theme park, and The Lost Temple.
 
 Every level has the same five puzzles (The Lost Temple adds two more rescues):
 
@@ -44,7 +44,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `scenes.js` | Ten obstacles and rescues (clown, alien, pirate, balloons, and more), each with its picture and its happy ending in one place. **Copy one to invent your own.** |
 | `oddhouse.js` | The strange house level: the giant foot, the door with a face, the thirsty plant, the skeleton, the rude TV, and the hungry couch |
 | `camping.js` | The raccoon, the sheep, the scarecrow, and the cow |
-| `island.js` | The hermit crab, the whale, and the volcano |
+| `island.js` | The hermit crab, the whale, and the volcano. No level uses them right now |
 | `circus.js` | The seal, the popcorn machine, and the hot hoop |
 | `snowday.js` | The walrus, the moose, the yeti, and the snowdrift |
 | `toybox.js` | The wind-up mouse, the big teddy, the rocking horse, and the jigsaw puzzle |
@@ -59,6 +59,8 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `parkplay.js` | The park's snacks (popcorn, churros, and pineapple soft serve), how the things in the way look there, and the fireworks at the end |
 | `harbor.js` | The pirates' five painted scenes: the cave of bones, the two ships, the old town, the market, and the jail. Each one but the last has a door |
 | `pirateplay.js` | What is in the way in each pirate round, the lantern, sponge, and chicken feed, and how a door opens onto the next round |
+| `bay.js` | The bay level's painted scenes: the ferry dock, the golf course, the road over the harbor, the submarine, the movie palace, and the ballroom. Also the two rides in between |
+| `bayplay.js` | What is in the way in each bay round, the six new objects, the ferry and golf cart rides, the little movie, and the roller skating |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
 | `gags.js` | The silly surprises that belong to one object: the tissue mummy, the dancing chicken, the bucket hat, the duck parade, and about 50 in all. **Copy one to invent your own** |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |
@@ -76,7 +78,7 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `art.js` | Lists the characters and draws the objects, obstacles, snacks, and backgrounds |
 | `sounds.js` | Makes every sound effect and tune |
 | `voicelist.js` | **Who has which recordings, and when they use them.** Everybody has a list of their own, and this is where a new recording goes |
-| `voices.js` | How often they talk: never more than two sounds in a round |
+| `voices.js` | How often they talk: always something like "what the heck?" at the puzzle, and always "mmmm" for a treat. Everything else only if there is room |
 | `voices/` | The recordings, named like `mustache-heck.mp3` |
 | `game.js` | The rules: tapping, bouncing, right and wrong answers |
 | `manifest.webmanifest`, `icon-180.png`, `icon-512.png` | Home Screen name and icon |

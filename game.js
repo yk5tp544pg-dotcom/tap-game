@@ -898,7 +898,9 @@ async function playPart(number) {
   const info = obstacleInfo(level.obstacle, level.place);
   const theme = dressedFor = THEMES[levelOf(levelNumber)], round = puzzlesIn(levelOf(levelNumber)).indexOf(levelNumber), rounds = theme.puzzles.length;
   level.door = theme.doors && round + 1 < rounds ? levelNumber + 1 : 0;      // which puzzle is behind the door (pirateplay.js)
+  level.treat = !level.door || theme.treats;          // with "treats", there is something to eat in every round, and the door opens after it
   /* Somebody to call over (helpers.js). When a friend is stuck, only in the rescues in teamwork.js */
+  expectVoices(parts.length - number + (level.treat ? 1 : 0));      // voices.js
   const stuck = info.friend ? friendFor(levelNumber) : null;
   level.helper = (stuck ? TEAMWORK[level.obstacle] : level.canCall) ? whoCanHelp(levelNumber, stuck) : null;
   level.goesWell = level.helper && willHelp(level.helper);
@@ -907,10 +909,11 @@ async function playPart(number) {
   partNow = level.obstacle;
   $("obstacle").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.art()}</g>`;
   $("front").innerHTML = `<g transform="translate(${OBSTACLE_X},0)">${info.front()}</g>`;
-  $("snack").innerHTML = level.door ? "" : `<g transform="translate(${SNACK_X},0)">${level.more ? signArt(level.snack) : level.chest ? closedChest() : snackArt(level.snack)}</g>`;
-  if (theme.doors && !level.door) $("snack").setAttribute("visibility", "hidden");      // it turns up at the very end
+  $("snack").innerHTML = !level.treat ? "" : `<g transform="translate(${SNACK_X},0)">${level.more ? signArt(level.snack) : level.chest ? closedChest() : snackArt(level.snack)}</g>`;
+  if (theme.doors && !theme.treats && !level.door) $("snack").setAttribute("visibility", "hidden");      // it turns up at the very end
   const steps = theme.doors ? [rounds, round] : [parts.length, number], treat = theme.doors ? LEVELS[puzzlesIn(levelOf(levelNumber))[rounds - 1]].snack : level.snack;
-  if (steps[0] > 1) $("steps").innerHTML = [...Array(steps[0])].map((_, i) => `<i class="${i < steps[1] ? "done" : i === steps[1] ? "now" : ""}"></i>`).join("") + picture(snackArt(treat), "-38 -73 76 76");
+  if (theme.treats) $("steps").innerHTML = theme.puzzles.map((puzzle, i) => `<b class="${i < round ? "done" : i === round ? "now" : ""}">${picture(snackArt(puzzle.snack), "-38 -73 76 76")}</b>`).join("");      // every treat in the level: the ones so far, this one, and the ones to come
+  else if (steps[0] > 1) $("steps").innerHTML = [...Array(steps[0])].map((_, i) => `<i class="${i < steps[1] ? "done" : i === steps[1] ? "now" : ""}"></i>`).join("") + picture(snackArt(treat), "-38 -73 76 76");
   if (info.friend) {
     friend.who = stuck;
     friend.here = friend.stuck = true;
@@ -922,7 +925,7 @@ async function playPart(number) {
   blob.start();
   comeThrough();                                      // out of the dark, if they came in by a door
   await blob.hopTo(OBSTACLE_X - info.half - (blob.rolls ? 57 : 50));          // the wheelchair needs a little more room
-  const said = voice(character, "look");          // voices.js
+  const said = voice(character, "puzzle");        // "what the heck?" (voices.js)
   if (info.friend && !said) voice(friend.who, "help", { delay: .4 });     // "over here!"
   await Promise.all([wait(said?.seconds || 0), perform(blob, wonder, { said: said?.word })]);      // what's this? (acting.js)
 
@@ -992,10 +995,10 @@ async function solved(level, prop) {
   friend.stuck = false;
   blob.mood("happy");
   await wait(.2);
-  if (level.door) sayHooray();                        // that was the whole round. The other rounds end with a dance
+  if (!level.treat) sayHooray();                        // that was the whole round. The other rounds end with a dance
   await celebrateRight();
   if (level.obstacle === "campfire") await blob.hopTo(OBSTACLE_X + 74, true);   // hops over the logs
-  if (level.door) return throughDoor(level.door);     // straight on to the next round (pirateplay.js)
+  if (!level.treat) return throughDoor(level.door);     // straight on to the next round (pirateplay.js)
   if (!level.more) return celebrate(level);
   if (ENDINGS[level.place]?.leave) await ENDINGS[level.place].leave();      // over the drawbridge (kingdomplay.js)
   else await blob.hopTo(view.right + 60);             // follow the sign to the next part
@@ -1029,6 +1032,7 @@ async function celebrate(level) {
   const b = addButton($("after"), "Next", SYMBOLS.next, () => {
     Sound.play("tap");
     if (presentReady(here)) party(here);
+    else if (level.door) { $("after").innerHTML = ""; stopIdling(); throughDoor(level.door); }      // the door opens now
     else if (next < LEVELS.length && levelOf(next) === here) playLevel(next);
     else openPuzzles(here);
   });

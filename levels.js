@@ -1,7 +1,7 @@
 /* ============================================================
    THE LEVELS. This is the file to edit to change the puzzles.
 
-   Every level has the same five puzzles, laid out in LEVEL_PLAN.
+   Most levels have the same five puzzles, laid out in LEVEL_PLAN.
    What is in them comes from THEMES: one theme for each level.
    ANSWERS says which object fixes each obstacle.
 
@@ -10,6 +10,7 @@
      places    the backgrounds, taking turns through the level (they are in theme.js):
                camp  campnight  farm  farmdusk  island  jungle  cove  bigtop  fair  parknight  snowwoods
                bonecave  seabattle  harbortown  chickenmarket  oldjail  (the pirates)
+               ferrydock  golfgarden  hillroad  submarine  moviepalace  ballroom  seafront  (the bay)
                templegate  ravine  oldmine  sunkenruins  rootgate  torchhall  machinehall  sealedhall  goldgate  treasury  (the temple)
                snownight  bedroom  playroom  haunted  pumpkins  moon  mars  oddroom  oddhall  blockland  castle
                and the plain ones: meadow  canyon  garden  dusk  night  snow  beach
@@ -17,7 +18,7 @@
      outfits   the outfit each character wins here, by its name in wardrobe.js: { shaggy: "safari", curly: "tulips" }
                Anyone who isn't listed wins the next outfit in their own list
      everyone  true dresses the whole cast in those outfits while they are in this level. It is only for show: nobody's own clothes change
-     puzzles   five of them, in order. Each one has:
+     puzzles   as many as its plan has, in order. Each one has:
        snack   what they eat at the end:
                cookie  strawberry  cupcake  watermelon  donut  popsicle  apple
                pizza  icecream  grapes  pancakes  cheese  lollipop  hotdog
@@ -27,13 +28,15 @@
                objects that don't work: ["campfire", "sock", "banana"]
        places  only if this puzzle needs its own backgrounds, one for each thing in the way
        chest   true hides the treat in a treasure chest
+       stuck   who needs rescuing. If that is who is playing, somebody else takes a turn
      plan      only if this level is laid out differently from the others
      cover     a painted place (ruins.js) for this level's card
      party     where the present is opened (the meadow, if it isn't listed)
      doors     true if every puzzle but the last ends at a door that leads straight into the next one (pirateplay.js). The background needs an "exit"
+     treats    true, along with doors, if there is a treat to eat in every round. Then the arrow button opens the door. Without it, the only treat is at the very end
      present   what the new clothes come in (a gift, if it isn't listed)
 
-   The last thing in the last puzzle is always a rescue: tree  mud  ice  cage  balloons  ocean  ufo  couch  web  vine  quicksand  goldcage  jaildog
+   The last thing in the last puzzle is always a rescue: tree  mud  ice  cage  balloons  ocean  ufo  couch  web  vine  quicksand  goldcage  jaildog  skatebench
 
    The game decides where each button goes, so the order of the objects doesn't matter.
    Too many objects? The extra ones are left out. Too few? It adds safe ones by itself.
@@ -66,6 +69,16 @@ const COVE_PLAN = [
   [{ objects: 3, helper: true }],
   [{ objects: 3 }],
   [{ objects: 3, helper: true }],
+  [{ objects: 3, rescue: true }],
+];
+
+/* The bay level has six rounds, with one thing in the way in each */
+const BAY_PLAN = [
+  [{ objects: 3 }],
+  [{ objects: 3, helper: true }],
+  [{ objects: 3 }],
+  [{ objects: 3, helper: true }],
+  [{ objects: 3 }],
   [{ objects: 3, rescue: true }],
 ];
 
@@ -141,6 +154,12 @@ const ANSWERS = {
   shipgap:   { answer: "plank",       maybe: "bridge ladder rope rocket boat balloon saucer umbrella digger lifering rock duck fish" },
   muddypigs: { answer: "sponge",      maybe: "soap bucket broom tissue duck bottle umbrella carrot banana pizzabox toothbrush comb feed corn sock" },
   chickenrun: { answer: "feed",       maybe: "nest egg carrot banana pizzabox teddy bucket flower rope broom spoon bottle trumpet pillow" },
+  ferrygate: { answer: "ticket",      maybe: "boat lifering rocket balloon saucer key goldkey cartkey rope bridge plank fish ladder" },
+  minigolf:  { answer: "putter",      maybe: "broom umbrella plunger ball digger lever spoon trumpet ladder rock bone toothbrush plank" },
+  golfcart:  { answer: "cartkey",     maybe: "key goldkey battery wheel remote rope rocket scissors goldtriangle piece" },
+  fishwindow: { answer: "fishfood",   maybe: "feed bottle shell fish egg pizzabox banana carrot bone duck spoon flashlight lantern bucket" },
+  moviereel: { answer: "filmreel",    maybe: "remote battery flashlight wheel candle lantern key ball lifering piece" },
+  skatebench: { answer: "skates",     maybe: "sock shoe wheel rocket ball boat saucer teddy" },
   /* rescues */
   tree:     { answer: "ladder",     maybe: "rope balloon rocket umbrella saucer bridge digger scissors pillow broom" },
   mud:      { answer: "rope",       maybe: "ladder lifering bridge digger soap bucket boat broom balloon umbrella rocket plunger plank sponge" },
@@ -165,14 +184,19 @@ const ANSWERS = {
 };
 
 const THEMES = [
-  /* 1. The Island: crabs, palm trees, and a volcano with the hiccups */
-  { name: "island", places: ["island", "island", "jungle"], music: "", outfits: { shaggy: "tropical" },
+  /* 1. The Bay: one sunny day out, in six rounds, each with a treat, and then a door or a ride to the next one. A ferry, a little golf course, a golf cart,
+        a submarine, an old movie palace, and roller skating in the ballroom. Its backgrounds are in bay.js, and bayplay.js has the rest */
+  { name: "bay", plan: BAY_PLAN, places: ["ferrydock"], music: "", everyone: true, doors: true, treats: true,
+    outfits: { shaggy: "tropical", sunglasses: "sunset", mustache: "flowers", chihuahua: "shorescarf", curly: "shorestripes", beard: "harborjacket", golfer: "shoreargyle", wavy: "denimcrew",
+               stubble: "shorezip", redhead: "shoredots", jolly: "shorelinen", catglasses: "shoresquares", specs: "shorevest", goatee: "shorewaves", aussie: "shorecollar" },
+    cover: "bayview", party: "seafront", present: "suitcase",
     puzzles: [
-      { snack: "popsicle",     path: [["crab", "battery", "ladder"]] },
-      { snack: "orange",       path: [["mamaduck", "battery", "ladder"], ["pig", "nose", "cone"]] },
-      { snack: "grapes",       path: [["dog", "balloon", "lifering"], ["campfire", "shoe", "key"]] },
-      { snack: "watermelon",   path: [["leaves", "bottle", "balloon"], ["seal", "spoon", "sock"], ["hen", "remote", "wheel", "umbrella"]] },
-      { snack: "icecream",     path: [["volcano", "teddy", "key", "bone"], ["ocean", "banana", "clock"]] },
+      { snack: "orange",       path: [["ferrygate", "banana", "sock"]],       places: ["ferrydock"] },
+      { snack: "popsicle",     path: [["minigolf", "pillow", "fish"]],        places: ["golfgarden"] },
+      { snack: "grapes",       path: [["golfcart", "trumpet", "pizzabox"]],   places: ["hillroad"] },
+      { snack: "watermelon",   path: [["fishwindow", "clock", "lifering"]],    places: ["submarine"] },
+      { snack: "popcorn",      path: [["moviereel", "bucket", "soap"]], places: ["moviepalace"] },
+      { snack: "icecream",     path: [["skatebench", "umbrella", "remote"]], places: ["ballroom"], stuck: "chihuahua" },
     ] },
 
   /* 2. The Jungle Cruise: a river, a rope bridge, and big sleepy animals */

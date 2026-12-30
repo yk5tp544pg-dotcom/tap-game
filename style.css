@@ -378,3 +378,9 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 .still * { animation: none !important; }
 .still .mote, .still .glint, .still .blinker, .still .stroll, .still .cannonpuff, .still .faraway-splash, .still .bidding { display: none; }
 @media (orientation: portrait) { .lastalone > :last-child:nth-child(3n+1) { grid-column: 2; } }
+
+/* Every treat in the level, across the top (the bay level) */
+#steps b { display: block; opacity: .45; }
+#steps b svg { display: block; width: min(32px, calc((100vw - 195px) / 6)); height: auto; }
+#steps b.done { opacity: 1; }
+#steps b.now { opacity: 1; background: var(--paper); border: 3px solid var(--ring); border-radius: 50%; padding: 2px; }

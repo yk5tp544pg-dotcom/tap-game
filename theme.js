@@ -155,6 +155,17 @@ const PLACES = {
   harbortown:    { paint: "harbortown",    sky: "#2B4A66", ground: "#8D8272", air: "waves" },
   chickenmarket: { paint: "chickenmarket", sky: "#233E5A", ground: "#8D8272", air: "waves" },
   oldjail:       { paint: "oldjail",       sky: "#5E5D57", ground: "#6A675D", air: "drips", step: "echo" },
+  /* The Bay, painted one by one in bay.js. "crossing" and "downhill" are the two rides */
+  ferrydock:   { paint: "ferrydock",   sky: "#A9D6E2", ground: "#C9A67C", air: "waves", step: "plank" },
+  crossing:    { paint: "crossing",    sky: "#A9D6E2", ground: "#3F8CAE", air: "waves" },
+  golfgarden:  { paint: "golfgarden",  sky: "#A9D6E2", ground: "#5FA36B", air: "birds" },
+  hillroad:    { paint: "hillroad",    sky: "#A9D6E2", ground: "#8F9396", air: "birds" },
+  downhill:    { paint: "downhill",    sky: "#A9D6E2", ground: "#3F8CAE", air: "birds" },
+  submarine:   { paint: "submarine",   sky: "#4C8DB5", ground: "#27577A", air: "drips", step: "echo" },
+  moviepalace: { paint: "moviepalace", sky: "#5A2430", ground: "#8E3442" },
+  ballroom:    { paint: "ballroom",    sky: "#E9D3A8", ground: "#D79A4E", air: "sparkle", step: "echo" },
+  bayview:     { paint: "bayview",     sky: "#A9D6E2", ground: "#3F8CAE" },
+  seafront:    { paint: "seafront",    sky: "#A9D6E2", ground: "#E3C79C", air: "waves" },
   /* The Lost Temple. These are painted one by one in ruins.js.  step = how the footsteps sound.  air = what you hear in the distance (sounds.js) */
   templegate:  { paint: "templegate",  sky: "#EBD49B", ground: "#4F6240", air: "birds" },
   ravine:      { paint: "ravine",      sky: "#EAD09A", ground: "#2B4745", air: "wind", step: "plank" },

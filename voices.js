@@ -3,13 +3,14 @@
    The recordings themselves are listed in voicelist.js.
    ============================================================ */
 
-/* Never more than this many in one round, counting everybody: words, grunts, "mmmm", and taps */
-const MOST_IN_A_ROUND = 2;
+/* These always get a voice: meeting the puzzle, and "mmmm" for every character who eats a treat */
+const ALWAYS = ["puzzle", "eat"];
 
-/* How many a round is hoping for. One of these is picked at the start of each round, so some rounds are quieter. */
-const HOPED_FOR = [0, 1, 1, 2, 2, 2];
+/* Everything else is an extra: wrong answers, hard work, cheering, and taps.
+   There is only an extra if the whole round stays at this many, and those two come first. Make it 2 for less talking. */
+const MOST_IN_A_ROUND = 3;
 
-/* How often each moment gets a voice, if there is still room. 1 is always, .5 is half the time. */
+/* How often each extra gets a voice, if there is room. 1 is always, .5 is half the time. */
 const HOW_OFTEN = { look: .45, oops: .35, effort: .6, eat: .5, win: .6, help: .3 };
 
 for (const who in VOICES) for (const word in VOICES[who]) Sound.record(`${who}-${word}`, voiceFile(who, word));
@@ -18,10 +19,13 @@ const wordsFor = (who, moment) => Object.keys(VOICES[who] || {}).filter(word => 
 
 /* ---------- Keeping count ---------- */
 
-let inRound = false, saidThisRound = 0, hoping = 0, quietAt = 0;
+let inRound = false, saidThisRound = 0, stillToCome = 0, quietAt = 0;
 const lastSaid = {};                                     // each character's last word
 
-function startRound() { inRound = true; saidThisRound = 0; hoping = pick(HOPED_FOR); }
+function startRound() { inRound = true; saidThisRound = stillToCome = 0; }
+/* How many of the ones that always happen are still ahead (game.js). Friends who are there will want a bite too. */
+function expectVoices(many) { stillToCome = many; }
+const roomForMore = () => saidThisRound + stillToCome + (stillToCome && friend.here ? pals().length : 0) < MOST_IN_A_ROUND;
 function endRound() { inRound = false; }
 const someoneIsTalking = () => performance.now() < quietAt;
 
@@ -39,21 +43,26 @@ function playWord(who, word, delay) {
 }
 
 /* ---------- Something happened, so somebody might say something ----------
+   "extra" is for things that aren't really treats.
    "moment" is one of the words in voicelist.js. "like" is the word that suits it best, for those who have it.
    Returns { word, seconds } when they do, and null when they stay quiet. */
-function voice(who, moment, { delay = 0, like } = {}) {
-  if (!inRound || saidThisRound >= Math.min(hoping, MOST_IN_A_ROUND) || someoneIsTalking()) return null;
-  const words = wordsFor(who, moment);
-  if (!words.length || Math.random() >= HOW_OFTEN[moment]) return null;
+function voice(who, moment, { delay = 0, like, extra = false } = {}) {
+  const always = ALWAYS.includes(moment) && !extra, words = wordsFor(who, moment);
+  if (!inRound || !words.length) return null;
+  if (always) {
+    stillToCome = Math.max(0, stillToCome - 1);
+    delay = Math.max(delay, (quietAt - performance.now()) / 1000 + .05);       // wait for whoever is talking
+  } else if (!roomForMore() || (someoneIsTalking() && moment !== "win") || Math.random() >= HOW_OFTEN[moment]) return null;
+  if (moment === "win") delay = Math.max(delay, (quietAt - performance.now()) / 1000 + .05);      // the cheer comes after the "mmmm"
   const word = words.includes(like) && like !== lastSaid[who] ? like : pickWord(who, moment, words), seconds = playWord(who, word, delay);
-  return seconds ? { word, seconds } : null;
+  return seconds ? { word, seconds: always && delay > .05 ? delay + seconds : seconds } : null;
 }
 
 /* Tapping a character makes any of their sounds, except the ones for finishing a round.
    In a round, taps count too. Once there have been enough, a tap is just a soft pop. */
 function sayAnything(who, delay = 0) {
   const words = Object.keys(VOICES[who]).filter(word => VOICES[who][word] !== "win"), word = pickWord(who, "tap", words);
-  if (inRound && (saidThisRound >= MOST_IN_A_ROUND || someoneIsTalking())) Sound.play("bop");
+  if (inRound && (!roomForMore() || someoneIsTalking())) Sound.play("bop");
   else playWord(who, word, delay);
   return word;
 }
