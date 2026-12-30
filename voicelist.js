@@ -25,7 +25,7 @@
 const FIRST_FOUR = { heck: "puzzle look oops", huh: "puzzle look oops", uhoh: "look oops help", yum: "eat" };
 
 const VOICES = {
-  shaggy:     { heck: "puzzle look", huh: "puzzle look", grunt: "effort", yum: "eat", alright: "win" },
+  shaggy:     { heck: "puzzle look", huh: "puzzle look", googa: "puzzle look", grunt: "effort", yum: "eat", alright: "win" },
   stubble:    { heck: "puzzle look", huh: "puzzle look", googa: "puzzle look", ohno: "look oops", grunt: "effort", yum: "eat", yeah: "win" },
   mustache:   { ...FIRST_FOUR, grunt: "effort oops" },
   goatee:     { ...FIRST_FOUR, grunt: "effort oops" },
