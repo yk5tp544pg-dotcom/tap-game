@@ -8,6 +8,7 @@
         the word, like voices/stubble-googa.mp3.
      2. Add the word to that character's list, with when to use it:
           puzzle   meets the puzzle. They always say one of these, some kind of "what the heck?"
+                   (unless they have a rule of their own in voices.js)
           look     something odd, later on
           oops     a wrong answer, or something didn't work
           effort   pushing, pulling, or lifting
@@ -28,7 +29,7 @@ const VOICES = {
   stubble:    { heck: "puzzle look", huh: "puzzle look", googa: "puzzle look", ohno: "look oops", grunt: "effort", yum: "eat", yeah: "win" },
   mustache:   { ...FIRST_FOUR, grunt: "effort oops" },
   goatee:     { ...FIRST_FOUR, grunt: "effort oops" },
-  sunglasses: FIRST_FOUR,
+  sunglasses: { heck: "puzzle look", huh: "puzzle look", what: "puzzle look", yum: "eat", alright: "win", woohoo: "win", yay: "win" },
   chihuahua:  FIRST_FOUR,
   curly:      FIRST_FOUR,
   catglasses: FIRST_FOUR,
@@ -46,12 +47,15 @@ const WORD_FACES = {
   heck:    { face: "puzzled", tapped: "happy", seconds: 1.6 },
   huh:     { face: "puzzled", seconds: 1.3 },
   googa:   { face: "puzzled", tapped: "happy", seconds: 1.6, startle: true },
+  what:    { face: "puzzled", tapped: "happy", seconds: 1.3 },
   ohno:    { face: "kind", seconds: 1.4, startle: true },
   uhoh:    { face: "kind", seconds: 1.3 },
   grunt:   { face: "whyMe", tapped: "happy", seconds: 1.6 },
   yum:     { face: "chewing", seconds: 1.8 },
   alright: { face: "happy", seconds: 1.7 },
   yeah:    { face: "happy", seconds: 1.4 },
+  woohoo:  { face: "happy", seconds: 1.5 },
+  yay:     { face: "happy", seconds: 1.5 },
 };
 
 const voiceFile = (who, word) => `voices/${who}-${word}.mp3`;
