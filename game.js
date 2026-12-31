@@ -137,7 +137,7 @@ function fitScene() {
   const w = $("game").clientWidth, h = $("game").clientHeight, sideways = w > h;
   /* The choices sit below the scene, or to the right of it when sideways */
   const across = sideways ? w - $("tray").offsetWidth : w, room = sideways ? h : h - $("tray").offsetHeight;
-  const scale = Math.min(across / 360, room / 250);
+  const scale = Math.min(across / (THEMES[levelOf(levelNumber)].wide || 360), room / 250);
   const spare = room / scale - 250;
   const left = 180 - across / scale / 2;
   view = { left, right: left + w / scale, top: (sideways ? -212 : -178) - spare * .6 };
@@ -154,13 +154,14 @@ const MOOD_FACES = { happy: "happy", worried: "smirk", wow: "friendly", silly: "
 const blob = {
   el: "blob", get who() { return character; },
   x: 0, y: 0, wide: 1, tall: 1, tilt: 0, flip: 0,
+  floor: 0, size: 1,                                    // how high up they are standing, and how big they are. Only the ranch changes these (ranchplay.js)
   start(x = view.left - 60, y = 0) {
-    Object.assign(this, { x, y, wide: 1, tall: 1, tilt: 0, flip: 0 });
+    Object.assign(this, { x, y, wide: 1, tall: 1, tilt: 0, flip: 0, floor: 0, size: 1 });
     $(this.el).innerHTML = `<g>${this.turned ? `<g class="turned" transform="scale(-1,1)">${characterArt(this.who)}</g>` : characterArt(this.who)}</g>`;      // the chair faces forward
     this.draw();
   },
   draw() {
-    $(this.el).firstChild.setAttribute("transform", `translate(${this.x},${this.y}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-this.height / 2}) scale(${this.wide},${this.tall})`);
+    $(this.el).firstChild.setAttribute("transform", `translate(${this.x},${this.y + this.floor}) rotate(${this.tilt}) rotate(${this.flip} 0 ${-this.height / 2}) scale(${this.wide * this.size},${this.tall * this.size})`);
     if (this.rolls) $(this.el).querySelector(".rim").setAttribute("transform", `rotate(${this.x * (this.turned ? -3.4 : 3.4)})`);      // his wheels turn as he goes
   },
   get rolls() { return CHARACTER_LAYERS[this.who].rolls; },
@@ -179,9 +180,9 @@ const blob = {
   /* Extra room above his head, so things land on top of a hat */
   get hatRoom() { return canDressUp(this.who) ? CHARACTER_LAYERS[this.who].hatRoom(lookNow(this.who)) + this.height - 100 : 0; },
   /* How tall this one is, and where the waist and mouth are, so ropes and food go in the right place */
-  get height() { return SIZES[this.who]?.tall ?? TALL; },
+  get height() { return (SIZES[this.who]?.tall ?? TALL) * this.size; },
   get waist() { return -this.height * (1 - (SIZES[this.who]?.head ?? .55)) * .72; },
-  get mouth() { return -2 - this.height * (1 - (SIZES[this.who]?.head ?? .55)); },
+  get mouth() { return this.floor - 2 - this.height * (1 - (SIZES[this.who]?.head ?? .55)); },
 
   /* Bounces along. Everyone has their own way of getting around ("walk" in personality.js). A "big" hop is one leap. */
   async hopTo(x, big = false) {
@@ -306,7 +307,7 @@ async function rollOver(prop) {
 function stepOut() { $("obstacle").append(...$("front").childNodes); }
 
 /* Everyone else who is here: the friend, and somebody who helped to save them (teamwork.js) */
-const pals = () => [friend, helper].filter(pal => pal.here);
+const pals = () => [...[friend, helper].filter(pal => pal.here), ...crew];
 
 /* Saved! They jump for joy together */
 async function hooray() {
@@ -922,9 +923,11 @@ async function playPart(number) {
     friend.pleading();
   }
 
+  gatherCrew(level);                                  // ranchplay.js
   blob.start();
   comeThrough();                                      // out of the dark, if they came in by a door
   await blob.hopTo(OBSTACLE_X - info.half - (blob.rolls ? 57 : 50));          // the wheelchair needs a little more room
+  await OBSTACLES[level.obstacle]?.arrive?.();
   const said = voice(character, "puzzle");        // "what the heck?" (voices.js)
   if (info.friend && !said) voice(friend.who, "help", { delay: .4 });     // "over here!"
   await Promise.all([wait(said?.seconds || 0), perform(blob, wonder, { said: said?.word })]);      // what's this? (acting.js)
@@ -952,11 +955,13 @@ function listenFar() {
 /* Clear everything and paint a fresh background */
 function setScene(place, choices = 3) {
   justWon = false;
+  crew.length = 0;
   show("game");
   $("tray").innerHTML = $("after").innerHTML = $("steps").innerHTML = "";
   $("tray").classList.toggle("four", choices === 4);
   friend.here = helper.here = false;
-  for (const id of ["obstacle", "snack", "friend", "front", "helper", "effects"]) $(id).innerHTML = "";
+  for (const id of ["obstacle", "snack", "friend", "front", "helper", "effects", "crew0", "crew1", "crew2"]) { $(id).innerHTML = ""; if (id.startsWith("crew")) for (const what of ["opacity", "transform"]) $(id).removeAttribute(what); }
+  restack();                                          // ranchplay.js
   $("background").innerHTML = backgroundArt(place);
   $("background").removeAttribute("transform");
   $("obstacle").removeAttribute("transform");
@@ -984,6 +989,7 @@ async function choose(level, name, button) {
   if (reaction.after !== "nothing") blob.mood("giggle");
   if (reaction.after === "both") { const said = voice(character, "oops"); if (said) { blob.face(WORD_FACES[said.word].face); await wait(said.seconds * .7); } }
   if (prop.el.isConnected) prop.vanish();
+  crewLaughs();
   return tryAgain(level, button);
 }
 
@@ -1018,11 +1024,12 @@ async function tryAgain(level, button) {
 
 /* Roll through, eat the snack, and dance (treats.js) */
 async function celebrate(level) {
-  pals().reverse().forEach((pal, i) => { pal.mood("happy"); pal.hopTo(SNACK_X - 150 - 92 * i); });          // everyone comes too
+  if (crew.length) crewComes();
+  else pals().reverse().forEach((pal, i) => { pal.mood("happy"); pal.hopTo(SNACK_X - 150 - 92 * i); });          // everyone comes too
   await blob.hopTo(SNACK_X - (level.chest ? 74 : 56));
   if (level.chest) await openChest(level.snack);          // temple.js
   await eatTreat(level.snack);
-  if (friend.here) await shareTreat(level.snack);
+  if (friend.here || crew.length) await shareTreat(level.snack);
   if (ENDINGS[level.place]?.treat) await ENDINGS[level.place].treat();
   sayHooray();
   await dance();
@@ -1044,9 +1051,9 @@ async function celebrate(level) {
 /* The end of a level: every treat, a present to open, and new clothes to wear */
 async function party(level) {
   dressedFor = null;                                  // in their own clothes, until the present is open
+  levelNumber = puzzlesIn(level)[0];
   setScene(THEMES[level].party || "meadow");
   $("home").innerHTML = homePicture(character);
-  levelNumber = puzzlesIn(level)[0];
   const shown = puzzlesIn(level).map(i => LEVELS[i]);
   $("snack").innerHTML = shown.map((puzzle, i) => {
     const a = Math.PI * (shown.length < 2 ? .5 : 1 - i / (shown.length - 1));
@@ -1097,8 +1104,11 @@ async function openPresent(level, button) {
     blob.x = 125;
     addEffect(`<g transform="translate(238,0)">${characterArt(who)}</g>`);
   }
+  if (THEMES[level].crew) blob.x = 133;               // there are three more on their way (ranchplay.js)
   blob.draw();
+  crewDressesUp(level);
   await blob.squish(.5);
+  if (crew.length) await wait(1.1);
   await dance(2.4);
   afterParty();
 }
@@ -1117,6 +1127,7 @@ onTap($("home"), sayAndChange);
 /* Tap anyone in the puzzle to hear them, even a friend who is stuck */
 onTap($("blob"), () => { if (!justWon) sayAnything(character); });
 for (const id of ["friend", "obstacle", "front"]) onTap($(id), () => { if (friend.here) sayAnything(friend.who); });
+for (const i of [0, 1, 2]) onTap($("crew" + i), () => { if (crew[i] && !justWon) sayAnything(crew[i].who); });
 onTap($("helper"), () => { if (helper.here) sayAnything(helper.who); });
 
 /* ---------- Lets the game open without internet after the first visit ---------- */

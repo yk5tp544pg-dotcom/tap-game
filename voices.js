@@ -20,7 +20,9 @@ const HOW_OFTEN = { look: .45, oops: .35, effort: .6, eat: .5, win: .6, help: .3
 const OWN_RULES = {
   sunglasses: { most: 2, evenly: true, puzzle: .5, win: 1 },
 };
-const ruleFor = who => OWN_RULES[who] || {};
+/* A level can ask for less talking ("voices" in levels.js). Then anybody with a cheer uses it about half the time, instead of a word at the start */
+const quietHere = () => inRound && dressedFor?.voices;
+const ruleFor = who => quietHere() && wordsFor(who, "win").length ? { ...OWN_RULES[who], most: 2, puzzle: .5, win: 1 } : OWN_RULES[who] || {};
 
 for (const who in VOICES) for (const word in VOICES[who]) Sound.record(`${who}-${word}`, voiceFile(who, word));
 
@@ -31,10 +33,11 @@ const wordsFor = (who, moment) => Object.keys(VOICES[who] || {}).filter(word => 
 let inRound = false, saidBy = {}, saidThisRound = 0, stillToCome = 0, quietAt = 0;
 const lastSaid = {};                                     // each character's last word
 
-function startRound() { inRound = true; saidBy = {}; saidThisRound = stillToCome = 0; }
+function startRound() { inRound = true; quietAt = 0; saidBy = {}; saidThisRound = stillToCome = 0; }
+/* (A long cheer from the last round just stops when somebody has something new to say.) */
 /* How many of the ones that always happen are still ahead (game.js). Friends who are there will want a bite too. */
 function expectVoices(many) { stillToCome = many; }
-const roomForMore = () => saidThisRound + stillToCome + (stillToCome && friend.here ? pals().length : 0) < MOST_IN_A_ROUND;
+const roomForMore = () => saidThisRound + stillToCome + (stillToCome && friend.here ? pals().length : 0) < (quietHere() || MOST_IN_A_ROUND);
 function endRound() { inRound = false; }
 /* For somebody with a "most" of their own. One is saved for the treat, until they have had it. */
 const hasSaidEnough = (who, saved = stillToCome ? 1 : 0) => (saidBy[who] || 0) + saved >= (ruleFor(who).most ?? Infinity);

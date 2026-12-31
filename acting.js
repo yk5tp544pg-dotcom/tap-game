@@ -403,12 +403,14 @@ function startIdling(actor = blob) {
 
 function idleTurn(actor) {
   const now = performance.now(), withFriend = actor === blob && friend.here;
+  if (actor === blob && crew.length && Math.random() < .55) return crewTurn();         // ranchplay.js
   if (withFriend && Math.random() < PACING.together) return togetherTurn();
   if (withFriend && Math.random() < .3) {                // the friend has a turn
     const p = PERSONALITIES[friend.who], some = Object.fromEntries(Object.entries(p.idle).filter(([name]) => !friend.stuck || JUST_LOOKS.has(name)));
     if (Object.keys(some).length) return perform(friend, MOVES[chooseMove("friend", some, friend.who)], { stuck: friend.stuck });
   }
   const p = PERSONALITIES[actor.who];
+  if (actor.floor < 0) return perform(actor, MOVES[chooseMove("sitting", Object.fromEntries(Object.entries(p.idle).filter(([name]) => JUST_LOOKS.has(name))), actor.who) || "smile"]);      // sitting down (ranchplay.js)
   if (now - lastSpecial > PACING.specialRest * 1000 && Math.random() < PACING.special) {
     lastSpecial = now;
     return perform(actor, SPECIALS[p.special]);

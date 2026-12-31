@@ -158,7 +158,7 @@ async function passBite(name, pal, later) {
   bite.remove();
   pal.mood("chew");
   Sound.play(biteSound(name));
-  const said = voice(pal.who, "eat", { delay: .3 });
+  const said = crew.includes(pal) ? null : voice(pal.who, "eat", { delay: .3 });      // with four of them there, only whoever is playing says "mmmm"
   crumbs(pal.x);
   await Promise.all([pal.squish(.7), wait(said?.seconds || 0)]);      // everybody gets a turn to say "mmmm"
 }

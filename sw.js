@@ -2,7 +2,7 @@
    When there is internet, it always gets the newest version first. */
 
 const COPY = "snack-blob";
-const FILES = ["./", "index.html", "theme.js", "style.css", "levels.js", "art.js", "places.js", "ruins.js", "kingdom.js", "kingdomplay.js", "park.js", "parkplay.js", "harbor.js", "pirateplay.js", "bay.js", "mansion.js", "bayplay.js", "mansionplay.js", "sounds.js", "voicelist.js", "voices.js", "music.js", "game.js",
+const FILES = ["./", "index.html", "theme.js", "style.css", "levels.js", "art.js", "places.js", "ruins.js", "kingdom.js", "kingdomplay.js", "park.js", "parkplay.js", "harbor.js", "pirateplay.js", "bay.js", "mansion.js", "ranch.js", "bayplay.js", "mansionplay.js", "ranchplay.js", "sounds.js", "voicelist.js", "voices.js", "music.js", "game.js",
                "wardrobe.js", "blob.js", "mustache.js", "costumes.js", "sunglasses.js", "curly.js", "chihuahua.js", "goatee.js", "catglasses.js", "bells.js", "heads.js", "specs.js", "aussie.js", "troupe.js", "dressup.js", "dressup.css", "progress.js", "treats.js", "stares.js", "scenes.js", "temple.js", "oddhouse.js", "camping.js", "island.js", "circus.js", "snowday.js", "toybox.js", "spooky.js", "space.js", "gags.js", "reactions.js", "personality.js", "acting.js", "skits.js", "cameos.js", "helpers.js", "teamwork.js", "title.js",
                "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 

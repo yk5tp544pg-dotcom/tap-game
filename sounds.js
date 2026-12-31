@@ -333,7 +333,7 @@ const Sound = (() => {
   };
 
   function play(name) {
-    if (audio && audio.state === "running") list[name]();
+    if (audio && audio.state === "running") list[name]?.();      // a sound that isn't there is just quiet. It never stops the game
   }
 
   /* Wake sound again after a phone call or switching apps */

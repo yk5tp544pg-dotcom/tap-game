@@ -1,5 +1,5 @@
 /* ============================================================
-   THE TROUPE'S COSTUMES. Six sets of clothes for the whole cast:
+   THE TROUPE'S COSTUMES. Six sets of clothes for the whole cast, and one for four of them:
      the kingdom   princesses, mushrooms, turtles, a raccoon, a gorilla, a dinosaur
      the temple    a 1930s expedition looking for lost treasure
 
@@ -7,6 +7,7 @@
      the cove      a crew of pirates
      the shore     a day trip across the bay
      the manor     one night in an old mansion
+     the ranch     a few slow days in the country
 
    In those levels everybody wears theirs on their own
    ("everyone" in levels.js), and finishing the level wins it for good.
@@ -599,8 +600,53 @@ LININGS.sheethood = paint("M-104,130 C-120,80 -114,30 -86,4 C-40,-44 40,-44 76,-
 /* Gold flowers in the middle of the big wheel */
 CHAIR_TRIM.pinstripes = { behind: "", front: `<g transform="translate(1088,1332) scale(.75,1)"><g class="rim">${dot(0, 0, 190, OLD.ink, 14)}${every(0, 1, 5).map(i => `<g transform="rotate(${i * 60})">${pen("M0,-30 C-40,-60 -44,-120 0,-140 C44,-120 40,-60 0,-30 M0,-140 V-166 M-30,-160 C-14,-176 14,-176 30,-160", INK, 34) + pen("M0,-30 C-40,-60 -44,-120 0,-140 C44,-120 40,-60 0,-30 M0,-140 V-166 M-30,-160 C-14,-176 14,-176 30,-160", OLD.gold, 17)}</g>`).join("")}${dot(0, 0, 40, OLD.gold, 14) + dot(0, 0, 15, "#ffe6a0")}</g></g>` };
 
+/* ---------- The ranch's costumes ----------
+   Four of them, for the four who go to the ranch. Denim, plaid, and good boots. */
+const RANCH = { denim: "#4c7896", dark: "#335a76", cream: "#f8ead0", tan: "#c99a58", cord: "#7a4a2c", brass: "#e2a93f", red: "#c94f42", rust: "#b5583a", olive: "#5d6b3f", teal: "#3fb0a0", hide: "#8a5a38" };
+/* Stripes both ways. Where they cross, they get darker */
+const plaid = (s, color, { step = 22, width = 11, from = -6, to = 6, thin = null } = {}) => `<g opacity=".72">${every(from, 1, to).map(i => thread(s, `M${i * step},-34 L${i * step * 1.12},116`, color, width * 2)).join("")}</g><g opacity=".72">${every(0, 1, 6).map(i => thread(s, `M-120,${i * step * 1.05 - 10} Q0,${i * step * 1.05 + 4} 120,${i * step * 1.05 - 10}`, color, width * 2)).join("")}</g>` +
+  (thin ? every(from, 1, to).map(i => thread(s, `M${(i + .5) * step},-34 L${(i + .5) * step * 1.12},116`, thin, 4)).join("") + every(0, 1, 6).map(i => thread(s, `M-120,${(i + .5) * step * 1.05 - 10} Q0,${(i + .5) * step * 1.05 + 4} 120,${(i + .5) * step * 1.05 - 10}`, thin, 4)).join("") : "");
+const stitch = (s, d, color = RANCH.cream) => thread(s, d, color, 4).replace("/>", ' stroke-dasharray="11 9"/>');
+/* A flap pocket with a brass button */
+const ranchPocket = (color, edge) => solid("M-29,-4 H29 V46 Q29,52 23,52 H-23 Q-29,52 -29,46Z", color, { edge: 7 }) + solid("M-34,-18 H34 V6 L0,20 L-34,6Z", color, { edge: 7 }) + pen("M-27,-11 H27", edge, 4) + dot(0, 4, 7, RANCH.brass, 5);
+Object.assign(DRAW, {
+  /* a jean jacket with leaves sewn on by hand, over red stripes */
+  ranchdenim: s => s.cloth(RANCH.cream, hoops(s, RANCH.red, [16, 36, 56, 76, 96], 13)) + s.two(k => s.cut(mirror("M28,-14 C34,30 36,70 36,116 L114,116 C112,44 96,-4 58,-28Z", k), RANCH.denim, thread(s, mirror("M88,42 Q96,70 97,104", k), RANCH.dark, 6) + stitch(s, mirror("M42,28 L44,112", k)) + stitch(s, mirror("M36,102 Q74,104 114,98", k)))) +
+    s.two(k => s.cut(mirror("M35,24 C50,17 68,17 82,22 L86,38 L62,50 L37,43Z", k), "#5b88a5", "", 6) + s.set(`<g transform="scale(${k},1)">${[[-30, 2, -64], [-13, -7, -18], [10, -7, 24], [29, 2, 66]].map(([x, y, a]) => move(paint("M0,12 C-10,2 -8,-14 0,-20 C8,-14 10,2 0,12Z", RANCH.cream), x, y, a)).join("")}${pen("M-30,10 Q0,20 30,10", RANCH.cream, 5)}</g>`, 60 * k, 32, 0, .82)) + s.two(k => s.set(ranchPocket(RANCH.denim, RANCH.cream), 67 * k, 68, 0, .74)) + buttonRow(s, 44, [56, 74, 92], RANCH.brass, 9) +
+    s.two(k => s.cut(mirror("M28,-16 L62,-30 L82,6 L46,22Z", k), "#5b88a5", s.set(paint("M0,12 C-9,2 -8,-12 0,-18 C8,-12 9,2 0,12Z", RANCH.cream), 60 * k, -4, 24 * k, .95) + stitch(s, mirror("M34,-8 L49,15 L75,4", k)))),
+  /* a canvas coat with a corduroy collar, over blue checks */
+  ranchcoat: s => s.cloth(RANCH.cream, plaid(s, "#2d5378", { step: 15, width: 8.4 })) + s.line("M0,20 L0,116", "#23425f", 5) + buttonRow(s, 0, [44, 66, 88], RANCH.cream, 7) + s.two(k => s.cut(mirror("M0,20 L20,-20 L42,-22 L28,18 L12,26Z", k), "#5d86a8", "", 6)) +
+    s.two(k => s.cut(mirror("M32,-14 C36,30 34,70 32,116 L114,116 C112,44 96,-4 58,-28Z", k), RANCH.tan, thread(s, mirror("M92,40 Q99,70 100,104", k), "#96683a", 6) + stitch(s, mirror("M40,40 L39,112", k), "#8f6236") + stitch(s, mirror("M32,103 Q74,106 114,98", k), "#8f6236"))) + s.two(k => s.set(ranchPocket(RANCH.tan, "#8f6236"), 67 * k, 70, 0, .86)) + buttonRow(s, -40, [62, 86], RANCH.brass, 9) +
+    s.set(paint("M0,17 C-7,14 -8,4 -11,-1 C-22,0 -33,-4 -34,-15 C-28,-8 -20,-8 -10,-9 Q0,-13 10,-9 C20,-8 28,-8 34,-15 C33,-4 22,0 11,-1 C8,4 7,14 0,17Z", RANCH.cord), 66, 34, 0, .78) +
+    s.two(k => s.cut(mirror("M24,-18 L58,-32 L78,0 L46,18 L30,6Z", k), RANCH.cord, every(0, 1, 6).map(i => thread(s, mirror(`M${32 + i * 8},-34 L${38 + i * 8},24`, k), "#96643e", 4)).join(""))),
+  /* a denim vest over a warm plaid shirt */
+  ranchplaid: s => s.cloth("#e0b07c", plaid(s, RANCH.rust, { step: 23, width: 10, thin: RANCH.olive })) + arms(s) + s.cut("M-20,-26 L20,-26 L0,18Z", "#fdf6e6", "", 7) + s.line("M0,20 L0,116", "#7d3d28", 6) + buttonRow(s, 0, [40, 63, 86], RANCH.cream, 9) +
+    s.two(k => s.cut(mirror("M42,-18 C38,30 36,70 34,116 L78,116 C81,70 76,22 66,-18Z", k), RANCH.denim, stitch(s, mirror("M46,26 L42,112", k)) + stitch(s, mirror("M34,103 L82,100", k)))) + s.two(k => s.set(ranchPocket(RANCH.denim, RANCH.cream), 57 * k, 56, 0, .66)) +
+    s.two(k => s.cut(mirror("M2,18 L22,-24 L54,-28 L62,6 L32,22 L22,10Z", k), "#d08e5c", `<g opacity=".8">${thread(s, mirror("M30,-24 L44,18 M18,2 L60,-10", k), RANCH.rust, 11)}</g>`, 7)),
+  /* overalls, red checks, and a bandana tied at the side */
+  ranchoveralls: s => s.cloth(RANCH.cream, plaid(s, RANCH.red, { step: 18, width: 9 })) + arms(s) + s.cut("M-48,30 L48,30 C52,62 66,86 84,116 L-84,116 C-66,86 -52,62 -48,30Z", RANCH.denim, stitch(s, "M-42,38 C-46,66 -58,90 -72,114") + stitch(s, "M42,38 C46,66 58,90 72,114"), 9) + s.two(k => s.cut(mirror("M46,-26 L64,-22 L56,40 L38,40Z", k), RANCH.denim, "", 8) + dot(...s.at(47 * k, 36), 12, RANCH.brass, 7)) +
+    s.set(solid("M-46,-22 H46 L42,18 Q40,24 32,24 H-32 Q-40,24 -42,18Z", RANCH.denim, { edge: 7 }) + pen("M-37,-13 H37 M-34,-3 L-32,15 H32 L34,-3", RANCH.cream, 4, 'stroke-dasharray="10 8"'), 0, 74) +
+    s.cut("M-58,-18 C-34,14 34,14 58,-18 L62,2 L8,50 Q0,55 -8,50 L-62,2Z", RANCH.teal, thread(s, "M-44,4 L0,42 L44,4", "#a9e0d4", 5) + s.set([[-15, -8], [0, 6], [15, -8]].map(([x, y]) => dot(x, y, 5.5, "#eafaf4")).join("") + dot(-34, -14, 4, "#eafaf4") + dot(34, -14, 4, "#eafaf4"), 0, 20)) +
+    s.set(solid("M0,2 C16,-24 44,-30 58,-20 C54,2 32,12 4,8Z M2,6 C24,8 44,24 48,44 C30,48 8,32 0,12Z", RANCH.teal, { edge: 8, inside: pen("M14,-4 L42,-16 M14,12 L36,34", "#a9e0d4", 4) }) + dot(0, 4, 12, RANCH.teal, 8), 58, 2, 0, 1.05),
+});
+/* Both sides of the brim roll up */
+const rolledBrim = (color, band, { size = 1, more = "" } = {}) => solid(CROWN_PINCH, color, { inside: pen("M-110,-12 Q0,-38 110,-12", INK, 40) + pen("M-110,-12 Q0,-38 110,-12", band, 27) + more + pen("M-30,-108 Q-22,-84 -4,-76 M48,-108 Q40,-86 22,-78", deeper(color, .3), 6), edge: 9 }) +
+  solid(`M${-172 * size},-30 C${-160 * size},-54 ${-128 * size},-34 -98,-8 Q0,-36 98,-8 C${128 * size},-34 ${160 * size},-54 ${172 * size},-30 C${180 * size},12 ${138 * size},44 88,30 Q0,-2 -88,30 C${-138 * size},44 ${-180 * size},12 ${-172 * size},-30Z`, color, { edge: 9 }) + pen(`M${-156 * size},-20 C${-150 * size},8 ${-122 * size},24 -88,16 Q0,-14 88,16 C${122 * size},24 ${150 * size},8 ${156 * size},-20`, deeper(color, .26), 4.5, 'stroke-dasharray="13 10"');
+Object.assign(HATS, {
+  ranchhat: () => rolledBrim("#8d5c3b", "#5e3a24", { more: every(-4, 1, 4).map(i => pen(`M${i * 22 - 7},${-36 + i * i * .9} l14,9 M${i * 22 + 7},${-36 + i * i * .9} l-14,9`, "#c08a58", 4.5)).join("") }),
+  littleranchhat: () => rolledBrim("#e2b873", "#a5633a"),
+  truckercap: () => solid("M-94,8 C-100,-62 -62,-106 2,-106 C66,-106 102,-62 96,8Z", "#f3e6cb", { edge: 9, inside: paint("M-120,-120 H-2 C-14,-60 -14,-20 -10,20 H-120Z", RANCH.rust) + every(0, 1, 8).map(i => pen(`M${2 + i * 13},-110 V20 M-4,${-96 + i * 14} H110`, "#cbb78f", 3)).join("") + pen("M-2,-106 C-14,-60 -14,-20 -10,14", INK, 6) }) +
+    solid("M-26,2 C-56,-22 -112,-18 -146,10 Q-160,30 -136,34 C-96,20 -54,18 -18,24 Q10,14 -26,2Z", RANCH.rust, { edge: 9 }) + move(solid("M-24,-18 H24 V18 H-24Z", RANCH.cream, { edge: 6 }) + paint("M0,12 C-7,9 -7,2 -9,-2 C-17,-2 -21,-6 -21,-12 C-14,-7 -8,-8 0,-8 C8,-8 14,-7 21,-12 C21,-6 17,-2 9,-2 C7,2 7,9 0,12Z", RANCH.cord), -52, -44, -8) + dot(2, -106, 9, RANCH.rust, 7),
+});
+/* Boots for the two who don't have a shoe drawer that fits them */
+const workBoots = (color, sole) => onBell(twoSided(piece("M92,384 H150 V420 H92Z", color, pen("M88,398 H154", deeper(color, .22), 5), 8) + piece("M74,428 C72,408 92,404 106,400 Q128,412 152,402 Q158,416 156,430Z", color, pen("M98,406 L110,413 M106,401 L120,408", "#f3dcae", 4.5), 8) + piece("M73,426 H157 Q159,438 146,438 H84 Q71,438 73,426Z", sole, "", 7)));
+Object.assign(COSTUME_FEET, { ranchcoat: () => workBoots(RANCH.hide, "#4a3020"), ranchplaid: () => workBoots("#d9a357", "#8d6432") });
+SHAPES.littleboots = ({ main, trim }) => both(solid("M112,420 V478 H180 V420Z", main) + solid("M80,488 C78,470 104,468 116,456 H182 Q188,474 186,492Z", main, { edge: 9 }) + solid("M80,486 H186 Q188,502 174,502 H94 Q78,502 80,486Z", trim, { edge: 9 }) + pen("M128,444 C122,452 124,462 134,464 M164,444 C170,452 168,462 158,464 M146,446 V462 M98,480 Q112,482 120,474", "#f6dcae", 5));
+CLOSE_UP.littleboots = CLOSE_UP.sneakers;
+
 /* ---------- Who wears what ----------
-   [the outfit's name, the hat (or null), the shoes (or null), and glasses they are never without] */
+   [the outfit's name, the hat (or null), the shoes (or null), and glasses they are never without]
+   A fifth one is a spare hat. It is won with the outfit, but it waits in the closet */
 const TROUPE = {
   kingdom: {
     chihuahua:  ["pupdino", "dinohat", null],
@@ -700,29 +746,38 @@ const TROUPE = {
     goatee:     ["pinstripes", null],
     aussie:     ["sheetpup", null],
   },
+  /* Only four of them go to the ranch */
+  ranch: {
+    sunglasses: ["ranchdenim", null, "boots", "goldsunnies"],
+    golfer:     ["ranchcoat", "ranchhat", null, "greenframes"],
+    stubble:    ["ranchplaid", null, null, "sunnies", "truckercap"],
+    shaggy:     ["ranchoveralls", "littleranchhat", "littleboots"],
+  },
 };
 
 /* ---------- Hang it all in the wardrobes ---------- */
 /* Slides, one of each color: "main" on the left foot, "trim" on the right */
 SHAPES.mixedslides = ({ main, trim }) => [[main, -60, 284], [trim, 224, 284]].map(([color, x, w]) => { const id = "clip" + ++clipCount; return `<clipPath id="${id}"><path d="M${x},380 h${w} v160 h${-w}Z"/></clipPath><g clip-path="url(#${id})">${SHAPES.nanashoes({ main: color, trim: paler(color, .45) })}</g>`; }).join("");
 CLOSE_UP.mixedslides = CLOSE_UP.nanashoes;
-const ROUND_ART = ["kingdom", "cove", "shore", "manor"];      // in these sets, buttons and badges stay round on the wider characters
+const ROUND_ART = ["kingdom", "cove", "shore", "manor", "ranch"];      // in these sets, buttons and badges stay round on the wider characters
 const boots = { name: "trailboots", shape: "explorerboots", main: "#8a5a34", trim: "#4a3226" };
-const newShoes = { greensneakers: { name: "greensneakers", shape: "sneakers", main: "#25923c", trim: "#fff8ea" }, trailboots: boots, parksneakers: { name: "parksneakers", shape: "sneakers", main: "#2f62ad", trim: "#fff8ea" }, mixedslides: { name: "mixedslides", shape: "mixedslides", main: "#7fc4a4", trim: "#ee8a7c" }, oddshoes: { name: "oddshoes", shape: "mixedslides", main: "#77706c", trim: "#e6d8b8" }, robeshoes: { name: "robeshoes", shape: "sneakers", main: "#d93a2c", trim: "#fff8ea" } };
+const newShoes = { greensneakers: { name: "greensneakers", shape: "sneakers", main: "#25923c", trim: "#fff8ea" }, trailboots: boots, parksneakers: { name: "parksneakers", shape: "sneakers", main: "#2f62ad", trim: "#fff8ea" }, mixedslides: { name: "mixedslides", shape: "mixedslides", main: "#7fc4a4", trim: "#ee8a7c" }, oddshoes: { name: "oddshoes", shape: "mixedslides", main: "#77706c", trim: "#e6d8b8" }, robeshoes: { name: "robeshoes", shape: "sneakers", main: "#d93a2c", trim: "#fff8ea" }, littleboots: { name: "littleboots", shape: "littleboots", main: "#9a6138", trim: "#54331d" } };
 for (const set in TROUPE) for (const who in TROUPE[set]) {
-  const [name, hat, shoes, glasses] = TROUPE[set][who], mine = WARDROBE[who], [x, y, half, tilt] = FITS[who].head, size = half / 100;
+  const [name, hat, shoes, glasses, spare] = TROUPE[set][who], mine = WARDROBE[who], [x, y, half, tilt] = FITS[who].head, size = half / 100;
   const hang = (list, item) => { const old = list.find(one => one.name === item.name); if (old) Object.assign(old, item); else list.push(item); };      // one that is already there gets the new drawing, and stays where it was
-  hang(mine.outfit, { name, shape: name, main: "", trim: "", hat, ...(shoes && { shoes }), ...(glasses && { glasses }) });
+  hang(mine.outfit, { name, shape: name, main: "", trim: "", hat, ...(shoes && { shoes }), ...(glasses && { glasses }), ...(spare && { also: ["hat:" + spare] }) });
   SHAPES[name] = (item, skin) => sew(who, DRAW[name](tailor(who, ROUND_ART.includes(set)), skin));
   if (newShoes[shoes]) hang(mine.shoes, newShoes[shoes]);
   if (SLEEVES[name]) FRONT_OF_HAIR[name] = () => SLEEVES[name](tailor(who, true));
   if (BACKS[name]) BEHIND_BODY[name] = () => BACKS[name](tailor(who, true));
-  if (!hat) continue;
-  hang(mine.hat ||= [], { name: hat, shape: hat, fitted: true });
-  SHAPES[hat] = () => move(HATS[hat](), x, y, tilt, size);
-  if (!ON_TOP.includes(hat)) { const a = tilt * Math.PI / 180; TUCKS_HAIR[hat] = LOWERED.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, px, py) => `${(x + size * (px * Math.cos(a) - py * Math.sin(a))).toFixed(1)},${(y + size * (px * Math.sin(a) + py * Math.cos(a))).toFixed(1)}`); }
-  if (LININGS[hat]) BEHIND_HAIR[hat] = () => move(LININGS[hat], x, y, tilt, size);
-  CLOSE_UP[hat] = [x - 180 * size, y - 160 * size, 360 * size, 220 * size].map(n => n.toFixed(0)).join(" ");
+  for (const hat of [TROUPE[set][who][1], spare]) {
+    if (!hat) continue;
+    hang(mine.hat ||= [], { name: hat, shape: hat, fitted: true });
+    SHAPES[hat] = () => move(HATS[hat](), x, y, tilt, size);
+    if (!ON_TOP.includes(hat)) { const a = tilt * Math.PI / 180; TUCKS_HAIR[hat] = LOWERED.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, px, py) => `${(x + size * (px * Math.cos(a) - py * Math.sin(a))).toFixed(1)},${(y + size * (px * Math.sin(a) + py * Math.cos(a))).toFixed(1)}`); }
+    if (LININGS[hat]) BEHIND_HAIR[hat] = () => move(LININGS[hat], x, y, tilt, size);
+    CLOSE_UP[hat] = [x - 180 * size, y - 160 * size, 360 * size, 220 * size].map(n => n.toFixed(0)).join(" ");
+  }
 }
 /* How far each hat reaches above its band, so nothing in the game bumps into it and every picture has room for it */
 const TOPS = { dinohat: 156, jewelcrown: 124, flowercrown: 130, greencap: 140, bluemushroom: 152, redmushroom: 152, pinkmushroom: 196, swampcap: 164, gorillahood: 134, turtlehood: 184, raccoonhat: 172, starcrown: 118, tealgoggles: 72, kartcap: 116,
@@ -730,7 +785,8 @@ const TOPS = { dinohat: 156, jewelcrown: 124, flowercrown: 130, greencap: 140, b
   wizard: 166, parkcap: 112, bowears: 92, castlecap: 136, flowerears: 112, boater: 134, boatertoo: 142, enginecap: 128, stripecap: 134, tiara: 114, buckethat: 116, jewelears: 94, goldgoggles: 62, pinkbow: 160,
   deckbandana: 116, shipbandana: 116, sashbandana: 116, winehat: 128, captainhat: 116, helmhat: 116, plumehat: 176, finehat: 196, sailorberet: 118, mapcap: 116, patchhat: 124, skippercap: 122,
   shorevisor: 104, argylevisor: 104, wavevisor: 104, blossomvisor: 128, harborcap: 124, rustcap: 128, shorekerchief: 132, shoreboater: 106, shorebucket: 106, sailorwhite: 124,
-  tealhat: 176, tallhat: 164, mosshat: 104, mosscap: 122, pillbox: 98, sheethood: 144, rosehat: 190, mobcap: 126, browncap: 100 };
+  tealhat: 176, tallhat: 164, mosshat: 104, mosscap: 122, pillbox: 98, sheethood: 144, rosehat: 190, mobcap: 126, browncap: 100,
+  ranchhat: 120, littleranchhat: 120, truckercap: 116 };
 for (const who in FITS) {
   const c = CHARACTER_LAYERS[who], usual = c.hatRoom, [, y, half] = FITS[who].head, first = c.drawn[0] - (c.head ? c.headLift ?? HEAD_LIFT : 0);
   c.hatRoom = look => { const hat = findItem(who, "hat", look.hat); return hat?.fitted ? Math.max(usual(look), Math.round((first + (c.head ? c.headLift ?? HEAD_LIFT : 0) - y + (TOPS[hat.name] || 120) * half / 100) * SIZES[who].tall / (510 - first))) : usual(look); };
