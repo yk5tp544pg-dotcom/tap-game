@@ -21,6 +21,15 @@ const crew = [];                                         // whoever is here besi
 const SMALL_ONE = "shaggy", PUSHER = "golfer";
 const whoIs = name => name === character ? blob : crew.find(one => one.who === name);
 
+/* Who is in front of whom. Somebody sitting on something (floor below 0) is behind whatever is in "front": the hammock, the net, the table.
+   Everybody else is standing on the ground in front of it, and the nearest ones are drawn last */
+function restack() {
+  const all = [...crew, blob].sort((a, b) => a.floor - b.floor), up = all.filter(one => one.floor < 0), down = all.filter(one => one.floor >= 0);
+  const beside = down.filter(one => one !== blob && one.x > OBSTACLE_X && one.floor < 12);      // next to the treat, and a little behind it
+  const back = crew.length ? [$("friend"), $("front"), $("helper"), ...beside.map(one => $(one.el)), $("snack")] : [$("snack"), $("friend"), $("front"), $("helper")];
+  $("effects").before(...up.map(one => $(one.el)), ...back, ...down.filter(one => !beside.includes(one)).map(one => $(one.el)));
+}
+
 /* They move in all the same ways as the blob, only smaller and farther back */
 function addCrew(who, [x, floor = 0, size = 1]) {
   const one = Object.create(blob, { el: { value: "crew" + crew.length }, who: { value: who } });
@@ -35,6 +44,7 @@ function gatherCrew(level) {
   if (!theme.crew) return;
   const spots = OBSTACLES[level.obstacle].crew();
   for (const who of theme.crew) if (who !== character) { const one = addCrew(who, spots[who]); one.looksOnly = spots[who][3]; relax(one); }
+  restack();
 }
 /* A turn for one of them, while the player is thinking. The ones who are sitting down only look around */
 function crewTurn() {
@@ -53,15 +63,17 @@ function crewLaughs() {
 function hopInto(one, { x = one.x, floor = 0, size = 1 }, seconds = .6, jump = 34) {
   const from = { x: one.x, floor: one.floor, size: one.size };
   Sound.play("boing");
-  return animate(seconds, t => { const s = smooth(t); one.x = mix(from.x, x, s); one.floor = mix(from.floor, floor, s); one.size = mix(from.size, size, s); one.y = -jump * arc(t); one.draw(); }).then(() => { one.y = 0; one.draw(); });
+  let turned = false;
+  return animate(seconds, t => { const s = smooth(t); if (t >= .5 && !turned) { turned = true; one.floor = floor; restack(); } one.x = mix(from.x, x, s); one.floor = mix(from.floor, floor, s); one.size = mix(from.size, size, s); one.y = -jump * arc(t); one.draw(); }).then(() => { one.y = 0; one.draw(); });
 }
 /* Everybody comes over for a bite, side by side */
 function crewComes() {
   stepOut();                                             // whatever was in front of them is behind them now
   const from = { floor: blob.floor, size: blob.size };   // and whoever is playing is back on the ground, at the usual size
-  animate(.3, t => { blob.floor = mix(from.floor, 0, t); blob.size = mix(from.size, 1, t); });
+  animate(.3, t => { blob.floor = mix(from.floor, 0, t); blob.size = mix(from.size, 1, t); }).then(restack);
   const line = [...crew].sort((a, b) => a.x - b.x);
-  line.forEach((one, i) => { one.mood("happy"); one.looksOnly = false; hopInto(one, { x: SNACK_X - 306 + 78 * i, floor: -5, size: .88 }, .7); });
+  line.forEach((one, i) => { one.mood("happy"); one.looksOnly = false; hopInto(one, { x: SNACK_X - 322 + 84 * i, floor: 0, size: .88 }, .7); });
+  restack();
 }
 /* Through the door, one after another */
 const CREW_EXITS = ["ranchoaks", "ranchfield", "ranchswings", "ranchlounge", "ranchkitchen"];
@@ -104,6 +116,9 @@ const smallIsPlaying = () => character === SMALL_ONE;
 /* Hanging from something: they turn around the point it hangs from */
 const hang = (one, turn, y) => $(one.el).setAttribute("transform", `rotate(${turn} ${X} ${y})`);
 const letGo = one => $(one.el).removeAttribute("transform");
+/* The ones who are only watching. They stand on the ground, so their floor is never below 0 */
+const watching = (order, spots) => Object.fromEntries(order.filter(who => who !== character).slice(0, spots.length).map((who, i) => [who, spots[i]]));
+const chair = x => line(`M${x - 22},-34 L${x - 25},-2 M${x + 22},-34 L${x + 25},-2`, INK, 9) + line(`M${x - 22},-34 L${x - 25},-2 M${x + 22},-34 L${x + 25},-2`, R.wood, 4.5) + box(x - 30, -38, 60, 9, "#8E5F3C", 3) + box(x - 28, -96, 56, 40, "#8E5F3C", 8);
 const thinking = (inside, x = 0, y = 0) => at(x, y, 1, thought(inside));
 const hideThought = () => $("obstacle").querySelectorAll(".sad").forEach(el => el.setAttribute("visibility", "hidden"));
 function addRound(name, { stand, crew: spots, arrive, ...rest }) {
@@ -140,8 +155,8 @@ const dilloBall = `${circle(0, -17, 17, "#C7A890")}${line("M-13,-25 Q0,-15 13,-2
 const HAMMOCK = { y: -34, pivot: -96 };
 const sling = color => shape("M-74,-76 Q-2,-52 70,-76 C44,-30 24,-22 -2,-22 C-28,-22 -48,-30 -74,-76Z", color);
 addRound("hammock", {
-  stand: () => 62,
-  crew: () => smallIsPlaying() ? { stubble: [118, -38, .7], sunglasses: [54, 0, .96], golfer: [262, -36, .72] } : { shaggy: [X, HAMMOCK.y, .96, true], stubble: character === "golfer" ? [262, -36, .72] : [118, -38, .7], golfer: [262, -36, .72], sunglasses: [118, -38, .7] },
+  stand: () => 66,
+  crew: () => ({ shaggy: [X, HAMMOCK.y, .96, true], ...watching(["golfer", "stubble", "sunglasses"], smallIsPlaying() ? [[276, 2, .78], [-12, 0, .86], [66, 6, .9]] : [[276, 2, .78], [-16, 0, .84]]) }),
   art: () => `<g class="hammock">${line("M-74,-76 L-92,-98 M70,-76 L76,-100", INK, 6) + line("M-74,-76 L-92,-98 M70,-76 L76,-100", R.cream, 3) + sling("#8F3E33") + `<g class="cushion"></g>`}</g>${thinking(at(0, 0, .3, inked(ITEMS.pillow, 9)), 4, -16)}`,
   front: () => `<g class="hammockfront"><clipPath id="slingclip"><path d="M-74,-76 Q-2,-14 70,-76 C44,-14 24,-4 -2,-4 C-28,-4 -48,-14 -74,-76Z"/></clipPath>${shape("M-74,-76 Q-2,-14 70,-76 C44,-14 24,-4 -2,-4 C-28,-4 -48,-14 -74,-76Z", R.red)}<g clip-path="url(#slingclip)">${line(rows(9, 18, x => `M${x},-80 V20 `, -74), R.cream, 5)}</g>${shape("M-74,-76 Q-2,-14 70,-76 C44,-14 24,-4 -2,-4 C-28,-4 -48,-14 -74,-76Z", "none")}</g>`,
   async arrive() { if (smallIsPlaying()) await hopInto(blob, { x: X, floor: HAMMOCK.y, size: .96 }, .7, 70); },
@@ -149,10 +164,12 @@ addRound("hammock", {
     const napper = whoIs(SMALL_ONE), back = part$("hammock"), front = front$("hammockfront");
     const sway = turn => { back.setAttribute("transform", `rotate(${turn} 0 ${HAMMOCK.pivot})`); front.setAttribute("transform", `rotate(${turn} 0 ${HAMMOCK.pivot})`); hang(napper, turn, HAMMOCK.pivot); };
     napper.x = X; napper.draw();
-    await prop.move({ x: X - 26, y: -150, size: .8, turn: 0 }, .6, 30);
-    await prop.move({ y: -88, size: .7, turn: -24 }, .3);
-    Sound.play("puff");
-    part$("cushion").innerHTML = at(-26, -88, .7, inked(ITEMS.pillow, 4.5), -24);
+    hideThought();
+    await prop.move({ x: X - 30, y: -172, size: .8, turn: 0 }, .6, 30);
+    $("obstacle").append(prop.el);                       // down behind the head, not in front of it
+    await prop.move({ y: -92, size: .8, turn: -20 }, .3);
+    Sound.play("bop");
+    part$("cushion").innerHTML = at(-30, -92, .8, inked(ITEMS.pillow, 4.5), -20);
     prop.el.remove();
     hideThought();
     /* One wiggle to the left, one to the right... */
@@ -194,9 +211,9 @@ const net = (y0, y1) => line(rows(12, 12, a => `M${T0 + a},${y0} V${y1} `, 6) + 
 const pole = x => line(`M${x},${MAT + 4} V-168`, INK, 9) + line(`M${x},${MAT + 4} V-168`, R.teal, 4.5) + circle(x, -170, 5, "#E2A93F", thin);
 const bigTrampoline = `${[-58, -20, 24, 62].map(x => line(`M${x},${MAT + 6} V-1 H${x + (x < 0 ? -9 : 9)}`, INK, 9) + line(`M${x},${MAT + 6} V-1 H${x + (x < 0 ? -9 : 9)}`, "#8D9A98", 4.5)).join("")}${pole(T0)}${pole(T1)}${line(`M${T0},-164 H${T1}`, INK, 5)}${net(-164, MAT)}<ellipse cx="2" cy="${MAT}" rx="82" ry="15" fill="#4E86A0"/><g class="mat"><ellipse cx="2" cy="${MAT}" rx="68" ry="9.5" fill="#3B3F4A" ${thin}/></g>`;
 addRound("trampoline", {
-  stand: () => smallIsPlaying() ? 70 : 6,
-  /* one on the left, if there is room, and two in front with the best view */
-  crew: () => { const [a, b, c] = ["golfer", "sunglasses", "stubble"].filter(who => who !== character); return { shaggy: [78, 6, .96], [a]: [270, 14, .82], [b]: [206, 26, .82], ...(c && { [c]: [0, 4, .86] }) }; },
+  stand: () => smallIsPlaying() ? 78 : 26,
+  crew: () => ({ shaggy: [88, 10, .92], ...watching(["golfer", "stubble", "sunglasses"], smallIsPlaying() ? [[284, 8, .74], [-22, 0, .84], [28, 4, .84]] : [[284, 8, .74], [-26, 0, .8]]) }),
+  front: () => `<g class="net">${net(-160, MAT + 4)}</g>`,
   art: () => bigTrampoline + thinking(at(0, 0, .3, inked(littleSteps, 8)), -146, 8),
   async solve(prop) {
     const jumper = whoIs(SMALL_ONE), mat = part$("mat"), others = [blob, ...crew].filter(one => one !== jumper);
@@ -211,7 +228,6 @@ addRound("trampoline", {
     await hopInto(jumper, { x: X - 104, floor: -24, size: .92 }, .38, 16);
     await hopInto(jumper, { x: X - 78, floor: -44, size: .92 }, .38, 16);
     await hopInto(jumper, { x: X + 2, floor: MAT + 4, size: .92 }, .5, 34);
-    const screen = addEffect(at(X, 0, 1, inked(net(-160, MAT + 4), 3)));
     const sink = by => mat.setAttribute("transform", `translate(0,${by})`);
     const bounce = async (height, seconds, trick) => {
       Sound.play("boing");
@@ -238,7 +254,6 @@ addRound("trampoline", {
     for (const one of [jumper, ...others]) { one.y = one.tilt = 0; one.draw(); }
     Sound.play("giggle");
     await wait(.5);
-    screen.remove();
     await hopInto(jumper, { x: X + 6, floor: 10, size: 1 }, .6, 44);
   },
 });
@@ -249,8 +264,8 @@ addRound("trampoline", {
 const BAR = -172, SEAT = -30;
 const woodBar = (d, width) => line(d, INK, width + 6) + line(d, R.wood, width);
 addRound("swingset", {
-  stand: () => smallIsPlaying() ? 60 : 30,
-  crew: () => ({ shaggy: [X, SEAT, .92, true], golfer: [256, 8, .84], sunglasses: smallIsPlaying() ? [18, 2, .9] : character === "golfer" ? [264, -28, .74] : [104, -26, .7], stubble: [104, -26, .7] }),
+  stand: () => smallIsPlaying() ? 60 : 40,
+  crew: () => ({ shaggy: [X, SEAT, .92, true], ...watching(["golfer", "stubble", "sunglasses"], smallIsPlaying() ? [[284, 6, .8], [-20, 0, .84], [48, 6, .9]] : character === PUSHER ? [[284, 6, .76], [-22, 0, .84]] : [[284, 6, .8], [-24, 0, .82]]) }),
   art: () => `${woodBar(`M-74,0 L-52,${BAR} L-34,-4 M80,0 L58,${BAR} L40,-4`, 9)}${woodBar(`M-66,${BAR} H72`, 11)}${woodBar("M-66,-60 H-42 M48,-60 H72", 6)}<g class="swing">${line(`M-24,${BAR + 4} V${SEAT} M24,${BAR + 4} V${SEAT}`, INK, 6) + line(`M-24,${BAR + 4} V${SEAT} M24,${BAR + 4} V${SEAT}`, "#C9D3D8", 2.6).replace("/>", ' stroke-dasharray="5 4"/>')}${box(-32, SEAT - 3, 64, 10, R.red, 4)}</g>${thinking(`<g transform="translate(-2,0)">${line("M-15,2 H11 M2,-8 L13,2 L2,12", INK, 9) + line("M-15,2 H11 M2,-8 L13,2 L2,12", "#F0A050", 4.5)}</g>`, 0, 2)}`,
   async arrive() { if (smallIsPlaying()) await hopInto(blob, { x: X, floor: SEAT, size: .92 }, .7, 60); },
   async solve(prop) {
@@ -262,26 +277,25 @@ addRound("swingset", {
     hideThought();
     pusher.mood("happy");
     /* Around to the other side, and ready */
-    const near = X - 70, far = X - 96;
-    if (blob !== rider && blob !== pusher) blob.hopTo(4);
-    const inTheWay = crew.find(one => one !== rider && one !== pusher && one.floor === -26);      // trade places, so everybody can be seen
-    if (inTheWay) hopInto(inTheWay, pusher === blob ? { x: 6, floor: 2, size: .9 } : { x: 264, floor: -28, size: .72 }, .8, 70);
+    if (blob !== rider && blob !== pusher) blob.hopTo(26);
+    const near = X - 76, far = X - 92, left = crew.find(one => one !== rider && one !== pusher && one.x > 0 && one.x < X);
+    if (left) hopInto(left, { x: 30, floor: 0, size: .88 }, .5, 24);      // room for a push
     await hopInto(pusher, { x: far, floor: 4, size: .96 }, .8, 46);
     rider.mood("happy");
     let swung = 0;                                       // how far back it still is
-    for (const [i, size] of [16, 27, 40].entries()) {
+    for (const [i, size] of [14, 23, 32].entries()) {
       /* the push */
-      Sound.play(i === 2 ? "whee" : "puff");
+      Sound.play(i === 2 ? "whee" : "bop");
       if (i === 1) rider.mood("giggle");
       const from = swung;
       await animate(.42, t => { go(mix(from, 0, t * t)); pusher.x = mix(far, near, smooth(t)); pusher.tilt = 10 * smooth(t); pusher.draw(); });
       /* up, and all the way back */
       await animate(1.15 + i * .15, t => {
-        go(-size * Math.sin(t * Math.PI * 1.5));
+        const s = Math.sin(t * Math.PI * 1.5); go(-size * s * (s < 0 ? .6 : 1));
         pusher.x = mix(near, far - (i === 2 ? 14 : 0), smooth(Math.min(1, t * 2))); pusher.tilt = 10 * (1 - smooth(Math.min(1, t * 2))); pusher.draw();
         others.forEach((one, k) => { one.tilt = 5 * Math.sin(t * Math.PI * 1.5 + k); one.draw(); });
       });
-      swung = size;
+      swung = size * .6;
     }
     /* That was a very big one. It nearly blows him over */
     pusher.mood("wow");
@@ -289,7 +303,7 @@ addRound("swingset", {
     if (blob !== pusher) blob.mood("giggle");
     Sound.play("wind");
     await animate(2.4, t => {
-      go(40 * Math.cos(t * Math.PI * 4) * (1 - t) ** 1.3);
+      const s = Math.cos(t * Math.PI * 4); go(32 * s * (s > 0 ? .6 : 1) * (1 - t) ** 1.3);
       pusher.tilt = -16 * Math.sin(Math.min(1, t * 2.4) * Math.PI * 3) * (1 - Math.min(1, t * 2.4)); pusher.draw();
     });
     go(0);
@@ -305,14 +319,14 @@ addRound("swingset", {
 /* ============================================================
    ROUND 4: everybody is ready for the movie. The television is not
    ============================================================ */
-const COUCH = [58, -4, "#5F8593"], CUSHION = -40, TV = { x: 46, y: -122, w: 88, h: 60 };
-const seat = i => [[8, CUSHION, .74, true], [58, CUSHION, .74, true], [108, CUSHION, .74, true]][i];
+const COUCH = [36, -4, "#5F8593"], CUSHION = -40, TV = { x: 46, y: -122, w: 88, h: 60 };
+const seat = i => [[-14, CUSHION, .74, true], [36, CUSHION, .74, true], [86, CUSHION, .74, true]][i];
 /* Whoever isn't playing sits in this order. Somebody small always gets the rug */
 const seated = order => { const here = order.filter(who => who !== character); return Object.fromEntries(here.map((who, i) => [who, seat(i)])); };
 const television = `${box(TV.x - 40, -48, TV.w + 6, 44, R.wood, 4) + box(TV.x - 34, -40, 38, 28, "#B9845A", 2, thin) + box(TV.x + 10, -40, 38, 28, "#B9845A", 2, thin) + circle(TV.x - 1, -26, 2.6, "#E2A93F", FLAT) + circle(TV.x + 15, -26, 2.6, "#E2A93F", FLAT)}${line(`M${TV.x - 6},-126 L${TV.x - 26},-152 M${TV.x + 14},-126 L${TV.x + 30},-150`, INK, 5) + circle(TV.x - 26, -153, 4, "#E2A93F", thin) + circle(TV.x + 30, -151, 4, "#E2A93F", thin)}${box(TV.x - 48, TV.y - 6, TV.w + 14, TV.h + 14, "#7A5840", 10)}${box(TV.x - 41, TV.y, TV.w, TV.h, "#2F3A40", 8)}`;
 addRound("dullmovie", {
-  stand: () => 156,
-  crew: () => ({ ...seated(["stubble", "golfer", "sunglasses"]), shaggy: [58, 22, .82, true] }),
+  stand: () => 142,
+  crew: () => ({ ...seated(["stubble", "golfer", "sunglasses"]), shaggy: [36, 22, .82, true] }),
   art: () => at(-X, 0, 1, SCENERY.ranchcouch(...COUCH)) + `<clipPath id="ranchtv"><rect x="${TV.x - 41}" y="${TV.y}" width="${TV.w}" height="${TV.h}" rx="8"/></clipPath>${television}<g clip-path="url(#ranchtv)"><g class="show" transform="translate(${TV.x + 3},${TV.y + TV.h - 12})">${at(0, -20, 1, `<g class="glimmer">${line("M-14,-10 L14,14 M14,-10 L-14,14", "#6D7C82", 6)}</g>`)}</g></g>` + thinking(at(0, 0, .28, inked(ITEMS.remote, 9)), 14, -20),
   async solve(prop) {
     const show = part$("show"), low = -1, small = whoIs(SMALL_ONE);
@@ -331,7 +345,7 @@ addRound("dullmovie", {
     place(hero, -90, low, 0, .5); place(weed, 90, low);
     /* Everybody gets comfortable */
     const home = { x: blob.x };
-    const spot = blob === small ? { x: 58, floor: 22, size: .82 } : { x: seat(2)[0], floor: CUSHION, size: .74 };
+    const spot = blob === small ? { x: 36, floor: 22, size: .82 } : { x: seat(2)[0], floor: CUSHION, size: .74 };
     await hopInto(blob, spot, .7, 50);
     const all = [blob, ...crew];
     for (const one of all) { one.mood("happy"); one.face("friendly"); }
@@ -366,9 +380,9 @@ addRound("dullmovie", {
 const TABLE = -44, CARD = { y: -158, w: 156, h: 78 }, PANEL = 42, panelX = i => (i - 1) * 48;
 const tinyCard = (x, color, turn) => at(x, TABLE - 3, 1, shape("M-13,3 L-9,-7 H13 L10,3Z", color, thin) + line("M-5,-2 H7", WHITE, 3), turn);
 addRound("scratchcard", {
-  stand: () => 24,
-  crew: () => { const [a, b, side] = ["stubble", "golfer", "sunglasses", "shaggy"].filter(who => who !== character); return { [a]: [140, -34, .8, true], [b]: [250, -34, .8, true], [side]: side === SMALL_ONE ? [84, 8, .86] : [84, -22, .74] }; },
-  art: () => "",
+  stand: () => 46,
+  crew: () => { const [a, b, side] = ["stubble", "golfer", "sunglasses", "shaggy"].filter(who => who !== character); return { [a]: [140, -34, .8, true], [b]: [250, -34, .8, true], [side]: [-22, 0, .88] }; },
+  art: () => chair(140 - X) + chair(250 - X),
   front: () => `${box(-78, TABLE, 11, 44, "#8E5F3C", 2) + box(74, TABLE, 11, 44, "#8E5F3C", 2)}${box(-92, TABLE - 5, 190, 13, R.wood, 5)}${tinyCard(-52, R.red, -4) + tinyCard(58, R.teal, 5) + tinyCard(4, "#E2A93F", 0)}<g class="bigcard">${shape(`M-12,${CARD.y + 34} L4,${TABLE - 14} L20,${CARD.y + 34}Z`, WHITE)}${box(-CARD.w / 2, CARD.y - CARD.h / 2, CARD.w, CARD.h, WHITE, 14)}${box(-CARD.w / 2 + 6, CARD.y - CARD.h / 2 + 6, CARD.w - 12, CARD.h - 12, "#F0A050", 9, thin)}${[0, 1, 2].map(i => `<clipPath id="panel${i}"><rect x="${panelX(i) - PANEL / 2}" y="${CARD.y - 25}" width="${PANEL}" height="50" rx="7"/></clipPath><g clip-path="url(#panel${i})">${box(panelX(i) - PANEL / 2, CARD.y - 25, PANEL, 50, "#CFE6DA", 0, FLAT)}<g class="hidden${i}" transform="translate(${panelX(i) - 3},${CARD.y + 15}) scale(.42)">${dillo()}</g><g class="silver${i}">${rows(4, 13, y => box(panelX(i) - PANEL / 2 - 2, y, PANEL + 4, 14, "#B7C0C2", 0, FLAT), CARD.y - 26)}</g>${at(panelX(i), CARD.y, 1, `<g class="shine${i} glimmer">${star(0, 0, 11, "#E4EAEB", FLAT)}</g>`)}</g>${box(panelX(i) - PANEL / 2, CARD.y - 25, PANEL, 50, "none", 7, thin)}`).join("")}</g>`,
   async solve(prop) {
     const all = [blob, ...crew];
@@ -420,9 +434,9 @@ const calf = `${shape("M-20,-14 C-34,-14 -44,-22 -46,-34 C-36,-28 -26,-28 -14,-2
 const BOARD = { y: -104, w: 128, h: 88 }, HOLE = [32, -124];
 const PIECE = "M-16,-16 H-5 C-8,-25 8,-25 5,-16 H16 V-5 C25,-8 25,8 16,5 V16 H-16Z";
 addRound("almostdone", {
-  stand: () => character === "golfer" || character === "stubble" ? 82 : 90,
-  crew: () => ({ stubble: [-4, CUSHION - 8, .72, true], golfer: [character === "stubble" ? -4 : 46, CUSHION - 8, .72, true], sunglasses: [character === SMALL_ONE ? 212 : 238, 24, .82], shaggy: [character === "sunglasses" ? 212 : 166, 30, .9] }),
-  art: () => at(-X, 0, 1, SCENERY.ranchcouch(24, -12, "#A85F4C")) + at(92, 0, .84, television + `<g class="glimmer">${box(TV.x - 41, TV.y, TV.w, TV.h, "#F5C98A", 8, FLAT)}</g>` + at(TV.x - 6, TV.y + 50, .6, dillo())) + `${box(-74, -44, 9, 44, "#8E5F3C", 2) + box(65, -44, 9, 44, "#8E5F3C", 2)}${box(-86, -52, 172, 12, R.wood, 5)}<g class="board">${box(-BOARD.w / 2 - 6, BOARD.y - BOARD.h / 2 - 6, BOARD.w + 12, BOARD.h + 12, R.wood, 6)}<clipPath id="jigsaw"><rect x="${-BOARD.w / 2}" y="${BOARD.y - BOARD.h / 2}" width="${BOARD.w}" height="${BOARD.h}" rx="3"/></clipPath><g clip-path="url(#jigsaw)">${box(-64, BOARD.y - 44, 128, 60, "#8CC5CE", 0, FLAT) + circle(-42, BOARD.y - 26, 10, "#FFE9A0", FLAT) + shape(`M-64,${BOARD.y + 6} Q-20,${BOARD.y - 12} 20,${BOARD.y + 2} T64,${BOARD.y - 4} V${BOARD.y + 50} H-64Z`, R.oak, FLAT) + box(-64, BOARD.y + 18, 128, 30, R.grass, 0, FLAT)}<g class="calf" transform="translate(0,${BOARD.y + 6})">${calf}</g></g><g class="seams">${line(`M-22,${BOARD.y - 44} v10 q-9,-2 -9,5 q0,7 9,5 v68 M22,${BOARD.y - 44} v36 q9,-2 9,5 q0,7 -9,5 v42 M-64,${BOARD.y - 14} h18 q-2,-9 5,-9 q7,0 5,9 h100 M-64,${BOARD.y + 16} h52 q-2,9 5,9 q7,0 5,-9 h66`, "#4A3428", 1.8).replace("/>", ' opacity=".5"/>')}</g><g class="hole" transform="translate(${HOLE})">${shape(PIECE, "#5B4030")}<path d="${PIECE}" fill="none" stroke="${R.cream}" stroke-width="2.4" stroke-dasharray="5 5" class="glimmer"/></g><g class="fixed"></g></g>`,
+  stand: () => 88,
+  crew: () => ({ stubble: [-24, CUSHION - 8, .72, true], golfer: [character === "stubble" ? -12 : 26, CUSHION - 8, .72, true], sunglasses: [character === SMALL_ONE ? 212 : 246, 22, .8], shaggy: [character === "sunglasses" ? 212 : 172, 28, .88] }),
+  art: () => at(-X, 0, 1, SCENERY.ranchcouch(4, -12, "#A85F4C")) + at(92, 0, .84, television + `<g class="glimmer">${box(TV.x - 41, TV.y, TV.w, TV.h, "#F5C98A", 8, FLAT)}</g>` + at(TV.x - 6, TV.y + 50, .6, dillo())) + `${box(-74, -44, 9, 44, "#8E5F3C", 2) + box(65, -44, 9, 44, "#8E5F3C", 2)}${box(-86, -52, 172, 12, R.wood, 5)}<g class="board">${box(-BOARD.w / 2 - 6, BOARD.y - BOARD.h / 2 - 6, BOARD.w + 12, BOARD.h + 12, R.wood, 6)}<clipPath id="jigsaw"><rect x="${-BOARD.w / 2}" y="${BOARD.y - BOARD.h / 2}" width="${BOARD.w}" height="${BOARD.h}" rx="3"/></clipPath><g clip-path="url(#jigsaw)">${box(-64, BOARD.y - 44, 128, 60, "#8CC5CE", 0, FLAT) + circle(-42, BOARD.y - 26, 10, "#FFE9A0", FLAT) + shape(`M-64,${BOARD.y + 6} Q-20,${BOARD.y - 12} 20,${BOARD.y + 2} T64,${BOARD.y - 4} V${BOARD.y + 50} H-64Z`, R.oak, FLAT) + box(-64, BOARD.y + 18, 128, 30, R.grass, 0, FLAT)}<g class="calf" transform="translate(0,${BOARD.y + 6})">${calf}</g></g><g class="seams">${line(`M-22,${BOARD.y - 44} v10 q-9,-2 -9,5 q0,7 9,5 v68 M22,${BOARD.y - 44} v36 q9,-2 9,5 q0,7 -9,5 v42 M-64,${BOARD.y - 14} h18 q-2,-9 5,-9 q7,0 5,9 h100 M-64,${BOARD.y + 16} h52 q-2,9 5,9 q7,0 5,-9 h66`, "#4A3428", 1.8).replace("/>", ' opacity=".5"/>')}</g><g class="hole" transform="translate(${HOLE})">${shape(PIECE, "#5B4030")}<path d="${PIECE}" fill="none" stroke="${R.cream}" stroke-width="2.4" stroke-dasharray="5 5" class="glimmer"/></g><g class="fixed"></g></g>`,
   async solve(prop) {
     const all = [blob, ...crew], board = part$("board"), theCalf = part$("calf");
     await prop.move({ x: X + HOLE[0], y: HOLE[1] - 40, size: .55, turn: 0 }, .7, 40);

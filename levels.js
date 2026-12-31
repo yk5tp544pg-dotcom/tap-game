@@ -323,8 +323,8 @@ const THEMES = [
     ] },
 
   /* 11. The Ranch: a few slow days in the country, for four of them, all there together. A hammock, a trampoline, the swings, a movie, hidden pictures, and a jigsaw puzzle.
-        Its backgrounds are in ranch.js, and ranchplay.js has the rest. They wear their own clothes until the present is open. Add "everyone: true" and they wear the new ones all the way through */
-  { name: "ranch", plan: RANCH_PLAN, places: ["ranchoaks"], music: "", doors: true, treats: true, wide: 430, voices: 2,
+        Its backgrounds are in ranch.js, and ranchplay.js has the rest. */
+  { name: "ranch", plan: RANCH_PLAN, places: ["ranchoaks"], music: "", doors: true, treats: true, wide: 470, voices: 2, everyone: true,
     crew: ["sunglasses", "golfer", "stubble", "shaggy"],
     outfits: { sunglasses: "ranchdenim", golfer: "ranchcoat", stubble: "ranchplaid", shaggy: "ranchoveralls" },
     cover: "ranchview", party: "ranchporch",

@@ -961,6 +961,7 @@ function setScene(place, choices = 3) {
   $("tray").classList.toggle("four", choices === 4);
   friend.here = helper.here = false;
   for (const id of ["obstacle", "snack", "friend", "front", "helper", "effects", "crew0", "crew1", "crew2"]) { $(id).innerHTML = ""; if (id.startsWith("crew")) for (const what of ["opacity", "transform"]) $(id).removeAttribute(what); }
+  restack();                                          // ranchplay.js
   $("background").innerHTML = backgroundArt(place);
   $("background").removeAttribute("transform");
   $("obstacle").removeAttribute("transform");
