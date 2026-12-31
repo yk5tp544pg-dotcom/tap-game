@@ -375,6 +375,10 @@ button:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 .bidding { animation: bidding 4.5s linear infinite; }
 @keyframes bidding { 0% { transform: scale(.2); opacity: 0; } 5% { transform: scale(1.1); opacity: 1; } 8%, 28% { transform: scale(1); opacity: 1; } 33%, 100% { transform: scale(1); opacity: 0; } }
 /* On the little cards the scenery holds still */
+/* The old mansion: the dancers turn around and around, and the portraits' eyes follow you (mansionplay.js) */
+.waltzing { animation: waltzing 2.6s ease-in-out infinite; }
+@keyframes waltzing { 0%, 100% { transform: translate(-9px, 0) rotate(-7deg); } 25% { transform: translate(0, -9px) scale(.55, 1); } 50% { transform: translate(9px, 0) rotate(7deg); } 75% { transform: translate(0, -9px) scale(-.55, 1); } }
+.gaze { transition: transform .3s ease-out; }
 .still * { animation: none !important; }
 .still .mote, .still .glint, .still .blinker, .still .stroll, .still .cannonpuff, .still .faraway-splash, .still .bidding { display: none; }
 @media (orientation: portrait) { .lastalone > :last-child:nth-child(3n+1) { grid-column: 2; } }

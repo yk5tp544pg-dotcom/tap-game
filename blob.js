@@ -133,7 +133,7 @@ const drawItem = (item, skin) => item ? SHAPES[item.shape](item, skin) : "";
 function faceLayer(character, look, face) {
   const outfit = findItem(character, "outfit", look.outfit) || PLAIN_OUTFIT[character], mask = FACE_PAINT[outfit.shape];
   const c = { ...CHARACTER_LAYERS[character] };
-  if (mask) c.lids = outfit.shape === "skeleton" ? "#fffaf0" : "#8a7a96";
+  if (mask) c.lids = outfit.shape === "skeleton" ? "#f3e8cc" : "#8a7a96";
   const art = (mask ? mask(face) : "") + (c.faces || FACES)[face](c);
   return evenLines(c.fitFace ? c.fitFace(art) : art, buildOf(character).head);
 }
@@ -199,7 +199,7 @@ function blobArt(character, look, face = "smirk") {
   const onBack = BEHIND_BODY[outfit.shape] ? onBody(layer("back", BEHIND_BODY[outfit.shape]())) : "";
   const art = onBack + onBody(layer("shoes", !shoes ? (COSTUME_FEET[outfit.shape] || c.feet || c.bareFeet || feetArt)(c) : slippers ? "" : drawItem(shoes, c.skin))) +
     `<g class="layer-body">${up(back)}${c.behind ? onChair(chairTrim(outfit, "behind") + c.behind()) : ""}${c.head ? onBody(sloped(solid(TORSO, c.skin))) : (c.bodyIsHead ? up : onBody)((c.body || bodyArt)(c))}</g>${c.rolls ? `<g class="underneath"></g>` : ""}` +
-    (c.head ? (c.hairOverClothes && !OVER_HAIR.has(outfit.shape) ? clothes + backHair : backHair + clothes) + up(layer("head", c.head(outfit.shape === "skeleton" ? { ...c, skin: INK } : c)) + faceArt + (bangs || hairArt)) :
+    (c.head ? (c.hairOverClothes && !OVER_HAIR.has(outfit.shape) ? clothes + backHair : backHair + clothes) + up(layer("head", c.head(c)) + faceArt + (bangs || hairArt)) :
      c.hairBehindClothes ? up(hairArt + faceArt) + clothes : clothes + up(faceArt + hairArt)) + (FRONT_OF_HAIR[outfit.shape] ? onBody(layer("sleeves", FRONT_OF_HAIR[outfit.shape]())) : "") +
     up(layer("hairdo", tuckedBehind ? "" : drawItem(hairdo)) +
     layer("hat", drawItem(hat)) + layer("glasses", drawItem(item("glasses"))) + layer("mustache", drawItem(item("mustache")))) + (c.front ? onChair(layer("front", c.front() + chairTrim(outfit, "front"))) : "") + (slippers ? onBody(layer("shoes", drawItem(shoes))) : "");

@@ -23,7 +23,7 @@ const WARDROBE = {
       { name: "tunic",    shape: "tunic",    main: "#908b38", trim: "#d9a441" },
       { name: "tropical", shape: "tropical", main: "#1a2434", trim: "#fa7a57", shoes: "clogs" },
       { name: "safari",   shape: "safari",   main: "#d9b57c", trim: "#e0452f", dark: "#8a6436", hat: "pithhelmet", shoes: "brownboots" },
-      { name: "skeleton", shape: "skeleton", main: "#1d1b1c", trim: "#cdebf0", shoes: "blackshoes" },
+      { name: "skeleton", shape: "skeleton", main: "#232023", trim: "#f6ead0" },
       { name: "pirate",   shape: "pirate",   main: "#26406b", trim: "#cf4c3c", hat: "deckbandana", shoes: "brownboots" },
       { name: "alien",    shape: "alien",    main: "#3aa5a5", trim: "#c4d63c", dark: "#247c82", hat: "alienhood", shoes: "blackshoes" },
       { name: "space",    shape: "space",    main: "#fbf4e2", trim: "#7d4fa3", hat: "helmet", shoes: "spaceboots" },
@@ -643,13 +643,6 @@ const SHAPES = {
     pen("M80,299 C105,319 145,327 181,332 M250,333 C300,331 345,315 373,298", "#6a661f", 5) + paint("M180,330 C184,342 190,351 199,355 C186,353 180,344 180,330Z", INK) +
     pen("M212,351 C204,370 203,396 208,406 Q213,411 238,409", INK, 6) + button(239, 350, trim) + button(229, 383, trim),
 
-  skeleton: ({ main, trim }) => {
-    const ribs = "M224,344 C176,342 136,330 112,310 M224,374 C172,374 138,366 118,348 M224,402 C178,406 144,402 122,388", bones = "M86,316 L58,392";
-    const knobs = [[78, 310], [94, 316], [50, 390], [66, 398]];
-    const half = both(pen(ribs, "#7cc4dc", 19) + pen(bones, "#7cc4dc", 17) + knobs.map(([x, y]) => dot(x, y, 12, "#7cc4dc")).join("") + pen(ribs, trim, 13) + pen(bones, trim, 11) + knobs.map(([x, y]) => dot(x, y, 9, trim)).join(""));
-    return solid(ROUND_NECK, main) + half + [320, 346, 372, 398, 422].map(y => `<rect x="207" y="${y - 11}" width="34" height="22" rx="9" fill="${trim}" stroke="#7cc4dc" stroke-width="3"/>`).join("");
-  },
-
   racer: ({ main, trim }) =>
     solid(ROUND_NECK, main, { inside: pen("M70,286 C130,325 316,325 378,288", trim, 13) + pen("M64,300 C130,342 316,342 386,302", INK, 4) + both(pen("M10,372 Q46,396 80,396 M4,400 Q40,420 72,420", trim, 13)) }) +
     both(pen("M84,372 Q76,400 70,432", INK, 7)) + checkeredFlag() + pen("M150,346 l-16,-12 M146,368 l-20,-2 M148,390 l-16,8 M310,346 l16,-12 M314,368 l20,-2 M310,390 l16,8", "#f6c23c", 7),
@@ -736,10 +729,11 @@ const SHAPES = {
 /* Face paint that comes with an outfit. The dark eye sockets only show around an open eye, so a closed one can still be seen. */
 const eyesOpen = face => ["happy", "sleepy", "chewing"].includes(face) ? [false, false] : (EXPRESSIONS[face]?.lids || [0, 0]).map(closed => closed < 1);
 const FACE_PAINT = {
+  /* Bones on the outside: a pale mask around the eyes, with little dots all the way around it */
   skeleton: face => {
-    const puffs = [[108, 240], [114, 264], [134, 284], [162, 297], [192, 304], [224, 306], [256, 304], [286, 297], [314, 284], [334, 264], [340, 240]].map(([x, y]) => dot(x, y, 18, "#fffaf0")).join("");
-    const [left, right] = eyesOpen(face), eyes = (left ? `<ellipse cx="162" cy="193" rx="51" ry="42" fill="${INK}"/>` : "") + (right ? `<ellipse cx="274" cy="191" rx="52" ry="42" fill="${INK}"/>` : "");
-    return puffs + paint("M110,90 H338 L340,240 L330,270 L286,298 H162 L118,270 L108,240Z", "#fffaf0") + eyes + paint("M218,206 C210,218 200,232 208,236 Q214,238 218,231 Q222,238 229,236 C237,232 227,218 218,206Z", INK);
+    const PALE = "#f3e8cc", around = (cx, cy, rx, ry, from, to, count, r, color) => [...Array(count)].map((_, i) => { const a = (from + (to - from) * i / (count - 1)) * Math.PI / 180; return dot((cx + rx * Math.cos(a)).toFixed(1), (cy + ry * Math.sin(a)).toFixed(1), r, color); }).join("");
+    return `<ellipse cx="162" cy="194" rx="60" ry="50" fill="${PALE}"/><ellipse cx="274" cy="191" rx="61" ry="50" fill="${PALE}"/>` + paint("M168,140 C200,120 240,120 268,138 L262,236 C240,250 200,250 176,238Z", PALE) + around(162, 194, 60, 50, 70, 250, 9, 9, PALE) + around(274, 191, 61, 50, -70, 110, 9, 9, PALE) +
+      around(162, 194, 56, 46, 80, 215, 7, 3.6, "#b9a97c") + around(274, 191, 57, 46, -35, 100, 7, 3.6, "#b9a97c") + paint("M218,212 C211,222 203,232 210,236 Q215,237 218,231 Q221,237 227,236 C234,232 225,222 218,212Z", "#8f9a74");
   },
 };
 
