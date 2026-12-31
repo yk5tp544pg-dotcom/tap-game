@@ -31,7 +31,8 @@ const wordsFor = (who, moment) => Object.keys(VOICES[who] || {}).filter(word => 
 let inRound = false, saidBy = {}, saidThisRound = 0, stillToCome = 0, quietAt = 0;
 const lastSaid = {};                                     // each character's last word
 
-function startRound() { inRound = true; saidBy = {}; saidThisRound = stillToCome = 0; }
+function startRound() { inRound = true; quietAt = 0; saidBy = {}; saidThisRound = stillToCome = 0; }
+/* (A long cheer from the last round just stops when somebody has something new to say.) */
 /* How many of the ones that always happen are still ahead (game.js). Friends who are there will want a bite too. */
 function expectVoices(many) { stillToCome = many; }
 const roomForMore = () => saidThisRound + stillToCome + (stillToCome && friend.here ? pals().length : 0) < MOST_IN_A_ROUND;
