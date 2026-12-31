@@ -125,6 +125,7 @@ const WARDROBE = {
       { name: "redcateye",    shape: "cateye",      main: "#ee4a30", lens: "#1d1310" },
       { name: "orangeframes", shape: "amberframes", main: "#a83c1c", lens: "#8a5a1e", clear: true },
       { name: "shield",       shape: "shield",      main: "#ffd00a", trim: "#ff7a0d" },
+      { name: "goldsunnies",  shape: "topsunnies",  main: "#dcab5c", lens: "#2a1a14" },
     ],
     shoes: [
       { name: "navysneakers",  shape: "sneakers",  main: "#1f4a80", trim: "#17386a" },

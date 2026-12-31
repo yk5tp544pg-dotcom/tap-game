@@ -12,6 +12,7 @@
                bonecave  seabattle  harbortown  chickenmarket  oldjail  (the pirates)
                ferrydock  golfgarden  hillroad  submarine  moviepalace  ballroom  seafront  (the bay)
                mansionfront  portraithall  crystalparlor  ghostball  moonyard  (the mansion)
+               ranchoaks  ranchfield  ranchswings  ranchlounge  ranchkitchen  ranchden  ranchporch  (the ranch)
                templegate  ravine  oldmine  sunkenruins  rootgate  torchhall  machinehall  sealedhall  goldgate  treasury  (the temple)
                snownight  bedroom  playroom  moon  mars  oddroom  oddhall  blockland  castle
                and the plain ones: meadow  canyon  garden  dusk  night  snow  beach
@@ -31,6 +32,9 @@
        chest   true hides the treat in a treasure chest
        stuck   who needs rescuing. If that is who is playing, somebody else takes a turn
      plan      only if this level is laid out differently from the others
+     crew      only if this level is just for a few of them. Everybody on the list is in every round, and only they can play it (ranchplay.js)
+     wide      only if it is seen from farther away. The others show 360 across on a phone
+     voices    only if there should be less talking: how many voices there can be in one round (voices.js)
      cover     a painted place (ruins.js) for this level's card
      party     where the present is opened (the meadow, if it isn't listed)
      doors     true if every puzzle but the last ends at a door that leads straight into the next one (pirateplay.js). The background needs an "exit"
@@ -182,8 +186,17 @@ const ANSWERS = {
   secretdoor: { answer: "goldtriangle", maybe: "key goldkey piece lever digger rocket scissors remote saucer ladder rock moonkey" },
   guardian:   { answer: "clock",        maybe: "trumpet banana carrot bucket teddy digger rocket balloon candle flashlight fish bone toothbrush tissue lantern" },
   jaildog:    { answer: "bone",         maybe: "bucket saucer banana carrot teddy pizzabox bottle duck sock rope digger ball shell fish shoe egg key goldkey lever scissors rocket feed ladder moonkey" },
+  hammock:     { answer: "pillow",        maybe: "teddy sock bandage tissue sponge nest ball flower balloon" },
+  trampoline:  { answer: "littlesteps",   maybe: "ladder plank bridge rock pillow chest wheel bucket boat pizzabox digger rope balloon rocket umbrella suitcase saucer" },
+  swingset:    { answer: "biggentlepush", maybe: "rope digger rocket balloon broom plunger lever wheel saucer" },
+  dullmovie:   { answer: "remote",        maybe: "battery key flashlight filmreel lantern saucer moonkey crystalball lever" },
+  scratchcard: { answer: "token",         maybe: "goldtriangle key goldkey moonkey cartkey spoon comb shell broom scissors piece rock sponge digger lever" },
+  almostdone:  { answer: "piece",         maybe: "scissors key goldkey goldtriangle rock moonkey portrait token remote" },
   goldcage:   { answer: "goldkey",      maybe: "key goldtriangle lever scissors digger rocket rope remote saucer moonkey" },
 };
+
+/* Six slow rounds. Everybody is already there, so nobody has to be called over, and nobody needs rescuing */
+const RANCH_PLAN = Array(6).fill([{ objects: 3 }]);
 
 const THEMES = [
   /* 1. The Bay: one sunny day out, in six rounds, each with a treat, and then a door or a ride to the next one. A ferry, a little golf course, a golf cart,
@@ -307,6 +320,21 @@ const THEMES = [
       { snack: "corn",         path: [["crocodile", "wheel", "candle"], ["quicksand", "bottle", "egg"]], places: ["sunkenruins", "rootgate"] },
       { snack: "cookie",       path: [["darktunnel", "duck", "comb"], ["boulder", "flower", "sock"], ["secretdoor", "banana", "teddy", "umbrella"]], places: ["torchhall", "machinehall", "sealedhall"] },
       { snack: "goldcoins",    path: [["guardian", "soap", "wheel", "sock"], ["goldcage", "banana", "pillow"]], places: ["goldgate", "treasury"], chest: true },
+    ] },
+
+  /* 11. The Ranch: a few slow days in the country, for four of them, all there together. A hammock, a trampoline, the swings, a movie, hidden pictures, and a jigsaw puzzle.
+        Its backgrounds are in ranch.js, and ranchplay.js has the rest. They wear their own clothes until the present is open. Add "everyone: true" and they wear the new ones all the way through */
+  { name: "ranch", plan: RANCH_PLAN, places: ["ranchoaks"], music: "", doors: true, treats: true, wide: 430, voices: 2,
+    crew: ["sunglasses", "golfer", "stubble", "shaggy"],
+    outfits: { sunglasses: "ranchdenim", golfer: "ranchcoat", stubble: "ranchplaid", shaggy: "ranchoveralls" },
+    cover: "ranchview", party: "ranchporch",
+    puzzles: [
+      { snack: "smore",        path: [["hammock", "trumpet", "fish"]],       places: ["ranchoaks"] },
+      { snack: "icecream",     path: [["trampoline", "spoon", "sock"]],      places: ["ranchfield"] },
+      { snack: "peachyogurt",  path: [["swingset", "duck", "clock"]],        places: ["ranchswings"] },
+      { snack: "banana",       path: [["dullmovie", "shoe", "umbrella"]],    places: ["ranchlounge"] },
+      { snack: "marshmallow",  path: [["scratchcard", "pillow", "duck"]],    places: ["ranchkitchen"] },
+      { snack: "maccheese",    path: [["almostdone", "sock", "trumpet"]],    places: ["ranchden"] },
     ] },
 ];
 

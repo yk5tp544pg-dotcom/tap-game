@@ -3,9 +3,9 @@
 A no-reading, no-losing logic puzzle game for a 3-year-old, made for iPhone.
 Pick one of the 15 Legwee'ers. They bounce toward a snack, something blocks the path, and you pick
 the one object that solves the problem. Solving puzzles opens more of them, and finishing
-a level wins a new outfit. There are 10 levels, and each character has at least 9 outfits to win.
+a level wins a new outfit. There are 11 levels, and each character has at least 9 outfits to win.
 
-The levels, in order: a day across the bay (six rounds), the jungle cruise, the old mansion, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, the theme park, and The Lost Temple.
+The levels, in order: a day across the bay (six rounds), the jungle cruise, the old mansion, the pirates, outer space, the toy adventure, the strange house, the jump-and-run game, the theme park, The Lost Temple, and the ranch (six rounds, for just four of the characters, who are all there together).
 
 Every level has the same five puzzles (The Lost Temple adds two more rescues):
 
@@ -63,6 +63,8 @@ Plain HTML, CSS, and JavaScript. No libraries, ads, tracking, or accounts.
 | `bayplay.js` | What is in the way in each bay round, the six new objects, the ferry and golf cart rides, the little movie, and the roller skating |
 | `mansion.js` | The old mansion's five painted scenes: the front doors, the portrait hall, the parlor, the ballroom, and the garden wall. **Colors for the whole mansion are at the top** |
 | `mansionplay.js` | What is in the way in each mansion round, the three keys, the portrait, the crystal ball, the dancing shoes, and how each door opens |
+| `ranch.js` | The ranch's painted places: the oak trees, the field, the swings, the living room, the kitchen, the den, and the porch. **Colors for the whole ranch are at the top** |
+| `ranchplay.js` | The four characters who are all in every ranch round, and the six rounds: the hammock, the trampoline, the swings, the movie, the hidden pictures, and the jigsaw puzzle |
 | `reactions.js` | The shared silly wrong answers: the banana phone, the "Really?" look, the judging look, and the chicken |
 | `gags.js` | The silly surprises that belong to one object: the tissue mummy, the dancing chicken, the bucket hat, the duck parade, and about 50 in all. **Copy one to invent your own** |
 | `personality.js` | **What each character is like**: how lively they are, how they walk, their favorite moves, and how they get along. Only settings, so it is safe to edit |

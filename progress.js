@@ -42,7 +42,7 @@ function movedOver(saved) {
 const wardrobeSlots = who => Object.keys(WARDROBE[who]);
 /* An outfit and everything that comes with it */
 function piecesOf(who, outfit) {
-  return ["outfit:" + outfit.name, ...wardrobeSlots(who).filter(slot => slot !== "outfit" && outfit[slot]).map(slot => slot + ":" + outfit[slot])];
+  return ["outfit:" + outfit.name, ...wardrobeSlots(who).filter(slot => slot !== "outfit" && outfit[slot]).map(slot => slot + ":" + outfit[slot]), ...(outfit.also || [])];      // "also" is something extra that comes with it, but isn't part of the look
 }
 /* The outfits that can be won. The "bonus" ones are put away for later, for those who don't already have them. */
 const prizesOf = who => WARDROBE[who].outfit.filter(o => !o.bonus);
@@ -165,11 +165,11 @@ function openLevels() {
   $("levelgrid").innerHTML = "";
   fitCards($("levelgrid"), levelCount);
   for (let level = 0; level < levelCount; level++) {
-    const all = puzzlesIn(level), open = isOpen(all[0]), mine = outfitFor(level), prize = mine ? { who: character, outfit: mine } : nextPrize(level);
+    const all = puzzlesIn(level), open = isOpen(all[0]), mine = outfitFor(level), away = THEMES[level].crew && !THEMES[level].crew.includes(character), prize = away ? null : mine ? { who: character, outfit: mine } : nextPrize(level);
     const b = addButton($("levelgrid"), "Level " + (level + 1), (THEMES[level].cover ? coverCard(THEMES[level].cover) : sceneCard(LEVELS[all[0]])) + (open ? starRow(starsIn(level), all.length) : LOCK) + (prize ? prizeBadge(prize.who, prize.outfit) : ""), () => {
       if (!open) return sayLocked(b);
       Sound.play("tap");
-      openPuzzles(level);
+      if (away) chooseTraveler(level); else openPuzzles(level);
     });
     b.classList.toggle("locked", !open);
     b.classList.toggle("next", all.includes(progress.solved));

@@ -170,6 +170,15 @@ const PLACES = {
   crystalparlor: { paint: "crystalparlor", sky: "#24403F", ground: "#50474C", air: "sparkle" },
   ghostball:     { paint: "ghostball",     sky: "#3C3239", ground: "#83584A", air: "sparkle", step: "plank" },
   moonyard:      { paint: "moonyard",      sky: "#26364D", ground: "#5A5759", air: "owl" },
+  /* The Ranch, painted one by one in ranch.js */
+  ranchoaks:    { paint: "ranchoaks",    sky: "#A9D2DA", ground: "#E2BF72", air: "birds" },
+  ranchfield:   { paint: "ranchfield",   sky: "#A9D2DA", ground: "#E2BF72", air: "birds" },
+  ranchswings:  { paint: "ranchswings",  sky: "#D9875F", ground: "#E2BF72", air: "birds" },
+  ranchlounge:  { paint: "ranchlounge",  sky: "#EBD3A3", ground: "#C08E5C", step: "plank" },
+  ranchkitchen: { paint: "ranchkitchen", sky: "#DCD9B4", ground: "#C08E5C", step: "plank" },
+  ranchden:     { paint: "ranchden",     sky: "#DDB98A", ground: "#C08E5C", step: "plank" },
+  ranchporch:   { paint: "ranchporch",   sky: "#D9875F", ground: "#C08E5C", air: "birds", step: "plank" },
+  ranchview:    { paint: "ranchview",    sky: "#D9875F", ground: "#E2BF72" },
   /* The Lost Temple. These are painted one by one in ruins.js.  step = how the footsteps sound.  air = what you hear in the distance (sounds.js) */
   templegate:  { paint: "templegate",  sky: "#EBD49B", ground: "#4F6240", air: "birds" },
   ravine:      { paint: "ravine",      sky: "#EAD09A", ground: "#2B4745", air: "wind", step: "plank" },

@@ -403,6 +403,7 @@ function startIdling(actor = blob) {
 
 function idleTurn(actor) {
   const now = performance.now(), withFriend = actor === blob && friend.here;
+  if (actor === blob && crew.length && Math.random() < .55) return crewTurn();         // ranchplay.js
   if (withFriend && Math.random() < PACING.together) return togetherTurn();
   if (withFriend && Math.random() < .3) {                // the friend has a turn
     const p = PERSONALITIES[friend.who], some = Object.fromEntries(Object.entries(p.idle).filter(([name]) => !friend.stuck || JUST_LOOKS.has(name)));
